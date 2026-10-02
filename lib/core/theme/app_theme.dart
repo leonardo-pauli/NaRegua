@@ -122,10 +122,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.error, width: 2),
         ),
-        hintStyle: const TextStyle(
-          color: AppColors.textHint,
-          fontSize: 15,
-        ),
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 15),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.divider,

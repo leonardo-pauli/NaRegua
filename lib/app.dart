@@ -20,9 +20,15 @@ class App extends StatelessWidget {
             current is AuthSuccess || current is AuthUnauthenticated,
         listener: (context, state) {
           if (state is AuthSuccess) {
-            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(AppRouter.home, (route) => false);
+            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+              AppRouter.home,
+              (route) => false,
+            );
           } else if (state is AuthUnauthenticated) {
-            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(AppRouter.login, (route) => false);
+            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+              AppRouter.login,
+              (route) => false,
+            );
           }
         },
         child: MaterialApp(

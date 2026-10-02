@@ -28,8 +28,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   void _onSendPressed() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthBloc>().add(
-            ResetPasswordEvent(email: _emailController.text),
-          );
+        ResetPasswordEvent(email: _emailController.text),
+      );
     }
   }
 
@@ -67,7 +67,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textDark, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.textDark,
+                size: 20,
+              ),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ),
@@ -122,8 +126,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       child: BlocBuilder<AuthBloc, AuthState>(
                         builder: (context, state) {
                           return CustomButton(
-                            text: state is AuthLoading ? 'Enviando...' : 'Enviar',
-                            onPressed: state is AuthLoading ? null : _onSendPressed,
+                            text: state is AuthLoading
+                                ? 'Enviando...'
+                                : 'Enviar',
+                            onPressed: state is AuthLoading
+                                ? null
+                                : _onSendPressed,
                           );
                         },
                       ),

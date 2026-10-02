@@ -69,9 +69,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       children: [
         Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -90,7 +88,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                     bottom: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: primaryColor,
                         borderRadius: const BorderRadius.only(
@@ -102,10 +103,17 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                         children: const [
                           Text(
                             'Agendar',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           SizedBox(width: 8),
-                          Icon(Icons.calendar_month, color: Colors.white, size: 16),
+                          Icon(
+                            Icons.calendar_month,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                         ],
                       ),
                     ),
@@ -124,14 +132,15 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.location_on, size: 14, color: Color(0xFF9CA3AF)),
+                  const Icon(
+                    Icons.location_on,
+                    size: 14,
+                    color: Color(0xFF9CA3AF),
+                  ),
                   const SizedBox(width: 4),
                   const Text(
                     'Jogja Expo Centre (2 km)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF9CA3AF),
-                    ),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
                   ),
                 ],
               ),
@@ -142,10 +151,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                   const SizedBox(width: 4),
                   const Text(
                     '5.0',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF9CA3AF),
-                    ),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
                   ),
                 ],
               ),
@@ -157,15 +163,43 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: Colors.grey[300], shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                shape: BoxShape.circle,
+              ),
+            ),
             const SizedBox(width: 4),
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: Colors.grey[300], shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                shape: BoxShape.circle,
+              ),
+            ),
             const SizedBox(width: 4),
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: Colors.grey[300], shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                shape: BoxShape.circle,
+              ),
+            ),
             const SizedBox(width: 4),
-            Container(width: 16, height: 6, decoration: BoxDecoration(color: primaryColor, borderRadius: BorderRadius.circular(4))),
+            Container(
+              width: 16,
+              height: 6,
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
           ],
-        )
+        ),
       ],
     );
   }
@@ -223,9 +257,14 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 });
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.1) : Colors.transparent,
+                  color: isSelected
+                      ? AppColors.darkNavy.withValues(alpha: 0.1)
+                      : Colors.transparent,
                   border: Border.all(
                     color: isSelected ? AppColors.darkNavy : Colors.transparent,
                     width: 1.5,
@@ -236,7 +275,9 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                   category,
                   style: TextStyle(
                     color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                     fontSize: 14,
                   ),
                 ),
@@ -255,35 +296,40 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
         'address': 'Condongcatur',
         'distance': '10 km',
         'rating': 4.5,
-        'image': 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=150&auto=format&fit=crop'
+        'image':
+            'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=150&auto=format&fit=crop',
       },
       {
         'name': 'Twinsky Monkey Barber & Men Stuff',
         'address': 'Jl Taman Siswa',
         'distance': '8 km',
         'rating': 5.0,
-        'image': 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop'
+        'image':
+            'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
       },
       {
         'name': 'Barberman - Haircut styling & massage',
         'address': 'J-Walk Centre',
         'distance': '17 km',
         'rating': 4.5,
-        'image': 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop'
+        'image':
+            'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
       },
       {
         'name': 'Alana Barbershop - Haircut massage & Spa',
         'address': 'Banguntapan',
         'distance': '5 km',
         'rating': 4.5,
-        'image': 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop'
+        'image':
+            'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
       },
       {
         'name': 'Hercha Barbershop - Haircut & Styling',
         'address': 'Jalan Kaliurang',
         'distance': '8 km',
         'rating': 5.0,
-        'image': 'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=150&auto=format&fit=crop'
+        'image':
+            'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=150&auto=format&fit=crop',
       },
     ];
 

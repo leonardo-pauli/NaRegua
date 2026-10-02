@@ -26,7 +26,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  FutureEither<UserEntity> signInWithEmail(String email, String password) async {
+  FutureEither<UserEntity> signInWithEmail(
+    String email,
+    String password,
+  ) async {
     try {
       final user = await _remoteDataSource.signInWithEmail(email, password);
       return Right(user);
@@ -38,9 +41,17 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  FutureEither<UserEntity> signUpWithEmail(String name, String email, String password) async {
+  FutureEither<UserEntity> signUpWithEmail(
+    String name,
+    String email,
+    String password,
+  ) async {
     try {
-      final user = await _remoteDataSource.signUpWithEmail(name, email, password);
+      final user = await _remoteDataSource.signUpWithEmail(
+        name,
+        email,
+        password,
+      );
       return Right(user);
     } on ServerException catch (e) {
       return Left(AuthFailure(e.message));

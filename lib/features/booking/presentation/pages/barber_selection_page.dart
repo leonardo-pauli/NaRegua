@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:barber_flow/features/home/domain/entities/team_member.dart';
+
+class BarberSelectionPage extends StatefulWidget {
+  final BookingEntity booking;
+
+  const BarberSelectionPage({super.key, required this.booking});
+
+  @override
+  State<BarberSelectionPage> createState() => _BarberSelectionPageState();
+}
+
+class _BarberSelectionPageState extends State<BarberSelectionPage> {
+  TeamMember? _selectedBarber;
+
+  void _onNext() {
+    if (_selectedBarber == null) return;
+    widget.booking.selectedBarber = _selectedBarber;
+    Navigator.pushNamed(context, '/booking_date_time', arguments: widget.booking);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final team = widget.booking.barberShop.team;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Escolha o Profissional',
+          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(24),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.8,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+              ),
+              itemCount: team.length,
+              itemBuilder: (context, index) {
+                final member = team[index];
+                final isSelected = _selectedBarber?.id == member.id;
+
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedBarber = member;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.05) : Colors.white,
+                      border: Border.all(
+                        color: isSelected ? AppColors.darkNavy : Colors.grey[200]!,
+                        width: isSelected ? 2 : 1,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: 36,
+                          backgroundImage: NetworkImage(member.imageUrl),
+                          onBackgroundImageError: (_, _) => {},
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          member.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.darkNavy),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          member.role, // Aqui mostra o que eles fazem (ex: Especialista em Corte)
+                          style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.star, color: Colors.amber, size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              member.rating.toStringAsFixed(1),
+                              style: TextStyle(color: Colors.grey[600], fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: _selectedBarber == null ? null : _onNext,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.darkNavy,
+                  disabledBackgroundColor: Colors.grey[300],
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: const Text(
+                  'Continuar',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

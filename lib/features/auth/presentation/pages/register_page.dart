@@ -32,12 +32,12 @@ class _RegisterPageState extends State<RegisterPage> {
   void _onRegisterPressed() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthBloc>().add(
-            SignUpWithEmailEvent(
-              name: _nameController.text,
-              email: _emailController.text,
-              password: _passwordController.text,
-            ),
-          );
+        SignUpWithEmailEvent(
+          name: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+        ),
+      );
     }
   }
 
@@ -164,8 +164,12 @@ class _RegisterPageState extends State<RegisterPage> {
                     BlocBuilder<AuthBloc, AuthState>(
                       builder: (context, state) {
                         return CustomButton(
-                          text: state is AuthLoading ? 'Cadastrando...' : 'Cadastrar',
-                          onPressed: state is AuthLoading ? null : _onRegisterPressed,
+                          text: state is AuthLoading
+                              ? 'Cadastrando...'
+                              : 'Cadastrar',
+                          onPressed: state is AuthLoading
+                              ? null
+                              : _onRegisterPressed,
                         );
                       },
                     ),

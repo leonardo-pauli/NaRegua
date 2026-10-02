@@ -28,9 +28,13 @@ class _FilterOverlayState extends State<FilterOverlay> {
   ];
   String selectedCategory = 'Corte básico';
   double rating = 4.0;
-  
-  final TextEditingController _minDistanceController = TextEditingController(text: '0.1');
-  final TextEditingController _maxDistanceController = TextEditingController(text: '10');
+
+  final TextEditingController _minDistanceController = TextEditingController(
+    text: '0.1',
+  );
+  final TextEditingController _maxDistanceController = TextEditingController(
+    text: '10',
+  );
 
   @override
   void dispose() {
@@ -42,7 +46,7 @@ class _FilterOverlayState extends State<FilterOverlay> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.white,
@@ -94,7 +98,11 @@ class _FilterOverlayState extends State<FilterOverlay> {
                 color: AppColors.primaryOrange.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.tune, color: AppColors.primaryOrange, size: 20),
+              child: const Icon(
+                Icons.tune,
+                color: AppColors.primaryOrange,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 16),
             const Text(
@@ -147,9 +155,14 @@ class _FilterOverlayState extends State<FilterOverlay> {
                 });
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.05) : Colors.transparent,
+                  color: isSelected
+                      ? AppColors.darkNavy.withValues(alpha: 0.05)
+                      : Colors.transparent,
                   border: Border.all(
                     color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
                     width: 1.5,
@@ -160,7 +173,9 @@ class _FilterOverlayState extends State<FilterOverlay> {
                   category,
                   style: TextStyle(
                     color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                     fontSize: 14,
                   ),
                 ),
@@ -190,7 +205,9 @@ class _FilterOverlayState extends State<FilterOverlay> {
             ...List.generate(5, (index) {
               return Icon(
                 Icons.star,
-                color: index < rating.floor() ? Colors.orange : Colors.grey[300],
+                color: index < rating.floor()
+                    ? Colors.orange
+                    : Colors.grey[300],
                 size: 28,
               );
             }),
@@ -290,7 +307,9 @@ class _FilterOverlayState extends State<FilterOverlay> {
               child: Center(
                 child: TextField(
                   controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 16,

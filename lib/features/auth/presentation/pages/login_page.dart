@@ -33,11 +33,11 @@ class _LoginPageState extends State<LoginPage> {
   void _onLoginPressed() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthBloc>().add(
-            SignInWithEmailEvent(
-              email: _emailController.text,
-              password: _passwordController.text,
-            ),
-          );
+        SignInWithEmailEvent(
+          email: _emailController.text,
+          password: _passwordController.text,
+        ),
+      );
     }
   }
 

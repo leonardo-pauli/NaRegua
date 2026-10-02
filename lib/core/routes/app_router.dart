@@ -7,11 +7,25 @@ import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
+import 'package:barber_flow/features/profile/presentation/pages/account_page.dart';
+import 'package:barber_flow/features/profile/presentation/pages/security_page.dart';
+import 'package:barber_flow/features/profile/presentation/pages/help_page.dart';
+import 'package:barber_flow/features/profile/presentation/pages/about_page.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:barber_flow/features/booking/presentation/pages/service_selection_page.dart';
+import 'package:barber_flow/features/booking/presentation/pages/barber_selection_page.dart';
+import 'package:barber_flow/features/booking/presentation/pages/date_time_selection_page.dart';
+import 'package:barber_flow/features/booking/presentation/pages/payment_summary_page.dart';
+import 'package:barber_flow/features/booking/presentation/pages/booking_details_page.dart';
+import 'package:barber_flow/features/booking/presentation/pages/my_bookings_page.dart';
 
 class AppRouter {
   AppRouter._();
 
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
   // Route names
   static const String splash = '/';
@@ -23,6 +37,16 @@ class AppRouter {
   static const String exploreBarbers = '/explore_barbers';
   static const String barberDetail = '/barber_detail';
   static const String profile = '/profile';
+  static const String bookingService = '/booking_service';
+  static const String bookingBarber = '/booking_barber';
+  static const String bookingDateTime = '/booking_date_time';
+  static const String bookingPayment = '/booking_payment';
+  static const String bookingDetails = '/booking_details';
+  static const String myBookings = '/my_bookings';
+  static const String account = '/account';
+  static const String security = '/security';
+  static const String help = '/help';
+  static const String about = '/about';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -39,17 +63,43 @@ class AppRouter {
       case exploreBarbers:
         return MaterialPageRoute(builder: (_) => const ExploreBarbersPage());
       case barberDetail:
-        return MaterialPageRoute(builder: (_) => const BarberDetailPage());
+        final barberShop = settings.arguments as BarberShop?;
+        return MaterialPageRoute(
+          builder: (_) =>
+              BarberDetailPage(barberShop: barberShop ?? mockBarberShop),
+        );
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfilePage());
+      case bookingService:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(builder: (_) => ServiceSelectionPage(booking: booking));
+      case bookingBarber:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(builder: (_) => BarberSelectionPage(booking: booking));
+      case bookingDateTime:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(builder: (_) => DateTimeSelectionPage(booking: booking));
+      case bookingPayment:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(builder: (_) => PaymentSummaryPage(booking: booking));
+      case bookingDetails:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(builder: (_) => BookingDetailsPage(booking: booking));
+      case myBookings:
+        return MaterialPageRoute(builder: (_) => const MyBookingsPage());
+      case account:
+        return MaterialPageRoute(builder: (_) => const AccountPage());
+      case security:
+        return MaterialPageRoute(builder: (_) => const SecurityPage());
+      case help:
+        return MaterialPageRoute(builder: (_) => const HelpPage());
+      case about:
+        return MaterialPageRoute(builder: (_) => const AboutPage());
       // Outras rotas serão adicionadas conforme features forem implementadas
       default:
         return MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(
-              child: Text('Rota não encontrada'),
-            ),
-          ),
+          builder: (_) =>
+              const Scaffold(body: Center(child: Text('Rota não encontrada'))),
         );
     }
   }

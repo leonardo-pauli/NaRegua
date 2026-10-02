@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
 class BarberDetailPage extends StatefulWidget {
-  final bool isSoloBarber;
+  final BarberShop barberShop;
 
-  const BarberDetailPage({
-    super.key,
-    this.isSoloBarber =
-        false, // Modo mock para demonstrar barbeiro com/sem time
-  });
+  const BarberDetailPage({super.key, required this.barberShop});
 
   @override
   State<BarberDetailPage> createState() => _BarberDetailPageState();
@@ -78,7 +76,10 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                   ),
                 ],
               ),
-              child: CustomButton(text: 'Agendar Agora', onPressed: () {}),
+              child: CustomButton(text: 'Agendar Agora', onPressed: () {
+                final booking = BookingEntity(barberShop: widget.barberShop);
+                Navigator.pushNamed(context, '/booking_service', arguments: booking);
+              }),
             ),
           ),
         ],
@@ -92,10 +93,18 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       child: Stack(
         children: [
           Image.network(
-            'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
+            widget.barberShop.imageUrl,
             height: 220,
             width: double.infinity,
             fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                height: 220,
+                width: double.infinity,
+                color: Colors.grey[200],
+                child: const Icon(Icons.broken_image, color: Colors.grey),
+              );
+            },
           ),
           Positioned(
             top: 16,
@@ -103,12 +112,14 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981), // Green
+                color: widget.barberShop.isOpen
+                    ? const Color(0xFF10B981)
+                    : Colors.red,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
-                'Aberto',
-                style: TextStyle(
+              child: Text(
+                widget.barberShop.isOpen ? 'Aberto' : 'Fechado',
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -125,9 +136,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Master piece Barbershop - Haircut styling',
-          style: TextStyle(
+        Text(
+          '${widget.barberShop.name} - ${widget.barberShop.subtitle}',
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Color(0xFF111827),
@@ -140,7 +151,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             Icon(Icons.location_on, size: 16, color: Colors.grey[400]),
             const SizedBox(width: 4),
             Text(
-              'Jogja Expo Centre (2 km)',
+              '${widget.barberShop.address} (${widget.barberShop.distance})',
               style: TextStyle(fontSize: 14, color: Colors.grey[500]),
             ),
           ],
@@ -151,7 +162,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             Icon(Icons.star, color: Colors.grey[400], size: 16),
             const SizedBox(width: 4),
             Text(
-              '5.0',
+              widget.barberShop.rating.toStringAsFixed(1),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -160,7 +171,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             ),
             const SizedBox(width: 4),
             Text(
-              '(24)',
+              '(${widget.barberShop.reviewsCount})',
               style: TextStyle(fontSize: 14, color: Colors.grey[400]),
             ),
           ],
@@ -174,7 +185,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _buildActionButton(Icons.place, 'Mapa', Colors.blue),
-        _buildActionButton(Icons.chat_bubble, 'Chat', AppColors.darkNavy),
+        _buildActionButton(Icons.chat, 'WhatsApp', const Color(0xFF25D366)),
         _buildActionButton(Icons.share, 'Compartilhar', AppColors.darkNavy),
         _buildActionButton(Icons.favorite, 'Favorito', Colors.red),
       ],
@@ -233,7 +244,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               _buildTabItem(2, Icons.calendar_month, 'Horários'),
               _buildTabSeparator(),
               _buildTabItem(3, Icons.star_outline, 'Avaliações'),
-              const SizedBox(width: 16), // Espaço extra para o último item passar da máscara
+              const SizedBox(
+                width: 16,
+              ), // Espaço extra para o último item passar da máscara
             ],
           ),
         ),
@@ -253,50 +266,50 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   Widget _buildTabItem(int index, IconData icon, String label) {
     final isSelected = _selectedTabIndex == index;
     return GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedTabIndex = index;
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-          decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: isSelected
-                ? Border.all(color: AppColors.darkNavy.withValues(alpha: 0.2))
-                : null,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
+      onTap: () {
+        setState(() {
+          _selectedTabIndex = index;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: isSelected
+              ? Border.all(color: AppColors.darkNavy.withValues(alpha: 0.2))
+              : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
-      );
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildTabContent() {
@@ -312,18 +325,6 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       return _buildReviewTab();
     }
 
-    if (_selectedTabIndex != 0) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32.0),
-          child: Text(
-            'Conteúdo em construção...',
-            style: TextStyle(color: Colors.grey[400]),
-          ),
-        ),
-      );
-    }
-
     // Tab 0: Sobre (About)
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,18 +337,20 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               fontSize: 14,
             ),
             children: [
-              const TextSpan(
-                text:
-                    'Na Masterpiece Barbershop, nossa equipe dedicada de barbeiros habilidosos são verdadeiros artistas em sua profissão, transformando seu cabelo, ',
-              ),
               TextSpan(
-                text: 'Ler mais...',
-                style: const TextStyle(
-                  color: AppColors.darkNavy,
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.underline,
-                ),
+                text: widget.barberShop.aboutText.length > 100
+                    ? '${widget.barberShop.aboutText.substring(0, 100)}... '
+                    : widget.barberShop.aboutText,
               ),
+              if (widget.barberShop.aboutText.length > 100)
+                const TextSpan(
+                  text: 'Ler mais',
+                  style: TextStyle(
+                    color: AppColors.darkNavy,
+                    fontWeight: FontWeight.bold,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
             ],
           ),
         ),
@@ -365,9 +368,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Segunda - Sexta', style: TextStyle(color: Colors.grey[500])),
-            const Text(
-              '09:00 am - 08:00 pm',
-              style: TextStyle(
+            Text(
+              widget.barberShop.weekdayHours,
+              style: const TextStyle(
                 color: AppColors.darkNavy,
                 fontWeight: FontWeight.bold,
               ),
@@ -379,9 +382,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Sábado - Domingo', style: TextStyle(color: Colors.grey[500])),
-            const Text(
-              '09:00 am - 09:00 pm',
-              style: TextStyle(
+            Text(
+              widget.barberShop.weekendHours,
+              style: const TextStyle(
                 color: AppColors.darkNavy,
                 fontWeight: FontWeight.bold,
               ),
@@ -391,7 +394,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
         const SizedBox(height: 24),
 
         // Seção de Equipe ou Barbeiro Solo
-        if (widget.isSoloBarber) ...[
+        if (widget.barberShop.isSoloBarber) ...[
           const Text(
             'Atendimento Exclusivo',
             style: TextStyle(
@@ -460,25 +463,16 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             ),
           ),
           const SizedBox(height: 16),
-          _buildTeamMember(
-            'Luther Hammes',
-            'Especialista em Corte',
-            5.0,
-            'https://i.pravatar.cc/150?img=11',
-          ),
-          const SizedBox(height: 16),
-          _buildTeamMember(
-            'Emanuel Bernier',
-            'Especialista em Coloração',
-            4.5,
-            'https://i.pravatar.cc/150?img=12',
-          ),
-          const SizedBox(height: 16),
-          _buildTeamMember(
-            'Karl Vandervort',
-            'Especialista em Tratamento',
-            4.5,
-            'https://i.pravatar.cc/150?img=13',
+          ...widget.barberShop.team.map(
+            (member) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _buildTeamMember(
+                member.name,
+                member.role,
+                member.rating,
+                member.imageUrl,
+              ),
+            ),
           ),
         ],
       ],
@@ -517,7 +511,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
         ),
         Row(
           children: [
-            const Icon(Icons.star, color: Colors.grey, size: 16),
+            const Icon(Icons.star, color: Colors.amber, size: 16),
             const SizedBox(width: 4),
             Text(
               rating.toStringAsFixed(1),
@@ -542,40 +536,28 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
           ),
         ),
         const SizedBox(height: 16),
-        _buildServiceItem(
-          'Corte básico',
-          'Corte básico & vitamina',
-          20.0,
-          'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=150&q=80',
-        ),
-        const SizedBox(height: 16),
-        _buildServiceItem(
-          'Corte infantil',
-          'Corte especial infantil',
-          15.0,
-          'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=150&q=80',
-        ),
-        const SizedBox(height: 16),
-        _buildServiceItem(
-          'Coloração',
-          'Tratamento com coloração',
-          30.0,
-          'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=150&q=80',
-        ),
-        const SizedBox(height: 16),
-        _buildServiceItem(
-          'Tratamento capilar',
-          'Tratamento completo especial',
-          10.0,
-          'https://images.unsplash.com/photo-1517832606299-7ae9b620a186?w=150&q=80',
-        ),
-        const SizedBox(height: 16),
-        _buildServiceItem(
-          'Massagem especial',
-          'Massagem adicional',
-          10.0,
-          'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=150&q=80',
-        ),
+        if (widget.barberShop.services.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Text(
+                'Nenhum serviço cadastrado',
+                style: TextStyle(color: Colors.grey[400]),
+              ),
+            ),
+          )
+        else
+          ...widget.barberShop.services.map(
+            (service) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _buildServiceItem(
+                service.name,
+                service.description,
+                service.price,
+                service.imageUrl,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -588,7 +570,14 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   ) {
     return Row(
       children: [
-        CircleAvatar(radius: 24, backgroundImage: NetworkImage(imageUrl)),
+        CircleAvatar(
+          radius: 24,
+          backgroundImage: NetworkImage(imageUrl),
+          onBackgroundImageError: (exception, stackTrace) => {},
+          child: imageUrl.isEmpty
+              ? const Icon(Icons.cut, color: Colors.white)
+              : null,
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
@@ -623,20 +612,6 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   }
 
   Widget _buildScheduleTab() {
-    // Horários mockados (já filtrados, ou seja, apenas os livres aparecem aqui)
-    final availableSlots = [
-      '08:00',
-      '09:30',
-      '10:00',
-      '11:30',
-      '13:00',
-      '14:30',
-      '15:00',
-      '16:30',
-      '17:00',
-    ];
-
-    // Formatando a data atual para exibição (mock básico)
     final dateString =
         "${_selectedDate.day} de ${_getMonthName(_selectedDate.month)} ${_selectedDate.year}";
 
@@ -650,7 +625,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               context: context,
               initialDate: _selectedDate,
               firstDate: DateTime.now(), // Bloqueia dias anteriores
-              lastDate: DateTime(DateTime.now().year + 2), // Limita para ano atual + 2 anos
+              lastDate: DateTime(
+                DateTime.now().year + 2,
+              ), // Limita para ano atual + 2 anos
               builder: (context, child) {
                 return Theme(
                   data: Theme.of(context).copyWith(
@@ -702,39 +679,54 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
           ),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: availableSlots.map((time) {
-            final isSelected = _selectedTimeSlot == time;
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedTimeSlot = time;
-                });
-              },
-              child: Container(
-                width: 80,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.darkNavy : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  time,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.darkNavy,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  ),
-                ),
+        if (widget.barberShop.availableTimeSlots.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Text(
+                'Nenhum horário disponível para esta data.',
+                style: TextStyle(color: Colors.grey[400]),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: widget.barberShop.availableTimeSlots.map((time) {
+              final isSelected = _selectedTimeSlot == time;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedTimeSlot = time;
+                  });
+                },
+                child: Container(
+                  width: 80,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.darkNavy : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppColors.darkNavy
+                          : Colors.grey[300]!,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    time,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.darkNavy,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }
@@ -761,24 +753,45 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildReviewItem('Alan Cartwright', 4.0, 'Ótimo atendimento, recomendo para quem procura uma boa barbearia.', 'https://i.pravatar.cc/150?img=11'),
-        const SizedBox(height: 24),
-        _buildReviewItem('Robert Gleichner', 5.0, 'O lugar não é muito longe e o resultado do corte foi muito bom.', 'https://i.pravatar.cc/150?img=12'),
-        const SizedBox(height: 24),
-        _buildReviewItem('Sergio Wilderman', 4.0, 'Preço bem acessível e o serviço é bom, estou muito satisfeito.', 'https://i.pravatar.cc/150?img=13'),
-        const SizedBox(height: 24),
-        _buildReviewItem('Miss Erik VonRueden', 5.0, 'O estilo de corte aqui acompanha as tendências, gostei bastante do serviço.', 'https://i.pravatar.cc/150?img=14'),
+        if (widget.barberShop.reviews.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Text(
+                'Nenhuma avaliação ainda.',
+                style: TextStyle(color: Colors.grey[400]),
+              ),
+            ),
+          )
+        else
+          ...widget.barberShop.reviews.map(
+            (review) => Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: _buildReviewItem(
+                review.authorName,
+                review.rating,
+                review.comment,
+                review.authorImageUrl,
+              ),
+            ),
+          ),
       ],
     );
   }
 
-  Widget _buildReviewItem(String name, double rating, String review, String imageUrl) {
+  Widget _buildReviewItem(
+    String name,
+    double rating,
+    String review,
+    String imageUrl,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
           radius: 24,
           backgroundImage: NetworkImage(imageUrl),
+          onBackgroundImageError: (exception, stackTrace) => {},
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -790,7 +803,11 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 children: [
                   Text(
                     name,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkNavy, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkNavy,
+                      fontSize: 16,
+                    ),
                   ),
                 ],
               ),
@@ -806,7 +823,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                   }),
                   const SizedBox(width: 6),
                   Text(
-                    '(\${rating.toStringAsFixed(1)})',
+                    '(${rating.toStringAsFixed(1)})',
                     style: TextStyle(color: Colors.grey[500], fontSize: 12),
                   ),
                 ],
@@ -814,7 +831,11 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               const SizedBox(height: 8),
               Text(
                 review,
-                style: TextStyle(color: Colors.grey[600], fontSize: 13, height: 1.4),
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
             ],
           ),

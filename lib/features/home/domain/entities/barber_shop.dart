@@ -1,0 +1,43 @@
+import 'barber_service.dart';
+import 'barber_review.dart';
+import 'team_member.dart';
+
+class BarberShop {
+  final String id;
+  final String name;
+  final String subtitle;
+  final String imageUrl;
+  final String address;
+  final String distance;
+  final double rating;
+  final int reviewsCount;
+  final bool isOpen;
+  final String aboutText;
+  final String weekdayHours;
+  final String weekendHours;
+  final bool isSoloBarber;
+  final List<TeamMember> team;
+  final List<BarberService> services;
+  final List<BarberReview> reviews;
+  final List<String> availableTimeSlots; // Para mock do Schedule Tab
+
+  const BarberShop({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.imageUrl,
+    required this.address,
+    required this.distance,
+    required this.rating,
+    required this.reviewsCount,
+    required this.isOpen,
+    required this.aboutText,
+    required this.weekdayHours,
+    required this.weekendHours,
+    required this.isSoloBarber,
+    required this.team,
+    required this.services,
+    required this.reviews,
+    required this.availableTimeSlots,
+  });
+}

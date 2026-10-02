@@ -11,7 +11,10 @@ class AuthenticationPage extends StatefulWidget {
 }
 
 class _AuthenticationPageState extends State<AuthenticationPage> {
-  final List<TextEditingController> _controllers = List.generate(4, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
 
   @override
@@ -79,7 +82,11 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textDark, size: 20),
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: AppColors.textDark,
+              size: 20,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -115,10 +122,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                 const SizedBox(height: 40),
                 SizedBox(
                   width: double.infinity,
-                  child: CustomButton(
-                    text: 'Send',
-                    onPressed: _onSendPressed,
-                  ),
+                  child: CustomButton(text: 'Send', onPressed: _onSendPressed),
                 ),
                 const SizedBox(height: 24),
                 Center(

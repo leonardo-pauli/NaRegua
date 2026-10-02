@@ -5,6 +5,7 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -17,7 +18,7 @@ class ProfilePage extends StatelessWidget {
         children: [
           // Navy Background with Pattern
           _buildNavyBackground(context),
-          
+
           // Foreground Content
           SafeArea(
             bottom: false,
@@ -35,15 +36,23 @@ class ProfilePage extends StatelessWidget {
       ),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppColors.darkNavy,
+        selectedItemColor: AppColors.primaryOrange,
         unselectedItemColor: Colors.grey[400],
         showUnselectedLabels: true,
-        currentIndex: 3,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
+        currentIndex: 2,
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.normal,
+          fontSize: 12,
+        ),
         onTap: (index) {
           if (index == 0) {
             Navigator.pushReplacementNamed(context, '/home');
+          } else if (index == 1) {
+            Navigator.pushReplacementNamed(context, '/my_bookings');
           }
         },
         items: const [
@@ -55,14 +64,8 @@ class ProfilePage extends StatelessWidget {
             icon: Icon(Icons.calendar_today_outlined),
             label: 'Agendar',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
+
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
         ],
       ),
     );
@@ -111,102 +114,140 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildProfileInfo(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
+        final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
+            ? NetworkImage(state.user.photoUrl!)
+            : const NetworkImage('https://i.pravatar.cc/150?img=11');
+        final email = state is AuthSuccess
+            ? state.user.email
+            : 'Joesamanta@gmail.com';
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Avatar
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.white.withValues(alpha: 0.5), width: 3),
-                  image: const DecorationImage(
-                    image: NetworkImage('https://i.pravatar.cc/150?img=11'),
-                    fit: BoxFit.cover,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Avatar
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.white.withValues(alpha: 0.5),
+                        width: 3,
+                      ),
+                      image: DecorationImage(
+                        image: userAvatar as ImageProvider,
+                        fit: BoxFit.cover,
+                        onError: (_, _) {},
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              // Name and Badge
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryOrange,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.workspace_premium, color: AppColors.white, size: 14),
-                          SizedBox(width: 4),
-                          Text(
-                            'Platinum',
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  const SizedBox(width: 16),
+                  // Name and Badge
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
                           ),
-                        ],
-                      ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryOrange,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(
+                                Icons.workspace_premium,
+                                color: AppColors.white,
+                                size: 14,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Platinum',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          userName,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Joe Samanta',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  // Edit Button
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ],
-                ),
+                    child: const Icon(
+                      Icons.edit,
+                      color: AppColors.darkNavy,
+                      size: 20,
+                    ),
+                  ),
+                ],
               ),
-              // Edit Button
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.edit, color: AppColors.darkNavy, size: 20),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.email_outlined,
+                    color: AppColors.white,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    email,
+                    style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: const [
+                  Icon(
+                    Icons.location_on_outlined,
+                    color: AppColors.white,
+                    size: 18,
+                  ),
+                  SizedBox(width: 12),
+                  Text(
+                    'Daerah Istimewa Yogyakarta',
+                    style: TextStyle(color: AppColors.white, fontSize: 14),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: const [
-              Icon(Icons.email_outlined, color: AppColors.white, size: 18),
-              SizedBox(width: 12),
-              Text(
-                'Joesamanta@gmail.com',
-                style: TextStyle(color: AppColors.white, fontSize: 14),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: const [
-              Icon(Icons.location_on_outlined, color: AppColors.white, size: 18),
-              SizedBox(width: 12),
-              Text(
-                'Daerah Istimewa Yogyakarta',
-                style: TextStyle(color: AppColors.white, fontSize: 14),
-              ),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -247,18 +288,22 @@ class ProfilePage extends StatelessWidget {
               const Divider(height: 1),
               _buildSettingTile(
                 title: 'Conta',
+                onTap: () => Navigator.pushNamed(context, '/account'),
               ),
               const Divider(height: 1),
               _buildSettingTile(
                 title: 'Segurança',
+                onTap: () => Navigator.pushNamed(context, '/security'),
               ),
               const Divider(height: 1),
               _buildSettingTile(
                 title: 'Ajuda',
+                onTap: () => Navigator.pushNamed(context, '/help'),
               ),
               const Divider(height: 1),
               _buildSettingTile(
                 title: 'Sobre',
+                onTap: () => Navigator.pushNamed(context, '/about'),
               ),
               const Divider(height: 1),
               const SizedBox(height: 32),
@@ -276,7 +321,7 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingTile({required String title, Widget? trailing}) {
+  Widget _buildSettingTile({required String title, Widget? trailing, VoidCallback? onTap}) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
@@ -287,8 +332,10 @@ class ProfilePage extends StatelessWidget {
           fontSize: 16,
         ),
       ),
-      trailing: trailing ?? const Icon(Icons.chevron_right, color: AppColors.textGray),
-      onTap: () {},
+      trailing:
+          trailing ??
+          const Icon(Icons.chevron_right, color: AppColors.textGray),
+      onTap: onTap ?? () {},
     );
   }
 }
@@ -311,7 +358,7 @@ class _BarberPatternOverlay extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final random = Random(42);
-        
+
         return Stack(
           children: List.generate(24, (i) {
             final icon = _icons[i % _icons.length];

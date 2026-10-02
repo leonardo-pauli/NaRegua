@@ -32,26 +32,26 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> signInWithGoogle() async {
     try {
       User? user;
-      
+
       if (kIsWeb) {
         final googleProvider = GoogleAuthProvider();
-        final userCredential = await _firebaseAuth.signInWithPopup(googleProvider);
+        final userCredential = await _firebaseAuth.signInWithPopup(
+          googleProvider,
+        );
         user = userCredential.user;
       } else {
         // google_sign_in v7 API: authenticate() retorna GoogleSignInAccount
         // e lança GoogleSignInException em caso de erro/cancelamento
         final googleUser = await _googleSignIn.authenticate();
-        
-        if (googleUser == null) {
-          throw const ServerException('Login com Google cancelado pelo usuário');
-        }
 
-        final googleAuth = await googleUser.authentication;
+        final googleAuth = googleUser.authentication;
         final credential = GoogleAuthProvider.credential(
           idToken: googleAuth.idToken,
         );
 
-        final userCredential = await _firebaseAuth.signInWithCredential(credential);
+        final userCredential = await _firebaseAuth.signInWithCredential(
+          credential,
+        );
         user = userCredential.user;
       }
 
@@ -112,7 +112,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<UserModel> signUpWithEmail(String name, String email, String password) async {
+  Future<UserModel> signUpWithEmail(
+    String name,
+    String email,
+    String password,
+  ) async {
     try {
       final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email.trim(),
@@ -181,10 +185,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> signOut() async {
     try {
-      await Future.wait([
-        _firebaseAuth.signOut(),
-        _googleSignIn.signOut(),
-      ]);
+      await Future.wait([_firebaseAuth.signOut(), _googleSignIn.signOut()]);
     } catch (e) {
       throw ServerException('Erro ao fazer logout: $e');
     }
