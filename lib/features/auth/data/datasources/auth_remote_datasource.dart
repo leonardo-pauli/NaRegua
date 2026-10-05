@@ -29,6 +29,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseFirestore _firestore;
   final GoogleSignIn _googleSignIn;
 
+  ConfirmationResult? _webConfirmationResult;
+
   AuthRemoteDataSourceImpl(
     this._firebaseAuth,
     this._firestore,
@@ -205,20 +207,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required Function(String error) onVerificationFailed,
   }) async {
     try {
-      await _firebaseAuth.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          // Opcional: auto-login em Android quando o SMS é lido automaticamente
-          // Para simplificar, não faremos o sign-in automático aqui, a menos que seja passado via BLoC
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          onVerificationFailed(_mapFirebaseAuthError(e.code));
-        },
-        codeSent: (String verificationId, int? resendToken) {
-          onCodeSent(verificationId);
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {},
-      );
+      if (kIsWeb) {
+        // Fluxo para Web (reCAPTCHA invisível é gerenciado automaticamente pelo SDK)
+        _webConfirmationResult = await _firebaseAuth.signInWithPhoneNumber(phoneNumber);
+        // Enviamos um ID fictício, pois o web usa o ConfirmationResult em memória
+        onCodeSent('web_verification_id');
+      } else {
+        // Fluxo nativo para Android/iOS
+        await _firebaseAuth.verifyPhoneNumber(
+          phoneNumber: phoneNumber,
+          verificationCompleted: (PhoneAuthCredential credential) async {
+            // Pode fazer auto-login no Android se o SMS for lido automaticamente
+          },
+          verificationFailed: (FirebaseAuthException e) {
+            onVerificationFailed(_mapFirebaseAuthError(e.code));
+          },
+          codeSent: (String verificationId, int? resendToken) {
+            onCodeSent(verificationId);
+          },
+          codeAutoRetrievalTimeout: (String verificationId) {},
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      onVerificationFailed(_mapFirebaseAuthError(e.code));
     } catch (e) {
       throw ServerException('Erro ao verificar número de telefone: $e');
     }
@@ -227,12 +238,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<UserModel> verifyOtp(String verificationId, String smsCode) async {
     try {
-      final credential = PhoneAuthProvider.credential(
-        verificationId: verificationId,
-        smsCode: smsCode.trim(),
-      );
+      UserCredential userCredential;
 
-      final userCredential = await _firebaseAuth.signInWithCredential(credential);
+      if (kIsWeb && _webConfirmationResult != null) {
+        // Verificação OTP no Web
+        userCredential = await _webConfirmationResult!.confirm(smsCode.trim());
+      } else {
+        // Verificação OTP no Android/iOS
+        final credential = PhoneAuthProvider.credential(
+          verificationId: verificationId,
+          smsCode: smsCode.trim(),
+        );
+        userCredential = await _firebaseAuth.signInWithCredential(credential);
+      }
+
       final user = userCredential.user;
 
       if (user == null) {

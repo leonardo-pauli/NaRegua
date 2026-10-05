@@ -35,7 +35,7 @@ void main() async {
   try {
     await GoogleSignIn.instance.initialize(
       clientId: '675712429250-25i2j1ph0ignjvbuuutjf9u8tpdsrpa0.apps.googleusercontent.com',
-      serverClientId: '675712429250-25i2j1ph0ignjvbuuutjf9u8tpdsrpa0.apps.googleusercontent.com',
+      serverClientId: kIsWeb ? null : '675712429250-25i2j1ph0ignjvbuuutjf9u8tpdsrpa0.apps.googleusercontent.com',
     );
   } catch (e) {
     debugPrint("Failed to initialize GoogleSignIn: $e");
