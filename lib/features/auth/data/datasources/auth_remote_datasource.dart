@@ -14,6 +14,13 @@ abstract class AuthRemoteDataSource {
   Future<void> resetPassword(String email);
   Future<UserModel?> getCurrentUser();
   Future<void> signOut();
+
+  Future<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required Function(String verificationId) onCodeSent,
+    required Function(String error) onVerificationFailed,
+  });
+  Future<UserModel> verifyOtp(String verificationId, String smsCode);
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -191,6 +198,67 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  @override
+  Future<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required Function(String verificationId) onCodeSent,
+    required Function(String error) onVerificationFailed,
+  }) async {
+    try {
+      await _firebaseAuth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          // Opcional: auto-login em Android quando o SMS é lido automaticamente
+          // Para simplificar, não faremos o sign-in automático aqui, a menos que seja passado via BLoC
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          onVerificationFailed(_mapFirebaseAuthError(e.code));
+        },
+        codeSent: (String verificationId, int? resendToken) {
+          onCodeSent(verificationId);
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {},
+      );
+    } catch (e) {
+      throw ServerException('Erro ao verificar número de telefone: $e');
+    }
+  }
+
+  @override
+  Future<UserModel> verifyOtp(String verificationId, String smsCode) async {
+    try {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: smsCode.trim(),
+      );
+
+      final userCredential = await _firebaseAuth.signInWithCredential(credential);
+      final user = userCredential.user;
+
+      if (user == null) {
+        throw const ServerException('Erro ao validar código SMS');
+      }
+
+      final doc = await _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(user.uid)
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        return UserModel.fromMap(doc.data()!);
+      }
+
+      final userModel = UserModel.fromFirebaseUser(user);
+      await _saveUserToFirestore(userModel);
+
+      return userModel;
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(_mapFirebaseAuthError(e.code));
+    } catch (e) {
+      throw ServerException('Código SMS inválido ou expirado');
+    }
+  }
+
   // -- Helpers --
 
   Future<void> _saveUserToFirestore(UserModel user) async {
@@ -212,6 +280,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'too-many-requests' => 'Muitas tentativas. Tente novamente mais tarde',
       'operation-not-allowed' => 'Método de login não habilitado',
       'network-request-failed' => 'Sem conexão com a internet',
+      'invalid-phone-number' => 'O formato do número de telefone é inválido',
+      'invalid-verification-code' => 'Código de verificação inválido',
+      'invalid-verification-id' => 'ID de verificação inválido',
+      'quota-exceeded' => 'Cota de SMS excedida, tente novamente amanhã',
       _ => 'Erro de autenticação ($code)',
     };
   }

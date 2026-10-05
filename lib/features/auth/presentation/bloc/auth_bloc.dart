@@ -3,6 +3,8 @@ import 'package:barber_flow/features/auth/domain/usecases/get_current_user.dart'
 import 'package:barber_flow/features/auth/domain/usecases/reset_password.dart';
 import 'package:barber_flow/features/auth/domain/usecases/sign_in_with_email.dart';
 import 'package:barber_flow/features/auth/domain/usecases/sign_in_with_google.dart';
+import 'package:barber_flow/features/auth/domain/usecases/sign_in_with_phone.dart';
+import 'package:barber_flow/features/auth/domain/usecases/verify_otp.dart';
 import 'package:barber_flow/features/auth/domain/usecases/sign_out.dart' as uc;
 import 'package:barber_flow/features/auth/domain/usecases/sign_up_with_email.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
@@ -15,6 +17,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignInWithEmail _signInWithEmail;
   final SignUpWithEmail _signUpWithEmail;
   final SignInWithGoogle _signInWithGoogle;
+  final SignInWithPhone _signInWithPhone;
+  final VerifyOtp _verifyOtp;
   final ResetPassword _resetPassword;
   final GetCurrentUser _getCurrentUser;
   final uc.SignOut _signOut;
@@ -23,6 +27,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._signInWithEmail,
     this._signUpWithEmail,
     this._signInWithGoogle,
+    this._signInWithPhone,
+    this._verifyOtp,
     this._resetPassword,
     this._getCurrentUser,
     this._signOut,
@@ -30,6 +36,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SignInWithEmailEvent>(_onSignInWithEmail);
     on<SignUpWithEmailEvent>(_onSignUpWithEmail);
     on<SignInWithGoogleEvent>(_onSignInWithGoogle);
+    on<SignInWithPhoneEvent>(_onSignInWithPhone);
+    on<VerifyOtpEvent>(_onVerifyOtp);
+    on<OtpSentEvent>(_onOtpSent);
+    on<AuthErrorEvent>(_onAuthError);
     on<ResetPasswordEvent>(_onResetPassword);
     on<CheckAuthStatusEvent>(_onCheckAuthStatus);
     on<SignOutEvent>(_onSignOut);
@@ -126,5 +136,58 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthError(failure.message)),
       (_) => emit(const AuthUnauthenticated()),
     );
+  }
+
+  Future<void> _onSignInWithPhone(
+    SignInWithPhoneEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+
+    final result = await _signInWithPhone(
+      SignInWithPhoneParams(
+        phoneNumber: event.phoneNumber,
+        onCodeSent: (verificationId) {
+          add(OtpSentEvent(verificationId: verificationId));
+        },
+        onVerificationFailed: (error) {
+          add(AuthErrorEvent(message: error));
+        },
+      ),
+    );
+
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) {
+        // Nada a fazer aqui, o estado mudará via onCodeSent ou onVerificationFailed
+      },
+    );
+  }
+
+  Future<void> _onVerifyOtp(
+    VerifyOtpEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+
+    final result = await _verifyOtp(
+      VerifyOtpParams(
+        verificationId: event.verificationId,
+        smsCode: event.smsCode,
+      ),
+    );
+
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (user) => emit(AuthSuccess(user)),
+    );
+  }
+
+  void _onOtpSent(OtpSentEvent event, Emitter<AuthState> emit) {
+    emit(AuthOtpSent(event.verificationId));
+  }
+
+  void _onAuthError(AuthErrorEvent event, Emitter<AuthState> emit) {
+    emit(AuthError(event.message));
   }
 }

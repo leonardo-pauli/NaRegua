@@ -12,4 +12,11 @@ abstract class AuthRepository {
   FutureEither<void> resetPassword(String email);
   FutureEither<UserEntity?> getCurrentUser();
   FutureEither<void> signOut();
+  
+  FutureEither<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required Function(String verificationId) onCodeSent,
+    required Function(String error) onVerificationFailed,
+  });
+  FutureEither<UserEntity> verifyOtp(String verificationId, String smsCode);
 }

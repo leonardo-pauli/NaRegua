@@ -41,3 +41,12 @@ class AuthError extends AuthState {
 class PasswordResetSent extends AuthState {
   const PasswordResetSent();
 }
+
+class AuthOtpSent extends AuthState {
+  final String verificationId;
+
+  const AuthOtpSent(this.verificationId);
+
+  @override
+  List<Object?> get props => [verificationId];
+}

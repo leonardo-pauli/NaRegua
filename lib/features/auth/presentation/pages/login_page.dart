@@ -210,6 +210,14 @@ class _LoginPageState extends State<LoginPage> {
               icon: Icons.g_mobiledata,
               onPressed: _onGoogleLoginPressed,
             ),
+            const SizedBox(height: 12),
+            SocialLoginButton(
+              text: 'Entrar com Celular (SMS)',
+              icon: Icons.phone_android,
+              onPressed: () {
+                Navigator.pushNamed(context, AppRouter.phoneLogin);
+              },
+            ),
             const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -3,6 +3,7 @@ import 'package:barber_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/register_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/authentication_page.dart';
+import 'package:barber_flow/features/auth/presentation/pages/phone_login_page.dart';
 
 import 'package:barber_flow/core/presentation/widgets/main_shell_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
@@ -34,6 +35,7 @@ class AppRouter {
   static const String register = '/register';
   static const String forgotPassword = '/forgot_password';
   static const String authentication = '/authentication';
+  static const String phoneLogin = '/phone_login';
   static const String home = '/home';
   static const String exploreBarbers = '/explore_barbers';
   static const String barberDetail = '/barber_detail';
@@ -57,6 +59,8 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const RegisterPage());
       case forgotPassword:
         return MaterialPageRoute(builder: (_) => const ForgotPasswordPage());
+      case phoneLogin:
+        return MaterialPageRoute(builder: (_) => const PhoneLoginPage());
       case authentication:
         return MaterialPageRoute(builder: (_) => const AuthenticationPage());
       case home:

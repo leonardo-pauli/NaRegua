@@ -38,3 +38,24 @@ class CheckAuthStatusEvent extends AuthEvent {
 class SignOutEvent extends AuthEvent {
   const SignOutEvent();
 }
+
+class SignInWithPhoneEvent extends AuthEvent {
+  final String phoneNumber;
+  const SignInWithPhoneEvent({required this.phoneNumber});
+}
+
+class VerifyOtpEvent extends AuthEvent {
+  final String verificationId;
+  final String smsCode;
+  const VerifyOtpEvent({required this.verificationId, required this.smsCode});
+}
+
+class OtpSentEvent extends AuthEvent {
+  final String verificationId;
+  const OtpSentEvent({required this.verificationId});
+}
+
+class AuthErrorEvent extends AuthEvent {
+  final String message;
+  const AuthErrorEvent({required this.message});
+}

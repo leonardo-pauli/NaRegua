@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:barber_flow/features/auth/presentation/widgets/auth_header.dart';
+
+class PhoneLoginPage extends StatefulWidget {
+  const PhoneLoginPage({super.key});
+
+  @override
+  State<PhoneLoginPage> createState() => _PhoneLoginPageState();
+}
+
+class _PhoneLoginPageState extends State<PhoneLoginPage> {
+  final _phoneController = TextEditingController();
+  final _otpController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  String? _verificationId;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _otpController.dispose();
+    super.dispose();
+  }
+
+  void _onSendOtp() {
+    if (_formKey.currentState?.validate() ?? false) {
+      context.read<AuthBloc>().add(
+        SignInWithPhoneEvent(phoneNumber: _phoneController.text.trim()),
+      );
+    }
+  }
+
+  void _onVerifyOtp() {
+    if (_otpController.text.length >= 6 && _verificationId != null) {
+      context.read<AuthBloc>().add(
+        VerifyOtpEvent(
+          verificationId: _verificationId!,
+          smsCode: _otpController.text.trim(),
+        ),
+      );
+    } else {
+      _showSnackBar('Insira um código válido de 6 dígitos');
+    }
+  }
+
+  void _showSnackBar(String message, {bool isError = true}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        behavior: SnackBarBehavior.fixed,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final heroHeight = screenHeight * 0.40;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthSuccess) {
+            _showSnackBar('Bem-vindo, ${state.user.name}!', isError: false);
+            // Redireciona de volta para a root que decide qual página exibir (Home/Explore)
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          } else if (state is AuthError) {
+            _showSnackBar(state.message);
+          } else if (state is AuthOtpSent) {
+            setState(() {
+              _verificationId = state.verificationId;
+            });
+            _showSnackBar('Código SMS enviado com sucesso!', isError: false);
+          }
+        },
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              iconTheme: const IconThemeData(color: Colors.white),
+            ),
+            extendBodyBehindAppBar: true,
+            body: Stack(
+              children: [
+                AuthHeader(height: heroHeight),
+                SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      SizedBox(height: heroHeight - 30),
+                      _buildFormCard(screenHeight, state is AuthLoading),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFormCard(double screenHeight, bool isLoading) {
+    return Container(
+      constraints: BoxConstraints(minHeight: screenHeight * 0.65),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(30),
+          topRight: Radius.circular(30),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              _verificationId == null ? 'Entrar com Celular 📱' : 'Verificar Código 🔒',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _verificationId == null
+                  ? 'Você receberá um SMS de verificação.'
+                  : 'Insira o código de 6 dígitos enviado para o seu celular.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 32),
+
+            if (_verificationId == null) ...[
+              CustomTextField(
+                label: 'Número de Celular',
+                hintText: '+55 11 99999-9999',
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                prefixIcon: const Icon(
+                  Icons.phone_android,
+                  color: AppColors.primaryOrange,
+                  size: 22,
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'O celular é obrigatório';
+                  }
+                  if (!value.startsWith('+')) {
+                    return 'Inclua o código do país (+55)';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 32),
+              CustomButton(
+                text: isLoading ? 'Enviando SMS...' : 'Receber Código',
+                onPressed: isLoading ? null : _onSendOtp,
+              ),
+            ] else ...[
+              CustomTextField(
+                label: 'Código SMS',
+                hintText: '123456',
+                controller: _otpController,
+                keyboardType: TextInputType.number,
+                prefixIcon: const Icon(
+                  Icons.message,
+                  color: AppColors.primaryOrange,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 32),
+              CustomButton(
+                text: isLoading ? 'Verificando...' : 'Verificar e Entrar',
+                onPressed: isLoading ? null : _onVerifyOtp,
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    _verificationId = null;
+                    _otpController.clear();
+                  });
+                },
+                child: const Text('Mudar número de telefone'),
+              )
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

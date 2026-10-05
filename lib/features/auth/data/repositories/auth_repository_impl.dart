@@ -95,4 +95,36 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(ServerFailure('Erro ao fazer logout: $e'));
     }
   }
+
+  @override
+  FutureEither<void> verifyPhoneNumber({
+    required String phoneNumber,
+    required Function(String verificationId) onCodeSent,
+    required Function(String error) onVerificationFailed,
+  }) async {
+    try {
+      await _remoteDataSource.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        onCodeSent: onCodeSent,
+        onVerificationFailed: onVerificationFailed,
+      );
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado: $e'));
+    }
+  }
+
+  @override
+  FutureEither<UserEntity> verifyOtp(String verificationId, String smsCode) async {
+    try {
+      final user = await _remoteDataSource.verifyOtp(verificationId, smsCode);
+      return Right(user);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado: $e'));
+    }
+  }
 }
