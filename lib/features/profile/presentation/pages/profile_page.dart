@@ -6,6 +6,7 @@ import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -84,8 +85,8 @@ class ProfilePage extends StatelessWidget {
       builder: (context, state) {
         final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
         final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
-            ? NetworkImage(state.user.photoUrl!)
-            : const NetworkImage('https://i.pravatar.cc/150?img=11');
+            ? CachedNetworkImageProvider(state.user.photoUrl!)
+            : const CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11');
         final email = state is AuthSuccess
             ? state.user.email
             : 'Joesamanta@gmail.com';

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class FindBarberMap extends StatelessWidget {
   const FindBarberMap({super.key});
@@ -25,7 +26,7 @@ class FindBarberMap extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             image: const DecorationImage(
-              image: NetworkImage(
+              image: CachedNetworkImageProvider(
                 'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400&auto=format&fit=crop',
               ),
               fit: BoxFit.cover,

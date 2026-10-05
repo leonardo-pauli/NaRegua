@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class MyBookingsPage extends StatefulWidget {
   const MyBookingsPage({super.key});
@@ -265,12 +266,12 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
+                          child: CachedNetworkImage(imageUrl: 
                             booking.barberShop.imageUrl,
                             width: 64,
                             height: 64,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
+                            errorWidget: (context, url, error) =>
                                 const Icon(
                                   Icons.broken_image,
                                   size: 64,
@@ -510,12 +511,12 @@ class _MyBookingsPageState extends State<MyBookingsPage>
           Row(
             children: [
               ClipOval(
-                child: Image.network(
+                child: CachedNetworkImage(imageUrl: 
                   image,
                   width: 48,
                   height: 48,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
+                  errorWidget: (context, url, error) => const Icon(
                     Icons.broken_image,
                     size: 48,
                     color: Colors.grey,

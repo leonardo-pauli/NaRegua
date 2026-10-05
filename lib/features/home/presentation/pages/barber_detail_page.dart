@@ -8,6 +8,7 @@ import 'package:barber_flow/features/home/presentation/widgets/barber_about_tab.
 import 'package:barber_flow/features/home/presentation/widgets/barber_services_tab.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_schedule_tab.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_review_tab.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class BarberDetailPage extends StatefulWidget {
   final BarberShop barberShop;
@@ -101,12 +102,12 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       borderRadius: BorderRadius.circular(16),
       child: Stack(
         children: [
-          Image.network(
+          CachedNetworkImage(imageUrl: 
             widget.barberShop.imageUrl,
             height: 220,
             width: double.infinity,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
+            errorWidget: (context, url, error) {
               return Container(
                 height: 220,
                 width: double.infinity,

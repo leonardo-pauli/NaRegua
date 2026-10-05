@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
@@ -14,8 +15,8 @@ class HomeHeader extends StatelessWidget {
       builder: (context, state) {
         final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
         final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
-            ? NetworkImage(state.user.photoUrl!)
-            : const NetworkImage('https://i.pravatar.cc/150?img=11');
+            ? CachedNetworkImageProvider(state.user.photoUrl!)
+            : const CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11');
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

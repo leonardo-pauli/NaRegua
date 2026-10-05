@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ExploreBarbersPage extends StatefulWidget {
   const ExploreBarbersPage({super.key});
@@ -77,7 +78,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.network(
+                    child: CachedNetworkImage(imageUrl: 
                       'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
                       height: 200,
                       width: double.infinity,

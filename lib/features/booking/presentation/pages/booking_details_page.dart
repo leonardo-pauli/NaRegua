@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class BookingDetailsPage extends StatelessWidget {
   final BookingEntity booking;
@@ -66,7 +67,7 @@ class BookingDetailsPage extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundImage: NetworkImage(booking.barberShop.imageUrl),
+                    backgroundImage: CachedNetworkImageProvider(booking.barberShop.imageUrl),
                     onBackgroundImageError: (_, _) {},
                   ),
                   const SizedBox(height: 16),

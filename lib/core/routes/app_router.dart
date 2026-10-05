@@ -3,7 +3,7 @@ import 'package:barber_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/register_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/authentication_page.dart';
-import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
+
 import 'package:barber_flow/core/presentation/widgets/main_shell_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';

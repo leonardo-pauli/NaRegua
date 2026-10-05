@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class BarberCard extends StatelessWidget {
   final String name;
@@ -32,10 +33,10 @@ class BarberCard extends StatelessWidget {
               width: 80,
               height: 80,
               color: Colors.grey[300],
-              child: Image.network(
+              child: CachedNetworkImage(imageUrl: 
                 imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
+                errorWidget: (context, url, error) =>
                     const Icon(Icons.store, color: Colors.white, size: 40),
               ),
             ),

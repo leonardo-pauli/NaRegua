@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class RecommendedBarbershop extends StatelessWidget {
   const RecommendedBarbershop({super.key});
@@ -31,7 +32,7 @@ class RecommendedBarbershop extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.network(
+                    child: CachedNetworkImage(imageUrl: 
                       'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
                       height: 180,
                       fit: BoxFit.cover,

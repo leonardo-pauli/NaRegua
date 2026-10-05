@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
@@ -36,7 +37,7 @@ class AccountPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     image: const DecorationImage(
-                      image: NetworkImage('https://i.pravatar.cc/150?img=11'),
+                      image: CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11'),
                       fit: BoxFit.cover,
                     ),
                   ),

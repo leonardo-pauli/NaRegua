@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ServiceSelectionPage extends StatefulWidget {
   final BookingEntity booking;
@@ -78,7 +79,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                       children: [
                         CircleAvatar(
                           radius: 28,
-                          backgroundImage: NetworkImage(service.imageUrl),
+                          backgroundImage: CachedNetworkImageProvider(service.imageUrl),
                           onBackgroundImageError: (_, _) => {},
                           child: service.imageUrl.isEmpty ? const Icon(Icons.cut, color: Colors.white) : null,
                         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class BarberServicesTab extends StatelessWidget {
   final BarberShop barberShop;
@@ -52,7 +53,7 @@ class BarberServicesTab extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 24,
-          backgroundImage: NetworkImage(imageUrl),
+          backgroundImage: CachedNetworkImageProvider(imageUrl),
           onBackgroundImageError: (exception, stackTrace) => {},
           child: imageUrl.isEmpty ? const Icon(Icons.cut, color: Colors.white) : null,
         ),

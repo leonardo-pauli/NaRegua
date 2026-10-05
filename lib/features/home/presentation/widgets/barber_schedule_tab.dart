@@ -95,8 +95,8 @@ class BarberScheduleTab extends StatelessWidget {
               return GestureDetector(
                 onTap: () => onTimeSlotChanged(time),
                 child: Container(
-                  width: 80,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  width: 85,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.darkNavy : Colors.white,
                     borderRadius: BorderRadius.circular(12),
