@@ -4,6 +4,11 @@ import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
+import 'package:barber_flow/features/home/presentation/widgets/barber_about_tab.dart';
+import 'package:barber_flow/features/home/presentation/widgets/barber_services_tab.dart';
+import 'package:barber_flow/features/home/presentation/widgets/barber_schedule_tab.dart';
+import 'package:barber_flow/features/home/presentation/widgets/barber_review_tab.dart';
+
 class BarberDetailPage extends StatefulWidget {
   final BarberShop barberShop;
 
@@ -77,7 +82,11 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 ],
               ),
               child: CustomButton(text: 'Agendar Agora', onPressed: () {
-                final booking = BookingEntity(barberShop: widget.barberShop);
+                final booking = BookingEntity(
+                  barberShop: widget.barberShop,
+                  selectedDate: _selectedDate,
+                  selectedTime: _selectedTimeSlot ?? '00:00',
+                );
                 Navigator.pushNamed(context, '/booking_service', arguments: booking);
               }),
             ),
@@ -229,7 +238,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: [Colors.black, Colors.black, Colors.transparent],
-            stops: [0.0, 0.85, 1.0], // Começa a sumir nos últimos 15%
+            stops: [0.0, 0.85, 1.0],
           ).createShader(bounds);
         },
         blendMode: BlendMode.dstIn,
@@ -244,9 +253,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               _buildTabItem(2, Icons.calendar_month, 'Horários'),
               _buildTabSeparator(),
               _buildTabItem(3, Icons.star_outline, 'Avaliações'),
-              const SizedBox(
-                width: 16,
-              ), // Espaço extra para o último item passar da máscara
+              const SizedBox(width: 16),
             ],
           ),
         ),
@@ -313,534 +320,31 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   }
 
   Widget _buildTabContent() {
-    if (_selectedTabIndex == 1) {
-      return _buildServicesTab();
-    }
-
-    if (_selectedTabIndex == 2) {
-      return _buildScheduleTab();
-    }
-
-    if (_selectedTabIndex == 3) {
-      return _buildReviewTab();
-    }
-
-    // Tab 0: Sobre (About)
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            style: const TextStyle(
-              color: Color(0xFF4B5563),
-              height: 1.5,
-              fontSize: 14,
-            ),
-            children: [
-              TextSpan(
-                text: widget.barberShop.aboutText.length > 100
-                    ? '${widget.barberShop.aboutText.substring(0, 100)}... '
-                    : widget.barberShop.aboutText,
-              ),
-              if (widget.barberShop.aboutText.length > 100)
-                const TextSpan(
-                  text: 'Ler mais',
-                  style: TextStyle(
-                    color: AppColors.darkNavy,
-                    fontWeight: FontWeight.bold,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Horário de Funcionamento',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Segunda - Sexta', style: TextStyle(color: Colors.grey[500])),
-            Text(
-              widget.barberShop.weekdayHours,
-              style: const TextStyle(
-                color: AppColors.darkNavy,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Sábado - Domingo', style: TextStyle(color: Colors.grey[500])),
-            Text(
-              widget.barberShop.weekendHours,
-              style: const TextStyle(
-                color: AppColors.darkNavy,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-
-        // Seção de Equipe ou Barbeiro Solo
-        if (widget.barberShop.isSoloBarber) ...[
-          const Text(
-            'Atendimento Exclusivo',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.primaryOrange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.primaryOrange.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryOrange.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.person,
-                    color: AppColors.primaryOrange,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Barbeiro Solo',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Este estabelecimento é operado por um único profissional dedicado.',
-                        style: TextStyle(
-                          color: Color(0xFF4B5563),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ] else ...[
-          const Text(
-            'Nossa Equipe',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ...widget.barberShop.team.map(
-            (member) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _buildTeamMember(
-                member.name,
-                member.role,
-                member.rating,
-                member.imageUrl,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildTeamMember(
-    String name,
-    String role,
-    double rating,
-    String imageUrl,
-  ) {
-    return Row(
-      children: [
-        CircleAvatar(radius: 24, backgroundImage: NetworkImage(imageUrl)),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: AppColors.darkNavy,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                role,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        Row(
-          children: [
-            const Icon(Icons.star, color: Colors.amber, size: 16),
-            const SizedBox(width: 4),
-            Text(
-              rating.toStringAsFixed(1),
-              style: TextStyle(color: Colors.grey[500], fontSize: 14),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildServicesTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Nossos Serviços',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (widget.barberShop.services.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32.0),
-              child: Text(
-                'Nenhum serviço cadastrado',
-                style: TextStyle(color: Colors.grey[400]),
-              ),
-            ),
-          )
-        else
-          ...widget.barberShop.services.map(
-            (service) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _buildServiceItem(
-                service.name,
-                service.description,
-                service.price,
-                service.imageUrl,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildServiceItem(
-    String name,
-    String description,
-    double price,
-    String imageUrl,
-  ) {
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 24,
-          backgroundImage: NetworkImage(imageUrl),
-          onBackgroundImageError: (exception, stackTrace) => {},
-          child: imageUrl.isEmpty
-              ? const Icon(Icons.cut, color: Colors.white)
-              : null,
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: AppColors.darkNavy,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                description,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        Text(
-          'R\$ ${price.toInt()}',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: AppColors.darkNavy,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildScheduleTab() {
-    final dateString =
-        "${_selectedDate.day} de ${_getMonthName(_selectedDate.month)} ${_selectedDate.year}";
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Seletor de Data
-        GestureDetector(
-          onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: _selectedDate,
-              firstDate: DateTime.now(), // Bloqueia dias anteriores
-              lastDate: DateTime(
-                DateTime.now().year + 2,
-              ), // Limita para ano atual + 2 anos
-              builder: (context, child) {
-                return Theme(
-                  data: Theme.of(context).copyWith(
-                    colorScheme: const ColorScheme.light(
-                      primary: AppColors.darkNavy,
-                      onPrimary: Colors.white,
-                      onSurface: AppColors.darkNavy,
-                    ),
-                  ),
-                  child: child!,
-                );
-              },
-            );
-            if (picked != null && picked != _selectedDate) {
-              setState(() {
-                _selectedDate = picked;
-                _selectedTimeSlot = null; // Reseta o horário ao trocar de dia
-              });
-            }
+    switch (_selectedTabIndex) {
+      case 1:
+        return BarberServicesTab(barberShop: widget.barberShop);
+      case 2:
+        return BarberScheduleTab(
+          barberShop: widget.barberShop,
+          selectedDate: _selectedDate,
+          selectedTimeSlot: _selectedTimeSlot,
+          onDateChanged: (date) {
+            setState(() {
+              _selectedDate = date;
+              _selectedTimeSlot = null;
+            });
           },
-          child: Row(
-            children: [
-              const Icon(
-                Icons.calendar_month,
-                color: AppColors.darkNavy,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                dateString,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.keyboard_arrow_down, color: AppColors.darkNavy),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Horários Disponíveis',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (widget.barberShop.availableTimeSlots.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32.0),
-              child: Text(
-                'Nenhum horário disponível para esta data.',
-                style: TextStyle(color: Colors.grey[400]),
-              ),
-            ),
-          )
-        else
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: widget.barberShop.availableTimeSlots.map((time) {
-              final isSelected = _selectedTimeSlot == time;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedTimeSlot = time;
-                  });
-                },
-                child: Container(
-                  width: 80,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.darkNavy : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.darkNavy
-                          : Colors.grey[300]!,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    time,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.darkNavy,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.w500,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-      ],
-    );
-  }
-
-  String _getMonthName(int month) {
-    const months = [
-      'Jan',
-      'Fev',
-      'Mar',
-      'Abr',
-      'Mai',
-      'Jun',
-      'Jul',
-      'Ago',
-      'Set',
-      'Out',
-      'Nov',
-      'Dez',
-    ];
-    return months[month - 1];
-  }
-
-  Widget _buildReviewTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (widget.barberShop.reviews.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32.0),
-              child: Text(
-                'Nenhuma avaliação ainda.',
-                style: TextStyle(color: Colors.grey[400]),
-              ),
-            ),
-          )
-        else
-          ...widget.barberShop.reviews.map(
-            (review) => Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: _buildReviewItem(
-                review.authorName,
-                review.rating,
-                review.comment,
-                review.authorImageUrl,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildReviewItem(
-    String name,
-    double rating,
-    String review,
-    String imageUrl,
-  ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CircleAvatar(
-          radius: 24,
-          backgroundImage: NetworkImage(imageUrl),
-          onBackgroundImageError: (exception, stackTrace) => {},
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  ...List.generate(5, (index) {
-                    return Icon(
-                      index < rating.floor() ? Icons.star : Icons.star_border,
-                      size: 14,
-                      color: Colors.amber,
-                    );
-                  }),
-                  const SizedBox(width: 6),
-                  Text(
-                    '(${rating.toStringAsFixed(1)})',
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                review,
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 13,
-                  height: 1.4,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+          onTimeSlotChanged: (time) {
+            setState(() {
+              _selectedTimeSlot = time;
+            });
+          },
+        );
+      case 3:
+        return BarberReviewTab(barberShop: widget.barberShop);
+      case 0:
+      default:
+        return BarberAboutTab(barberShop: widget.barberShop);
+    }
   }
 }
