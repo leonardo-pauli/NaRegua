@@ -69,7 +69,6 @@ class _LoginPageState extends State<LoginPage> {
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
-            // TODO: Navegar para Home quando existir
             _showSnackBar('Bem-vindo, ${state.user.name}!', isError: false);
           } else if (state is AuthError) {
             _showSnackBar(state.message);

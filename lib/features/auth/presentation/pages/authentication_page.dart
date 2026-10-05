@@ -29,7 +29,8 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   }
 
   void _onSendPressed() {
-    // TODO: Verify OTP
+    // A verificação de OTP agora é feita na PhoneLoginPage.
+    // Esta página pode ser usada no futuro para e-mail OTP.
   }
 
   Widget _buildOtpField(int index) {

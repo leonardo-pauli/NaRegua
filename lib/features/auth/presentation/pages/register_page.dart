@@ -60,7 +60,6 @@ class _RegisterPageState extends State<RegisterPage> {
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
-            // TODO: Navegar para Home quando existir
             _showSnackBar('Conta criada com sucesso!', isError: false);
           } else if (state is AuthError) {
             _showSnackBar(state.message);
