@@ -8,6 +8,8 @@ import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/auth/presentation/widgets/auth_header.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class PhoneLoginPage extends StatefulWidget {
   const PhoneLoginPage({super.key});
@@ -20,8 +22,13 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
   final _phoneController = TextEditingController();
   final _otpController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _phoneMaskFormatter = MaskTextInputFormatter(
+    mask: '(##) #####-####',
+    filter: {"#": RegExp(r'[0-9]')},
+  );
 
   String? _verificationId;
+  String _completePhoneNumber = '';
 
   @override
   void dispose() {
@@ -32,8 +39,16 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
 
   void _onSendOtp() {
     if (_formKey.currentState?.validate() ?? false) {
+      if (_completePhoneNumber.isEmpty) {
+        _showSnackBar('Insira um número de telefone válido');
+        return;
+      }
+      
+      // Sanitize phone number (remove any formatting characters except the + sign)
+      final sanitizedPhone = _completePhoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+
       context.read<AuthBloc>().add(
-        SignInWithPhoneEvent(phoneNumber: _phoneController.text.trim()),
+        SignInWithPhoneEvent(phoneNumber: sanitizedPhone),
       );
     }
   }
@@ -141,25 +156,34 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
             const SizedBox(height: 32),
 
             if (_verificationId == null) ...[
-              CustomTextField(
-                label: 'Número de Celular',
-                hintText: '+55 11 99999-9999',
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                prefixIcon: const Icon(
-                  Icons.phone_android,
-                  color: AppColors.primaryOrange,
-                  size: 22,
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'O celular é obrigatório';
-                  }
-                  if (!value.startsWith('+')) {
-                    return 'Inclua o código do país (+55)';
-                  }
-                  return null;
-                },
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Número de Celular',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  IntlPhoneField(
+                    controller: _phoneController,
+                    initialCountryCode: 'BR',
+                    disableLengthCheck: true, // Desabilita para não conflitar com a máscara visual
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [_phoneMaskFormatter],
+                    decoration: const InputDecoration(
+                      hintText: '11 99999-9999',
+                      contentPadding: EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    invalidNumberMessage: 'Número de telefone inválido',
+                    onChanged: (phone) {
+                      _completePhoneNumber = phone.completeNumber;
+                    },
+                  ),
+                ],
               ),
               const SizedBox(height: 32),
               CustomButton(

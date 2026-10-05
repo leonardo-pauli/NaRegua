@@ -212,8 +212,8 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const SizedBox(height: 12),
             SocialLoginButton(
-              text: 'Entrar com Celular (SMS)',
-              icon: Icons.phone_android,
+              text: 'Entrar com o telefone',
+              icon: Icons.phone,
               onPressed: () {
                 Navigator.pushNamed(context, AppRouter.phoneLogin);
               },
