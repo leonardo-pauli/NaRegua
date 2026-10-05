@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
+
+class NearestBarbershops extends StatelessWidget {
+  const NearestBarbershops({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const primaryColor = Color(0xFF322C5C);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Barbearias Próximas',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF111827),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 3,
+          separatorBuilder: (context, index) => const SizedBox(height: 20),
+          itemBuilder: (context, index) {
+            final barbers = [
+              {
+                'name': 'Alana Barbershop - Haircut massage & Spa',
+                'address': 'Banguntapan',
+                'distance': '5 km',
+                'rating': 4.5,
+                'image': 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
+              },
+              {
+                'name': 'Hercha Barbershop - Haircut & Styling',
+                'address': 'Jalan Kaliurang',
+                'distance': '8 km',
+                'rating': 5.0,
+                'image': 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
+              },
+              {
+                'name': 'Barberking - Haircut styling & massage',
+                'address': 'Jogja Expo Centre',
+                'distance': '12 km',
+                'rating': 4.5,
+                'image': 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
+              },
+            ];
+            final barber = barbers[index];
+            return BarberCard(
+              name: barber['name'] as String,
+              address: barber['address'] as String,
+              rating: barber['rating'] as double,
+              distance: barber['distance'] as String,
+              imageUrl: barber['image'] as String,
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        Center(
+          child: OutlinedButton(
+            onPressed: () {
+              Navigator.pushNamed(context, '/explore_barbers');
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: primaryColor,
+              side: const BorderSide(color: primaryColor),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Ver Todos', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_outward, size: 18),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
