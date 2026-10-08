@@ -19,7 +19,11 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
   void _onNext() {
     if (_selectedBarber == null) return;
     widget.booking.selectedBarber = _selectedBarber;
-    Navigator.pushNamed(context, '/booking_date_time', arguments: widget.booking);
+    Navigator.pushNamed(
+      context,
+      '/booking_date_time',
+      arguments: widget.booking,
+    );
   }
 
   @override
@@ -37,7 +41,11 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
         ),
         title: const Text(
           'Escolha o Profissional',
-          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
@@ -57,59 +65,84 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                 final member = team[index];
                 final isSelected = _selectedBarber?.id == member.id;
 
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedBarber = member;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.05) : Colors.white,
-                      border: Border.all(
-                        color: isSelected ? AppColors.darkNavy : Colors.grey[200]!,
-                        width: isSelected ? 2 : 1,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
+                return Material(
+                  color: isSelected
+                      ? AppColors.darkNavy.withValues(alpha: 0.05)
+                      : Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: isSelected
+                          ? AppColors.darkNavy
+                          : Colors.grey[200]!,
+                      width: isSelected ? 2 : 1,
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircleAvatar(
-                          radius: 36,
-                          backgroundImage: CachedNetworkImageProvider(member.imageUrl),
-                          onBackgroundImageError: (_, _) => {},
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          member.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.darkNavy),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          member.role, // Aqui mostra o que eles fazem (ex: Especialista em Corte)
-                          style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.star, color: Colors.amber, size: 14),
-                            const SizedBox(width: 4),
-                            Text(
-                              member.rating.toStringAsFixed(1),
-                              style: TextStyle(color: Colors.grey[600], fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _selectedBarber = member;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircleAvatar(
+                            radius: 36,
+                            backgroundImage: CachedNetworkImageProvider(
+                              member.imageUrl,
                             ),
-                          ],
-                        )
-                      ],
+                            onBackgroundImageError: (_, _) => {},
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            member.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: AppColors.darkNavy,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            member
+                                .role, // Aqui mostra o que eles fazem (ex: Especialista em Corte)
+                            style: TextStyle(
+                              color: Colors.grey[500],
+                              fontSize: 12,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.star,
+                                color: Colors.amber,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                member.rating.toStringAsFixed(1),
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -142,7 +175,11 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                 ),
                 child: const Text(
                   'Continuar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

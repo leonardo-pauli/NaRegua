@@ -156,12 +156,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
 
-    result.fold(
-      (failure) => emit(AuthError(failure.message)),
-      (_) {
-        // Nada a fazer aqui, o estado mudará via onCodeSent ou onVerificationFailed
-      },
-    );
+    result.fold((failure) => emit(AuthError(failure.message)), (_) {
+      // Nada a fazer aqui, o estado mudará via onCodeSent ou onVerificationFailed
+    });
   }
 
   Future<void> _onVerifyOtp(

@@ -18,14 +18,22 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
 
   void _onNext() {
     if (_selectedService == null) return;
-    
+
     widget.booking.selectedService = _selectedService;
-    
+
     // Se for barbeiro solo, pula a tela de escolha de barbeiro
     if (widget.booking.barberShop.isSoloBarber) {
-      Navigator.pushNamed(context, '/booking_date_time', arguments: widget.booking);
+      Navigator.pushNamed(
+        context,
+        '/booking_date_time',
+        arguments: widget.booking,
+      );
     } else {
-      Navigator.pushNamed(context, '/booking_barber', arguments: widget.booking);
+      Navigator.pushNamed(
+        context,
+        '/booking_barber',
+        arguments: widget.booking,
+      );
     }
   }
 
@@ -44,7 +52,11 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
         ),
         title: const Text(
           'Escolha o Serviço',
-          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
@@ -57,64 +69,92 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
               itemBuilder: (context, index) {
                 final service = services[index];
                 final isSelected = _selectedService?.id == service.id;
-                
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedService = service;
-                    });
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.05) : Colors.white,
-                      border: Border.all(
-                        color: isSelected ? AppColors.darkNavy : Colors.grey[200]!,
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Material(
+                    color: isSelected
+                        ? AppColors.darkNavy.withValues(alpha: 0.05)
+                        : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isSelected
+                            ? AppColors.darkNavy
+                            : Colors.grey[200]!,
                         width: isSelected ? 2 : 1,
                       ),
-                      borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundImage: CachedNetworkImageProvider(service.imageUrl),
-                          onBackgroundImageError: (_, _) => {},
-                          child: service.imageUrl.isEmpty ? const Icon(Icons.cut, color: Colors.white) : null,
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                service.name,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.darkNavy),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                service.description,
-                                style: TextStyle(color: Colors.grey[500], fontSize: 13),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          _selectedService = service;
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
                           children: [
-                            Text(
-                              'R\$ ${service.price.toInt()}',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.darkNavy),
+                            CircleAvatar(
+                              radius: 28,
+                              backgroundImage: CachedNetworkImageProvider(
+                                service.imageUrl,
+                              ),
+                              onBackgroundImageError: (_, _) => {},
+                              child: service.imageUrl.isEmpty
+                                  ? const Icon(Icons.cut, color: Colors.white)
+                                  : null,
                             ),
-                            const SizedBox(height: 8),
-                            Icon(
-                              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                              color: isSelected ? AppColors.darkNavy : Colors.grey[400],
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    service.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: AppColors.darkNavy,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    service.description,
+                                    style: TextStyle(
+                                      color: Colors.grey[500],
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'R\$ ${service.price.toInt()}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: AppColors.darkNavy,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Icon(
+                                  isSelected
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_unchecked,
+                                  color: isSelected
+                                      ? AppColors.darkNavy
+                                      : Colors.grey[400],
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 );
@@ -147,7 +187,11 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                 ),
                 child: const Text(
                   'Continuar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

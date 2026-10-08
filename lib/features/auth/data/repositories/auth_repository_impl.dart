@@ -117,7 +117,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  FutureEither<UserEntity> verifyOtp(String verificationId, String smsCode) async {
+  FutureEither<UserEntity> verifyOtp(
+    String verificationId,
+    String smsCode,
+  ) async {
     try {
       final user = await _remoteDataSource.verifyOtp(verificationId, smsCode);
       return Right(user);

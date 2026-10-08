@@ -11,7 +11,18 @@ class ActiveBookingCard extends StatelessWidget {
     const primaryColor = Color(0xFF322C5C);
 
     final months = [
-      'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
+      'Jan',
+      'Fev',
+      'Mar',
+      'Abr',
+      'Mai',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Set',
+      'Out',
+      'Nov',
+      'Dez',
     ];
     final date = activeBooking.selectedDate!;
     final monthName = months[date.month - 1];
@@ -33,106 +44,176 @@ class ActiveBookingCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 child: Opacity(
                   opacity: 0.05,
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 6,
-                    ),
-                    itemCount: 24,
-                    itemBuilder: (context, index) {
-                      final icons = [Icons.content_cut, Icons.brush, Icons.air, Icons.face];
-                      return Icon(icons[index % icons.length], color: Colors.white, size: 24);
-                    },
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    runAlignment: WrapAlignment.spaceEvenly,
+                    children: List.generate(24, (index) {
+                      const icons = [
+                        Icons.content_cut,
+                        Icons.brush,
+                        Icons.air,
+                        Icons.face,
+                      ];
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Icon(
+                          icons[index % icons.length],
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      );
+                    }),
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
+            Semantics(
+              button: true,
+              label:
+                  'Agendamento em ${activeBooking.barberShop.name}, dia ${date.day} de $monthName às ${activeBooking.selectedTime}. Toque para ver detalhes.',
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                activeBooking.barberShop.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.2,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.location_on,
+                                    color: Colors.grey[400],
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      activeBooking.barberShop.address,
+                                      style: TextStyle(
+                                        color: Colors.grey[400],
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              // TODO: Implementar abertura do Google Maps / Waze
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12.0),
+                              child: Column(
+                                children: [
+                                  const Icon(
+                                    Icons.place,
+                                    color: Colors.blue,
+                                    size: 28,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Mapa',
+                                    style: TextStyle(
+                                      color: Colors.grey[300],
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      height: 1,
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              activeBooking.barberShop.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                height: 1.2,
+                              'Horário marcado',
+                              style: TextStyle(
+                                color: Colors.grey[400],
+                                fontSize: 12,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 4),
                             Row(
                               children: [
-                                Icon(Icons.location_on, color: Colors.grey[400], size: 16),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    activeBooking.barberShop.address,
-                                    style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                                const Icon(
+                                  Icons.calendar_month,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${date.day} $monthName, ${activeBooking.selectedTime}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                           ],
                         ),
-                      ),
-                      Column(
-                        children: [
-                          const Icon(Icons.place, color: Colors.blue, size: 28),
-                          const SizedBox(height: 4),
-                          Text('Mapa', style: TextStyle(color: Colors.grey[300], fontSize: 12)),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Divider(color: Colors.white.withValues(alpha: 0.2), height: 1),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Horário marcado', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.calendar_month, color: Colors.white, size: 16),
-                              const SizedBox(width: 6),
-                              Text(
-                                '${date.day} $monthName, ${activeBooking.selectedTime}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'Tempo estimado',
+                              style: TextStyle(
+                                color: Colors.grey[400],
+                                fontSize: 12,
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('Tempo estimado', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
-                          const SizedBox(height: 4),
-                          const Text('Estimado', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Estimado',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

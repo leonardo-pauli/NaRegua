@@ -62,25 +62,27 @@ class _FilterOverlayState extends State<FilterOverlay> {
         bottom: 24 + bottomInset,
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 32),
-            _buildCategories(),
-            const SizedBox(height: 32),
-            _buildRating(),
-            const SizedBox(height: 32),
-            _buildDistance(),
-            const SizedBox(height: 40),
-            CustomButton(
-              text: 'Aplicar',
-              onPressed: () {
-                Navigator.pop(context);
-              },
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 32),
+              _buildCategories(),
+              const SizedBox(height: 32),
+              _buildRating(),
+              const SizedBox(height: 32),
+              _buildDistance(),
+              const SizedBox(height: 40),
+              CustomButton(
+                text: 'Aplicar',
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -115,15 +117,16 @@ class _FilterOverlayState extends State<FilterOverlay> {
             ),
           ],
         ),
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              shape: BoxShape.circle,
+        Material(
+          color: Colors.grey[200],
+          shape: const CircleBorder(),
+          child: InkWell(
+            onTap: () => Navigator.pop(context),
+            customBorder: const CircleBorder(),
+            child: const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Icon(Icons.close, size: 16, color: Colors.grey),
             ),
-            child: const Icon(Icons.close, size: 16, color: Colors.grey),
           ),
         ),
       ],
@@ -148,38 +151,31 @@ class _FilterOverlayState extends State<FilterOverlay> {
           runSpacing: 12,
           children: categories.map((category) {
             final isSelected = selectedCategory == category;
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectedCategory = category;
-                });
+            return ChoiceChip(
+              label: Text(category),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) {
+                  setState(() {
+                    selectedCategory = category;
+                  });
+                }
               },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.darkNavy.withValues(alpha: 0.05)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  category,
-                  style: TextStyle(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    fontSize: 14,
-                  ),
-                ),
+              selectedColor: AppColors.darkNavy.withValues(alpha: 0.05),
+              backgroundColor: Colors.transparent,
+              labelStyle: TextStyle(
+                color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 14,
               ),
+              shape: RoundedRectangleBorder(
+                side: BorderSide(
+                  color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
+                  width: 1.5,
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              showCheckmark: false,
             );
           }).toList(),
         ),

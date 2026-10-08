@@ -77,19 +77,29 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const ProfilePage());
       case bookingService:
         final booking = settings.arguments as BookingEntity;
-        return MaterialPageRoute(builder: (_) => ServiceSelectionPage(booking: booking));
+        return MaterialPageRoute(
+          builder: (_) => ServiceSelectionPage(booking: booking),
+        );
       case bookingBarber:
         final booking = settings.arguments as BookingEntity;
-        return MaterialPageRoute(builder: (_) => BarberSelectionPage(booking: booking));
+        return MaterialPageRoute(
+          builder: (_) => BarberSelectionPage(booking: booking),
+        );
       case bookingDateTime:
         final booking = settings.arguments as BookingEntity;
-        return MaterialPageRoute(builder: (_) => DateTimeSelectionPage(booking: booking));
+        return MaterialPageRoute(
+          builder: (_) => DateTimeSelectionPage(booking: booking),
+        );
       case bookingPayment:
         final booking = settings.arguments as BookingEntity;
-        return MaterialPageRoute(builder: (_) => PaymentSummaryPage(booking: booking));
+        return MaterialPageRoute(
+          builder: (_) => PaymentSummaryPage(booking: booking),
+        );
       case bookingDetails:
         final booking = settings.arguments as BookingEntity;
-        return MaterialPageRoute(builder: (_) => BookingDetailsPage(booking: booking));
+        return MaterialPageRoute(
+          builder: (_) => BookingDetailsPage(booking: booking),
+        );
       case myBookings:
         return MaterialPageRoute(builder: (_) => const MyBookingsPage());
       case account:

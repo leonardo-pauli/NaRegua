@@ -39,7 +39,12 @@ class BarberReviewTab extends StatelessWidget {
     );
   }
 
-  Widget _buildReviewItem(String name, double rating, String review, String imageUrl) {
+  Widget _buildReviewItem(
+    String name,
+    double rating,
+    String review,
+    String imageUrl,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

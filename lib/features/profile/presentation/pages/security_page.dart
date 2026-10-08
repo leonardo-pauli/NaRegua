@@ -42,11 +42,20 @@ class SecurityPage extends StatelessWidget {
                 controller: TextEditingController(text: '********'),
                 obscureText: true,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.vpn_key_outlined, color: AppColors.darkNavy),
-                  suffixIcon: const Icon(Icons.visibility_off_outlined, color: AppColors.textHint),
+                  prefixIcon: const Icon(
+                    Icons.vpn_key_outlined,
+                    color: AppColors.darkNavy,
+                  ),
+                  suffixIcon: const Icon(
+                    Icons.visibility_off_outlined,
+                    color: AppColors.textHint,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -58,7 +67,7 @@ class SecurityPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               const Text(
                 'New password',
                 style: TextStyle(
@@ -73,11 +82,20 @@ class SecurityPage extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: 'Enter new password',
                   hintStyle: const TextStyle(color: AppColors.textHint),
-                  prefixIcon: const Icon(Icons.vpn_key_outlined, color: AppColors.darkNavy),
-                  suffixIcon: const Icon(Icons.visibility_outlined, color: AppColors.textHint),
+                  prefixIcon: const Icon(
+                    Icons.vpn_key_outlined,
+                    color: AppColors.darkNavy,
+                  ),
+                  suffixIcon: const Icon(
+                    Icons.visibility_outlined,
+                    color: AppColors.textHint,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -88,9 +106,9 @@ class SecurityPage extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               const Spacer(),
-              
+
               // Save Button
               ElevatedButton(
                 onPressed: () {},

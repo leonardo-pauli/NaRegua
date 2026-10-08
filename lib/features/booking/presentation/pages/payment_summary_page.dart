@@ -18,7 +18,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   void _onConfirm() {
     widget.booking.paymentMethod = _selectedPaymentMethod;
     activeBookingNotifier.value = widget.booking;
-    
+
     // Sucesso - Mostra Dialog e volta pro início
     showDialog(
       context: context,
@@ -36,15 +36,24 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/home',
+                  (route) => false,
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.darkNavy,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: const Text('Voltar ao Início', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Voltar ao Início',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -56,7 +65,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     final barber = widget.booking.selectedBarber; // pode ser null se solo
     final date = widget.booking.selectedDate!;
     final time = widget.booking.selectedTime!;
-    
+
     final subtotal = service.price;
     final fee = 2.0; // Taxa de serviço do app mockada
     final total = subtotal + fee;
@@ -72,7 +81,11 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         ),
         title: const Text(
           'Resumo e Pagamento',
-          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
@@ -102,14 +115,17 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                           _buildSummaryRow('Profissional', barber.name),
                         ],
                         const Divider(height: 24),
-                        _buildSummaryRow('Data', '${date.day}/${date.month}/${date.year}'),
+                        _buildSummaryRow(
+                          'Data',
+                          '${date.day}/${date.month}/${date.year}',
+                        ),
                         const Divider(height: 24),
                         _buildSummaryRow('Hora', time),
                       ],
                     ),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // Resumo Financeiro
                   _buildSectionTitle('Resumo de Valores'),
                   const SizedBox(height: 16),
@@ -121,29 +137,45 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     child: Divider(),
                   ),
                   _buildPriceRow('Total', total, isTotal: true),
-                  
+
                   const SizedBox(height: 32),
 
                   // Método de Pagamento
                   _buildSectionTitle('Método de Pagamento'),
                   const SizedBox(height: 16),
-                  _buildPaymentOption('app', 'Pagar agora pelo App', Icons.credit_card),
+                  _buildPaymentOption(
+                    'app',
+                    'Pagar agora pelo App',
+                    Icons.credit_card,
+                  ),
                   const SizedBox(height: 12),
-                  _buildPaymentOption('person', 'Pagar no local', Icons.storefront),
-                  
+                  _buildPaymentOption(
+                    'person',
+                    'Pagar no local',
+                    Icons.storefront,
+                  ),
+
                   const SizedBox(height: 32),
 
                   // Contato
                   OutlinedButton.icon(
                     onPressed: () {},
-                    icon: const Icon(Icons.chat_bubble_outline, color: AppColors.darkNavy),
-                    label: const Text('Entrar em contato com a barbearia', style: TextStyle(color: AppColors.darkNavy)),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline,
+                      color: AppColors.darkNavy,
+                    ),
+                    label: const Text(
+                      'Entrar em contato com a barbearia',
+                      style: TextStyle(color: AppColors.darkNavy),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.darkNavy),
                       minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -173,7 +205,11 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                 ),
                 child: Text(
                   'Confirmar R\$ ${total.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -186,7 +222,11 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: AppColors.darkNavy,
+      ),
     );
   }
 
@@ -195,7 +235,14 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkNavy, fontSize: 14)),
+        Text(
+          value,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.darkNavy,
+            fontSize: 14,
+          ),
+        ),
       ],
     );
   }
@@ -235,7 +282,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.darkNavy.withValues(alpha: 0.05) : Colors.white,
+          color: isSelected
+              ? AppColors.darkNavy.withValues(alpha: 0.05)
+              : Colors.white,
           border: Border.all(
             color: isSelected ? AppColors.darkNavy : Colors.grey[200]!,
             width: isSelected ? 2 : 1,
@@ -244,7 +293,10 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? AppColors.darkNavy : Colors.grey[500]),
+            Icon(
+              icon,
+              color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
@@ -256,7 +308,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               ),
             ),
             Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+              isSelected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
               color: isSelected ? AppColors.darkNavy : Colors.grey[400],
             ),
           ],

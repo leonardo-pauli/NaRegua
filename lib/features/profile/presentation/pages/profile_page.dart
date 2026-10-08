@@ -86,7 +86,9 @@ class ProfilePage extends StatelessWidget {
         final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
         final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
             ? CachedNetworkImageProvider(state.user.photoUrl!)
-            : const CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11');
+            : const CachedNetworkImageProvider(
+                'https://i.pravatar.cc/150?img=11',
+              );
         final email = state is AuthSuccess
             ? state.user.email
             : 'Joesamanta@gmail.com';
@@ -164,16 +166,22 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   // Edit Button
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
+                  Material(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: () {
+                        // TODO: Implementar edição de perfil
+                      },
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.edit,
-                      color: AppColors.darkNavy,
-                      size: 20,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(
+                          Icons.edit,
+                          color: AppColors.darkNavy,
+                          size: 20,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -206,7 +214,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                   SizedBox(width: 12),
                   Text(
-                    'Daerah Istimewa Yogyakarta',
+                    'São Paulo, SP',
                     style: TextStyle(color: AppColors.white, fontSize: 14),
                   ),
                 ],
@@ -220,14 +228,11 @@ class ProfilePage extends StatelessWidget {
 
   Widget _buildSettingsCard(BuildContext context) {
     return Expanded(
-      child: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(30),
-            topRight: Radius.circular(30),
-          ),
+      child: Material(
+        color: AppColors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(30),
+          topRight: Radius.circular(30),
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -288,7 +293,11 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingTile({required String title, Widget? trailing, VoidCallback? onTap}) {
+  Widget _buildSettingTile({
+    required String title,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(

@@ -78,8 +78,9 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: CachedNetworkImage(imageUrl: 
-                      'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
+                    child: CachedNetworkImage(
+                      imageUrl:
+                          'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,

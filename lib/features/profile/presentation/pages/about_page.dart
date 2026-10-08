@@ -27,7 +27,7 @@ class AboutPage extends StatelessWidget {
         children: [
           // Background Pattern
           const _BarberPatternOverlay(),
-          
+
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -60,7 +60,7 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // Bottom Card
               Container(
                 decoration: const BoxDecoration(
@@ -133,7 +133,10 @@ class AboutPage extends StatelessWidget {
                         ),
                         child: const Text(
                           'Back',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),

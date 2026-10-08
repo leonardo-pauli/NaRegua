@@ -44,7 +44,7 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               const Text(
                 'How we can help\nyou today ?',
                 textAlign: TextAlign.center,
@@ -56,7 +56,7 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              
+
               const Text(
                 'Please enter your personal data and\ndescribe your care needs or something\nwe can help you with',
                 textAlign: TextAlign.center,
@@ -67,7 +67,7 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              
+
               // Name
               const Text(
                 'Name',
@@ -81,10 +81,16 @@ class HelpPage extends StatelessWidget {
               TextField(
                 controller: TextEditingController(text: 'Joe Samanta'),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.person_outline, color: AppColors.darkNavy),
+                  prefixIcon: const Icon(
+                    Icons.person_outline,
+                    color: AppColors.darkNavy,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -96,7 +102,7 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Email
               const Text(
                 'Email',
@@ -110,10 +116,16 @@ class HelpPage extends StatelessWidget {
               TextField(
                 controller: TextEditingController(text: 'Joesamanta@gmail.com'),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.email_outlined, color: AppColors.darkNavy),
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: AppColors.darkNavy,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -125,7 +137,7 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Describe
               const Text(
                 'Describe',
@@ -143,7 +155,10 @@ class HelpPage extends StatelessWidget {
                   hintStyle: const TextStyle(color: AppColors.textHint),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -154,9 +169,9 @@ class HelpPage extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Send Button
               ElevatedButton(
                 onPressed: () {},

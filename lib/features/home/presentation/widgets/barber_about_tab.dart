@@ -162,10 +162,18 @@ class BarberAboutTab extends StatelessWidget {
     );
   }
 
-  Widget _buildTeamMember(String name, String role, double rating, String imageUrl) {
+  Widget _buildTeamMember(
+    String name,
+    String role,
+    double rating,
+    String imageUrl,
+  ) {
     return Row(
       children: [
-        CircleAvatar(radius: 24, backgroundImage: CachedNetworkImageProvider(imageUrl)),
+        CircleAvatar(
+          radius: 24,
+          backgroundImage: CachedNetworkImageProvider(imageUrl),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

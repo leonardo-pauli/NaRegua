@@ -15,7 +15,9 @@ class BookingDetailsPage extends StatelessWidget {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Cancelar Agendamento'),
-        content: const Text('Tem certeza de que deseja cancelar este agendamento? Esta ação não pode ser desfeita.'),
+        content: const Text(
+          'Tem certeza de que deseja cancelar este agendamento? Esta ação não pode ser desfeita.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -28,7 +30,10 @@ class BookingDetailsPage extends StatelessWidget {
               Navigator.pop(context); // Fecha página de detalhes
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Sim, Cancelar', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Sim, Cancelar',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -53,7 +58,11 @@ class BookingDetailsPage extends StatelessWidget {
         ),
         title: const Text(
           'Detalhes do Agendamento',
-          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
@@ -67,13 +76,19 @@ class BookingDetailsPage extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundImage: CachedNetworkImageProvider(booking.barberShop.imageUrl),
+                    backgroundImage: CachedNetworkImageProvider(
+                      booking.barberShop.imageUrl,
+                    ),
                     onBackgroundImageError: (_, _) {},
                   ),
                   const SizedBox(height: 16),
                   Text(
                     booking.barberShop.name,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkNavy,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
@@ -87,7 +102,11 @@ class BookingDetailsPage extends StatelessWidget {
             const SizedBox(height: 32),
             const Text(
               'Informações',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkNavy,
+              ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -121,11 +140,17 @@ class BookingDetailsPage extends StatelessWidget {
                 onPressed: () => _onCancel(context),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.red),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: const Text(
                   'Cancelar Agendamento',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red,
+                  ),
                 ),
               ),
             ),
@@ -141,8 +166,12 @@ class BookingDetailsPage extends StatelessWidget {
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
         Text(
-          value, 
-          style: TextStyle(fontWeight: FontWeight.bold, color: valueColor ?? AppColors.darkNavy, fontSize: 14),
+          value,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: valueColor ?? AppColors.darkNavy,
+            fontSize: 14,
+          ),
         ),
       ],
     );

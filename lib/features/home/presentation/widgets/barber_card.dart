@@ -33,8 +33,8 @@ class BarberCard extends StatelessWidget {
               width: 80,
               height: 80,
               color: Colors.grey[300],
-              child: CachedNetworkImage(imageUrl: 
-                imageUrl,
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
                 errorWidget: (context, url, error) =>
                     const Icon(Icons.store, color: Colors.white, size: 40),

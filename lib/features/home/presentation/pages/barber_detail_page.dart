@@ -82,14 +82,21 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                   ),
                 ],
               ),
-              child: CustomButton(text: 'Agendar Agora', onPressed: () {
-                final booking = BookingEntity(
-                  barberShop: widget.barberShop,
-                  selectedDate: _selectedDate,
-                  selectedTime: _selectedTimeSlot ?? '00:00',
-                );
-                Navigator.pushNamed(context, '/booking_service', arguments: booking);
-              }),
+              child: CustomButton(
+                text: 'Agendar Agora',
+                onPressed: () {
+                  final booking = BookingEntity(
+                    barberShop: widget.barberShop,
+                    selectedDate: _selectedDate,
+                    selectedTime: _selectedTimeSlot ?? '00:00',
+                  );
+                  Navigator.pushNamed(
+                    context,
+                    '/booking_service',
+                    arguments: booking,
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -102,8 +109,8 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       borderRadius: BorderRadius.circular(16),
       child: Stack(
         children: [
-          CachedNetworkImage(imageUrl: 
-            widget.barberShop.imageUrl,
+          CachedNetworkImage(
+            imageUrl: widget.barberShop.imageUrl,
             height: 220,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -203,26 +210,38 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   }
 
   Widget _buildActionButton(IconData icon, String label, Color iconColor) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            shape: BoxShape.circle,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          // TODO: Implementar ação
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: iconColor, size: 24),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-          child: Icon(icon, color: iconColor, size: 24),
         ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -273,48 +292,54 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
 
   Widget _buildTabItem(int index, IconData icon, String label) {
     final isSelected = _selectedTabIndex == index;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedTabIndex = index;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+    return Container(
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        border: isSelected
+            ? Border.all(color: AppColors.darkNavy.withValues(alpha: 0.2))
+            : null,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            setState(() {
+              _selectedTabIndex = index;
+            });
+          },
           borderRadius: BorderRadius.circular(8),
-          border: isSelected
-              ? Border.all(color: AppColors.darkNavy.withValues(alpha: 0.2))
-              : null,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    fontSize: 13,
                   ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? AppColors.darkNavy : Colors.grey[500],
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 13,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

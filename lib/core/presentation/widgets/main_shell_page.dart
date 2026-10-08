@@ -28,11 +28,7 @@ class MainShellView extends StatelessWidget {
         return Scaffold(
           body: IndexedStack(
             index: currentIndex,
-            children: const [
-              HomePage(),
-              MyBookingsPage(),
-              ProfilePage(),
-            ],
+            children: const [HomePage(), MyBookingsPage(), ProfilePage()],
           ),
           bottomNavigationBar: _buildBottomNav(context, currentIndex),
         );
@@ -65,7 +61,9 @@ class MainShellView extends StatelessWidget {
         ),
         BottomNavigationBarItem(
           icon: Icon(
-            currentIndex == 1 ? Icons.calendar_today : Icons.calendar_today_outlined,
+            currentIndex == 1
+                ? Icons.calendar_today
+                : Icons.calendar_today_outlined,
           ),
           label: 'Agendar',
         ),

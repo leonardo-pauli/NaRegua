@@ -17,36 +17,32 @@ class HomeSearchAndFilter extends StatelessWidget {
               color: Colors.grey[100],
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const TextField(
-              decoration: InputDecoration(
+            child: TextField(
+              onTapOutside: (event) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(
                 hintText: 'Buscar barbeiros, serviços...',
-                hintStyle: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
-                prefixIcon: Icon(
-                  Icons.search,
-                  color: Colors.grey,
-                ),
+                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                prefixIcon: Icon(Icons.search, color: Colors.grey),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 16,
-                ),
+                contentPadding: EdgeInsets.symmetric(vertical: 16),
               ),
             ),
           ),
         ),
         const SizedBox(width: 16),
-        GestureDetector(
-          onTap: () => FilterOverlay.show(context),
-          child: Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              color: primaryColor,
-              borderRadius: BorderRadius.circular(12),
+        Material(
+          color: primaryColor,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: () => FilterOverlay.show(context),
+            borderRadius: BorderRadius.circular(12),
+            child: const SizedBox(
+              height: 52,
+              width: 52,
+              child: Icon(Icons.tune, color: Colors.white),
             ),
-            child: const Icon(Icons.tune, color: Colors.white),
           ),
         ),
       ],

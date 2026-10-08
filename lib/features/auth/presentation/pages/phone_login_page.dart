@@ -43,9 +43,12 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
         _showSnackBar('Insira um número de telefone válido');
         return;
       }
-      
+
       // Sanitize phone number (remove any formatting characters except the + sign)
-      final sanitizedPhone = _completePhoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      final sanitizedPhone = _completePhoneNumber.replaceAll(
+        RegExp(r'[^\d+]'),
+        '',
+      );
 
       context.read<AuthBloc>().add(
         SignInWithPhoneEvent(phoneNumber: sanitizedPhone),
@@ -143,7 +146,9 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _verificationId == null ? 'Entrar com Celular 📱' : 'Verificar Código 🔒',
+              _verificationId == null
+                  ? 'Entrar com Celular 📱'
+                  : 'Verificar Código 🔒',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 8),
@@ -171,7 +176,8 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
                   IntlPhoneField(
                     controller: _phoneController,
                     initialCountryCode: 'BR',
-                    disableLengthCheck: true, // Desabilita para não conflitar com a máscara visual
+                    disableLengthCheck:
+                        true, // Desabilita para não conflitar com a máscara visual
                     keyboardType: TextInputType.phone,
                     inputFormatters: [_phoneMaskFormatter],
                     decoration: const InputDecoration(
@@ -216,7 +222,7 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
                   });
                 },
                 child: const Text('Mudar número de telefone'),
-              )
+              ),
             ],
           ],
         ),

@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 class PromoBanner extends StatelessWidget {
   final Color primaryColor;
-  
+
   const PromoBanner({super.key, required this.primaryColor});
 
   @override
@@ -26,8 +26,9 @@ class PromoBanner extends StatelessWidget {
               borderRadius: const BorderRadius.horizontal(
                 right: Radius.circular(20),
               ),
-              child: CachedNetworkImage(imageUrl: 
-                'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=300&auto=format&fit=crop',
+              child: CachedNetworkImage(
+                imageUrl:
+                    'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=300&auto=format&fit=crop',
                 width: 160,
                 fit: BoxFit.cover,
                 errorWidget: (context, url, error) => Container(

@@ -37,18 +37,23 @@ class AccountPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     image: const DecorationImage(
-                      image: CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11'),
+                      image: CachedNetworkImageProvider(
+                        'https://i.pravatar.cc/150?img=11',
+                      ),
                       fit: BoxFit.cover,
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              
+
               // Badge
               Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primaryOrange,
                     borderRadius: BorderRadius.circular(16),
@@ -56,7 +61,11 @@ class AccountPage extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: const [
-                      Icon(Icons.workspace_premium, color: AppColors.white, size: 16),
+                      Icon(
+                        Icons.workspace_premium,
+                        color: AppColors.white,
+                        size: 16,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Platinum',
@@ -71,7 +80,7 @@ class AccountPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Name
               const Center(
                 child: Text(
@@ -84,7 +93,7 @@ class AccountPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              
+
               // Form Fields
               const Text(
                 'Email',
@@ -98,10 +107,16 @@ class AccountPage extends StatelessWidget {
               TextField(
                 controller: TextEditingController(text: 'Joesamanta@gmail.com'),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.email_outlined, color: AppColors.darkNavy),
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: AppColors.darkNavy,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -113,7 +128,7 @@ class AccountPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               const Text(
                 'Password',
                 style: TextStyle(
@@ -127,11 +142,20 @@ class AccountPage extends StatelessWidget {
                 controller: TextEditingController(text: '********'),
                 obscureText: true,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.vpn_key_outlined, color: AppColors.darkNavy),
-                  suffixIcon: const Icon(Icons.visibility_off_outlined, color: AppColors.textHint),
+                  prefixIcon: const Icon(
+                    Icons.vpn_key_outlined,
+                    color: AppColors.darkNavy,
+                  ),
+                  suffixIcon: const Icon(
+                    Icons.visibility_off_outlined,
+                    color: AppColors.textHint,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 16,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -142,9 +166,9 @@ class AccountPage extends StatelessWidget {
                   ),
                 ),
               ),
-              
+
               const Spacer(),
-              
+
               // Save Button
               ElevatedButton(
                 onPressed: () {},

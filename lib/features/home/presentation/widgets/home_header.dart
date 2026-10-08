@@ -16,7 +16,9 @@ class HomeHeader extends StatelessWidget {
         final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
         final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
             ? CachedNetworkImageProvider(state.user.photoUrl!)
-            : const CachedNetworkImageProvider('https://i.pravatar.cc/150?img=11');
+            : const CachedNetworkImageProvider(
+                'https://i.pravatar.cc/150?img=11',
+              );
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -27,7 +29,11 @@ class HomeHeader extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.location_on, size: 16, color: primaryColor),
+                    const Icon(
+                      Icons.location_on,
+                      size: 16,
+                      color: primaryColor,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Yogyakarta',

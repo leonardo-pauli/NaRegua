@@ -38,7 +38,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         ),
         title: const Text(
           'Escolha Data e Hora',
-          style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
@@ -52,7 +56,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                 children: [
                   const Text(
                     'Data',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkNavy,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -76,7 +84,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                   const SizedBox(height: 32),
                   const Text(
                     'Horários Disponíveis',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkNavy,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -84,28 +96,38 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     runSpacing: 12,
                     children: availableTimes.map((time) {
                       final isSelected = _selectedTime == time;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedTime = time;
-                          });
-                        },
-                        child: Container(
-                          width: 80,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? AppColors.darkNavy : Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
+                      return Material(
+                        color: isSelected ? AppColors.darkNavy : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: () {
+                            setState(() {
+                              _selectedTime = time;
+                            });
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            width: 80,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.darkNavy
+                                    : Colors.grey[300]!,
+                              ),
                             ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            time,
-                            style: TextStyle(
-                              color: isSelected ? Colors.white : AppColors.darkNavy,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            alignment: Alignment.center,
+                            child: Text(
+                              time,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.darkNavy,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
@@ -142,7 +164,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                 ),
                 child: const Text(
                   'Continuar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

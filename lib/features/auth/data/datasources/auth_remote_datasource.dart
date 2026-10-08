@@ -209,7 +209,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       if (kIsWeb) {
         // Fluxo para Web (reCAPTCHA invisível é gerenciado automaticamente pelo SDK)
-        _webConfirmationResult = await _firebaseAuth.signInWithPhoneNumber(phoneNumber);
+        _webConfirmationResult = await _firebaseAuth.signInWithPhoneNumber(
+          phoneNumber,
+        );
         // Enviamos um ID fictício, pois o web usa o ConfirmationResult em memória
         onCodeSent('web_verification_id');
       } else {

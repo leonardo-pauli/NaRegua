@@ -266,17 +266,16 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: CachedNetworkImage(imageUrl: 
-                            booking.barberShop.imageUrl,
+                          child: CachedNetworkImage(
+                            imageUrl: booking.barberShop.imageUrl,
                             width: 64,
                             height: 64,
                             fit: BoxFit.cover,
-                            errorWidget: (context, url, error) =>
-                                const Icon(
-                                  Icons.broken_image,
-                                  size: 64,
-                                  color: Colors.grey,
-                                ),
+                            errorWidget: (context, url, error) => const Icon(
+                              Icons.broken_image,
+                              size: 64,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -511,8 +510,8 @@ class _MyBookingsPageState extends State<MyBookingsPage>
           Row(
             children: [
               ClipOval(
-                child: CachedNetworkImage(imageUrl: 
-                  image,
+                child: CachedNetworkImage(
+                  imageUrl: image,
                   width: 48,
                   height: 48,
                   fit: BoxFit.cover,

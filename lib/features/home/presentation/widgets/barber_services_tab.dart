@@ -48,14 +48,21 @@ class BarberServicesTab extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceItem(String name, String description, double price, String imageUrl) {
+  Widget _buildServiceItem(
+    String name,
+    String description,
+    double price,
+    String imageUrl,
+  ) {
     return Row(
       children: [
         CircleAvatar(
           radius: 24,
           backgroundImage: CachedNetworkImageProvider(imageUrl),
           onBackgroundImageError: (exception, stackTrace) => {},
-          child: imageUrl.isEmpty ? const Icon(Icons.cut, color: Colors.white) : null,
+          child: imageUrl.isEmpty
+              ? const Icon(Icons.cut, color: Colors.white)
+              : null,
         ),
         const SizedBox(width: 16),
         Expanded(

@@ -20,42 +20,50 @@ class NearestBarbershops extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 3,
-          separatorBuilder: (context, index) => const SizedBox(height: 20),
-          itemBuilder: (context, index) {
-            final barbers = [
+        Builder(
+          builder: (context) {
+            const barbers = [
               {
                 'name': 'Alana Barbershop - Haircut massage & Spa',
                 'address': 'Banguntapan',
                 'distance': '5 km',
                 'rating': 4.5,
-                'image': 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
+                'image':
+                    'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
               },
               {
                 'name': 'Hercha Barbershop - Haircut & Styling',
                 'address': 'Jalan Kaliurang',
                 'distance': '8 km',
                 'rating': 5.0,
-                'image': 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
+                'image':
+                    'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
               },
               {
                 'name': 'Barberking - Haircut styling & massage',
                 'address': 'Jogja Expo Centre',
                 'distance': '12 km',
                 'rating': 4.5,
-                'image': 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
+                'image':
+                    'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
               },
             ];
-            final barber = barbers[index];
-            return BarberCard(
-              name: barber['name'] as String,
-              address: barber['address'] as String,
-              rating: barber['rating'] as double,
-              distance: barber['distance'] as String,
-              imageUrl: barber['image'] as String,
+
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: barbers.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 20),
+              itemBuilder: (context, index) {
+                final barber = barbers[index];
+                return BarberCard(
+                  name: barber['name'] as String,
+                  address: barber['address'] as String,
+                  rating: barber['rating'] as double,
+                  distance: barber['distance'] as String,
+                  imageUrl: barber['image'] as String,
+                );
+              },
             );
           },
         ),
@@ -76,7 +84,10 @@ class NearestBarbershops extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Ver Todos', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Ver Todos',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(width: 8),
                 const Icon(Icons.arrow_outward, size: 18),
               ],
