@@ -76,10 +76,20 @@ class BookingDetailsPage extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundImage: CachedNetworkImageProvider(
-                      booking.barberShop.imageUrl,
-                    ),
-                    onBackgroundImageError: (_, _) {},
+                    backgroundColor: AppColors.scaffoldBg,
+                    backgroundImage: booking.barberShop.imageUrl.isNotEmpty
+                        ? CachedNetworkImageProvider(
+                            booking.barberShop.imageUrl,
+                          )
+                        : null,
+                    onBackgroundImageError: (_, _) => {},
+                    child: booking.barberShop.imageUrl.isEmpty
+                        ? const Icon(
+                            Icons.storefront,
+                            size: 40,
+                            color: AppColors.primaryOrange,
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   Text(

@@ -50,8 +50,14 @@ class BarberReviewTab extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 24,
-          backgroundImage: CachedNetworkImageProvider(imageUrl),
+          backgroundColor: AppColors.scaffoldBg,
+          backgroundImage: imageUrl.isNotEmpty
+              ? CachedNetworkImageProvider(imageUrl)
+              : null,
           onBackgroundImageError: (exception, stackTrace) => {},
+          child: imageUrl.isEmpty
+              ? const Icon(Icons.person, color: AppColors.textLightGray)
+              : null,
         ),
         const SizedBox(width: 16),
         Expanded(

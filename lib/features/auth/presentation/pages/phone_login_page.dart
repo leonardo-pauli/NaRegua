@@ -89,9 +89,9 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
       child: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
-            _showSnackBar('Bem-vindo, ${state.user.name}!', isError: false);
-            // Redireciona de volta para a root que decide qual página exibir (Home/Explore)
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            final greetingName = state.user.displayName;
+            _showSnackBar('Bem-vindo, $greetingName!', isError: false);
+            // Navegação global para Home é gerenciada pelo App
           } else if (state is AuthError) {
             _showSnackBar(state.message);
           } else if (state is AuthOtpSent) {
@@ -185,6 +185,19 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
                       contentPadding: EdgeInsets.symmetric(vertical: 16),
                     ),
                     invalidNumberMessage: 'Número de telefone inválido',
+                    validator: (phone) {
+                      if (_phoneController.text.trim().isEmpty) {
+                        return 'Insira o número de celular';
+                      }
+                      final digits = _phoneController.text.replaceAll(
+                        RegExp(r'\D'),
+                        '',
+                      );
+                      if (digits.length < 10) {
+                        return 'Número incompleto (mínimo 10 dígitos com DDD)';
+                      }
+                      return null;
+                    },
                     onChanged: (phone) {
                       _completePhoneNumber = phone.completeNumber;
                     },

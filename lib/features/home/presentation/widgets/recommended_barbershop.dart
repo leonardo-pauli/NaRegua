@@ -48,7 +48,7 @@ class RecommendedBarbershop extends StatelessWidget {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () {
-                            Navigator.pushNamed(context, '/booking_flow');
+                            Navigator.pushNamed(context, '/barber_detail');
                           },
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(16),
@@ -91,7 +91,7 @@ class RecommendedBarbershop extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Master piece Barbershop - Haircut styling',
+                  'Barbearia Na Régua Prime - Corte & Barba',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -108,7 +108,7 @@ class RecommendedBarbershop extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     const Text(
-                      'Jogja Expo Centre (2 km)',
+                      'Av. Paulista, 1000 - Bela Vista (2 km)',
                       style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
                     ),
                   ],

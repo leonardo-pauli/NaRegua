@@ -13,12 +13,13 @@ class HomeHeader extends StatelessWidget {
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
-        final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
-        final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
-            ? CachedNetworkImageProvider(state.user.photoUrl!)
-            : const CachedNetworkImageProvider(
-                'https://i.pravatar.cc/150?img=11',
-              );
+        final userName =
+            state is AuthSuccess ? state.user.displayName : 'Cliente';
+        final photoUrl = (state is AuthSuccess &&
+                state.user.photoUrl != null &&
+                state.user.photoUrl!.isNotEmpty)
+            ? state.user.photoUrl!
+            : null;
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -36,7 +37,7 @@ class HomeHeader extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Yogyakarta',
+                      'São Paulo, SP',
                       style: TextStyle(color: Colors.grey[600], fontSize: 14),
                     ),
                   ],
@@ -54,9 +55,16 @@ class HomeHeader extends StatelessWidget {
             ),
             CircleAvatar(
               radius: 24,
-              backgroundImage: userAvatar as ImageProvider,
-              backgroundColor: Colors.transparent,
-              onBackgroundImageError: (_, _) {},
+              backgroundColor: const Color(0xFFF3F4F6),
+              backgroundImage:
+                  photoUrl != null ? CachedNetworkImageProvider(photoUrl) : null,
+              child: photoUrl == null
+                  ? const Icon(
+                      Icons.person,
+                      color: primaryColor,
+                      size: 26,
+                    )
+                  : null,
             ),
           ],
         );

@@ -22,8 +22,7 @@ class FindBarberMap extends StatelessWidget {
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () {
-            // TODO: Criar a rota /map_view
-            // Navigator.pushNamed(context, '/map_view');
+            Navigator.pushNamed(context, '/explore_barbers');
           },
           child: Container(
             height: 180,
@@ -62,7 +61,7 @@ class FindBarberMap extends StatelessWidget {
                   right: 16,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Navigator.pushNamed(context, '/map_view');
+                      Navigator.pushNamed(context, '/explore_barbers');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,

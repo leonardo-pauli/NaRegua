@@ -60,6 +60,7 @@ firebase.json
 *.freezed.dart
 
 # Agent and AI Tooling
+.antigravityrules
 .agents/
 .superpowers/
 SKILLS/

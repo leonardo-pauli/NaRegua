@@ -13,11 +13,13 @@ class SignUpWithEmailEvent extends AuthEvent {
   final String name;
   final String email;
   final String password;
+  final String? phoneNumber;
 
   const SignUpWithEmailEvent({
     required this.name,
     required this.email,
     required this.password,
+    this.phoneNumber,
   });
 }
 
@@ -29,6 +31,12 @@ class ResetPasswordEvent extends AuthEvent {
   final String email;
 
   const ResetPasswordEvent({required this.email});
+}
+
+class UpdatePasswordEvent extends AuthEvent {
+  final String newPassword;
+
+  const UpdatePasswordEvent({required this.newPassword});
 }
 
 class CheckAuthStatusEvent extends AuthEvent {
@@ -58,4 +66,26 @@ class OtpSentEvent extends AuthEvent {
 class AuthErrorEvent extends AuthEvent {
   final String message;
   const AuthErrorEvent({required this.message});
+}
+
+class UpdatePhoneNumberEvent extends AuthEvent {
+  final String verificationId;
+  final String smsCode;
+  final String newPhoneNumber;
+
+  const UpdatePhoneNumberEvent({
+    required this.verificationId,
+    required this.smsCode,
+    required this.newPhoneNumber,
+  });
+}
+
+class UpdateProfileEvent extends AuthEvent {
+  final String? name;
+  final String? photoUrl;
+
+  const UpdateProfileEvent({
+    this.name,
+    this.photoUrl,
+  });
 }

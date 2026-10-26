@@ -31,4 +31,6 @@ class AppColors {
   // ─── Functional ──────────────────────────────────────────
   static const Color error = Color(0xFFFF3B30);
   static const Color success = Color(0xFF34C759);
+  static const Color successGreen = Color(0xFF34C759);
+  static const Color textLightGray = Color(0xFFC7C7CC);
 }

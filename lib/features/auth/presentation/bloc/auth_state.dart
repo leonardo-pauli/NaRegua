@@ -25,6 +25,10 @@ class AuthSuccess extends AuthState {
   List<Object?> get props => [user];
 }
 
+class AuthProfileUpdated extends AuthSuccess {
+  const AuthProfileUpdated(super.user);
+}
+
 class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
@@ -40,6 +44,10 @@ class AuthError extends AuthState {
 
 class PasswordResetSent extends AuthState {
   const PasswordResetSent();
+}
+
+class PasswordUpdated extends AuthState {
+  const PasswordUpdated();
 }
 
 class AuthOtpSent extends AuthState {

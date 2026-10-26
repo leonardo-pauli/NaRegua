@@ -50,7 +50,7 @@ class AboutPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Gobar',
+                      'Na Régua',
                       style: TextStyle(
                         color: AppColors.white,
                         fontSize: 24,
@@ -78,7 +78,7 @@ class AboutPage extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'About Gobar',
+                        'Sobre o Na Régua',
                         style: TextStyle(
                           color: AppColors.darkNavy,
                           fontSize: 18,
@@ -87,7 +87,7 @@ class AboutPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        '"Gobar: The Best Solution for Online Barber Bookings" Want a more practical and efficient hair shaving experience? Gobar is the best solution for you! Gobar is an online barber booking application that makes it easy for you to search, select and order haircut services easily and quickly.',
+                        '"Na Régua: A melhor solução para agendamentos em barbearias." Quer uma experiência prática e moderna ao cuidar do seu visual? O Na Régua conecta você aos melhores profissionais com agilidade, permitindo buscar, escolher serviços e agendar seu horário de forma rápida e sem filas.',
                         style: TextStyle(
                           color: AppColors.textGray,
                           fontSize: 14,
@@ -96,7 +96,7 @@ class AboutPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       const Text(
-                        'Rating App',
+                        'Avaliação',
                         style: TextStyle(
                           color: AppColors.textGray,
                           fontSize: 14,
@@ -107,7 +107,7 @@ class AboutPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: const [
                           Text(
-                            "Let's rating this App",
+                            'Avalie o nosso aplicativo',
                             style: TextStyle(
                               color: AppColors.darkNavy,
                               fontSize: 16,

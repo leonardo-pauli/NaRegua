@@ -24,26 +24,26 @@ class NearestBarbershops extends StatelessWidget {
           builder: (context) {
             const barbers = [
               {
-                'name': 'Alana Barbershop - Haircut massage & Spa',
-                'address': 'Banguntapan',
-                'distance': '5 km',
-                'rating': 4.5,
+                'name': 'Barbearia Alana - Corte & Spa',
+                'address': 'Pinheiros, São Paulo',
+                'distance': '1.2 km',
+                'rating': 4.8,
                 'image':
                     'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
               },
               {
-                'name': 'Hercha Barbershop - Haircut & Styling',
-                'address': 'Jalan Kaliurang',
-                'distance': '8 km',
+                'name': 'Hercha Barbershop - Estilo & Barba',
+                'address': 'Vila Madalena, São Paulo',
+                'distance': '2.5 km',
                 'rating': 5.0,
                 'image':
                     'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
               },
               {
-                'name': 'Barberking - Haircut styling & massage',
-                'address': 'Jogja Expo Centre',
-                'distance': '12 km',
-                'rating': 4.5,
+                'name': 'Barber King - Cortes Clássicos',
+                'address': 'Jardins, São Paulo',
+                'distance': '3.8 km',
+                'rating': 4.7,
                 'image':
                     'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
               },

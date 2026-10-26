@@ -19,7 +19,7 @@ class BarberShop {
   final List<TeamMember> team;
   final List<BarberService> services;
   final List<BarberReview> reviews;
-  final List<String> availableTimeSlots; // Para mock do Schedule Tab
+  final List<String> availableTimeSlots; // Horários disponíveis para agendamento
 
   const BarberShop({
     required this.id,

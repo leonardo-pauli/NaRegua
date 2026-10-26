@@ -58,10 +58,13 @@ class BarberServicesTab extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 24,
-          backgroundImage: CachedNetworkImageProvider(imageUrl),
+          backgroundColor: AppColors.scaffoldBg,
+          backgroundImage: imageUrl.isNotEmpty
+              ? CachedNetworkImageProvider(imageUrl)
+              : null,
           onBackgroundImageError: (exception, stackTrace) => {},
           child: imageUrl.isEmpty
-              ? const Icon(Icons.cut, color: Colors.white)
+              ? const Icon(Icons.cut, color: AppColors.primaryOrange)
               : null,
         ),
         const SizedBox(width: 16),

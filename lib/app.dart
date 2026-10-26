@@ -17,7 +17,10 @@ class App extends StatelessWidget {
       create: (_) => sl<AuthBloc>()..add(const CheckAuthStatusEvent()),
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
-            current is AuthSuccess || current is AuthUnauthenticated,
+            (current is AuthSuccess &&
+                current is! AuthProfileUpdated &&
+                previous is! AuthSuccess) ||
+            current is AuthUnauthenticated,
         listener: (context, state) {
           if (state is AuthSuccess) {
             AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(

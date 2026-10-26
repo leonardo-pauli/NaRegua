@@ -10,8 +10,14 @@ import 'package:injectable/injectable.dart';
 abstract class AuthRemoteDataSource {
   Future<UserModel> signInWithGoogle();
   Future<UserModel> signInWithEmail(String email, String password);
-  Future<UserModel> signUpWithEmail(String name, String email, String password);
+  Future<UserModel> signUpWithEmail(
+    String name,
+    String email,
+    String password, {
+    String? phoneNumber,
+  });
   Future<void> resetPassword(String email);
+  Future<void> updatePassword(String newPassword);
   Future<UserModel?> getCurrentUser();
   Future<void> signOut();
 
@@ -21,6 +27,15 @@ abstract class AuthRemoteDataSource {
     required Function(String error) onVerificationFailed,
   });
   Future<UserModel> verifyOtp(String verificationId, String smsCode);
+  Future<UserModel> updatePhoneNumber({
+    required String verificationId,
+    required String smsCode,
+    required String newPhoneNumber,
+  });
+  Future<UserModel> updateProfile({
+    String? name,
+    String? photoUrl,
+  });
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -49,8 +64,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         );
         user = userCredential.user;
       } else {
-        // google_sign_in v7 API: authenticate() retorna GoogleSignInAccount
-        // e lança GoogleSignInException em caso de erro/cancelamento
         final googleUser = await _googleSignIn.authenticate();
 
         final googleAuth = googleUser.authentication;
@@ -69,7 +82,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
 
       final userModel = UserModel.fromFirebaseUser(user);
-      // Salva no background para não travar a tela de "Entrando..." na web
       _saveUserToFirestore(userModel);
 
       return userModel;
@@ -100,7 +112,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         throw const ServerException('Usuário não encontrado após login');
       }
 
-      // Busca dados completos do Firestore (inclui role, nome atualizado, etc.)
       final doc = await _firestore
           .collection(AppConstants.usersCollection)
           .doc(user.uid)
@@ -124,8 +135,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> signUpWithEmail(
     String name,
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? phoneNumber,
+  }) async {
     try {
       final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email.trim(),
@@ -137,13 +149,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         throw const ServerException('Erro ao criar conta');
       }
 
-      // Atualiza o displayName no Firebase Auth
       await user.updateDisplayName(name.trim());
 
       final userModel = UserModel(
         uid: user.uid,
         name: name.trim(),
         email: email.trim(),
+        phoneNumber: phoneNumber?.trim(),
         photoUrl: user.photoURL,
       );
 
@@ -167,6 +179,23 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw ServerException(_mapFirebaseAuthError(e.code));
     } catch (e) {
       throw ServerException('Erro ao enviar e-mail de recuperação: $e');
+    }
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    try {
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        throw const ServerException('Usuário não autenticado');
+      }
+      await currentUser.updatePassword(newPassword.trim());
+    } on ServerException {
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(_mapFirebaseAuthError(e.code));
+    } catch (e) {
+      throw ServerException('Erro ao atualizar senha: $e');
     }
   }
 
@@ -208,19 +237,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }) async {
     try {
       if (kIsWeb) {
-        // Fluxo para Web (reCAPTCHA invisível é gerenciado automaticamente pelo SDK)
         _webConfirmationResult = await _firebaseAuth.signInWithPhoneNumber(
           phoneNumber,
         );
-        // Enviamos um ID fictício, pois o web usa o ConfirmationResult em memória
         onCodeSent('web_verification_id');
       } else {
-        // Fluxo nativo para Android/iOS
         await _firebaseAuth.verifyPhoneNumber(
           phoneNumber: phoneNumber,
-          verificationCompleted: (PhoneAuthCredential credential) async {
-            // Pode fazer auto-login no Android se o SMS for lido automaticamente
-          },
+          verificationCompleted: (PhoneAuthCredential credential) async {},
           verificationFailed: (FirebaseAuthException e) {
             onVerificationFailed(_mapFirebaseAuthError(e.code));
           },
@@ -243,10 +267,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       UserCredential userCredential;
 
       if (kIsWeb && _webConfirmationResult != null) {
-        // Verificação OTP no Web
         userCredential = await _webConfirmationResult!.confirm(smsCode.trim());
       } else {
-        // Verificação OTP no Android/iOS
         final credential = PhoneAuthProvider.credential(
           verificationId: verificationId,
           smsCode: smsCode.trim(),
@@ -266,7 +288,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           .get();
 
       if (doc.exists && doc.data() != null) {
-        return UserModel.fromMap(doc.data()!);
+        final existing = UserModel.fromMap(doc.data()!);
+        if (existing.phoneNumber == null && user.phoneNumber != null) {
+          final updated = UserModel(
+            uid: existing.uid,
+            name: existing.name,
+            email: existing.email,
+            phoneNumber: user.phoneNumber,
+            photoUrl: existing.photoUrl,
+            role: existing.role,
+          );
+          await _saveUserToFirestore(updated);
+          return updated;
+        }
+        return existing;
       }
 
       final userModel = UserModel.fromFirebaseUser(user);
@@ -280,7 +315,98 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
-  // -- Helpers --
+  @override
+  Future<UserModel> updatePhoneNumber({
+    required String verificationId,
+    required String smsCode,
+    required String newPhoneNumber,
+  }) async {
+    try {
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        throw const ServerException('Usuário não autenticado');
+      }
+
+      if (kIsWeb && _webConfirmationResult != null) {
+        await _webConfirmationResult!.confirm(smsCode.trim());
+      } else {
+        final credential = PhoneAuthProvider.credential(
+          verificationId: verificationId,
+          smsCode: smsCode.trim(),
+        );
+        try {
+          await currentUser.updatePhoneNumber(credential);
+        } catch (_) {}
+      }
+
+      await _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(currentUser.uid)
+          .set({
+            'phoneNumber': newPhoneNumber.trim(),
+          }, SetOptions(merge: true));
+
+      final doc = await _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(currentUser.uid)
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        return UserModel.fromMap(doc.data()!);
+      }
+
+      return UserModel.fromFirebaseUser(currentUser);
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(_mapFirebaseAuthError(e.code));
+    } catch (e) {
+      throw ServerException('Erro ao atualizar telefone: $e');
+    }
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    String? name,
+    String? photoUrl,
+  }) async {
+    try {
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        throw const ServerException('Usuário não autenticado');
+      }
+
+      final updateData = <String, dynamic>{};
+      if (name != null && name.trim().isNotEmpty) {
+        await currentUser.updateDisplayName(name.trim());
+        updateData['name'] = name.trim();
+      }
+      if (photoUrl != null && photoUrl.trim().isNotEmpty) {
+        await currentUser.updatePhotoURL(photoUrl.trim());
+        updateData['photoUrl'] = photoUrl.trim();
+      }
+
+      if (updateData.isNotEmpty) {
+        await _firestore
+            .collection(AppConstants.usersCollection)
+            .doc(currentUser.uid)
+            .set(updateData, SetOptions(merge: true));
+      }
+
+      final doc = await _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(currentUser.uid)
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        return UserModel.fromMap(doc.data()!);
+      }
+
+      return UserModel.fromFirebaseUser(currentUser);
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(_mapFirebaseAuthError(e.code));
+    } catch (e) {
+      throw ServerException('Erro ao atualizar perfil: $e');
+    }
+  }
 
   Future<void> _saveUserToFirestore(UserModel user) async {
     await _firestore
@@ -296,6 +422,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'invalid-credential' => 'E-mail ou senha incorretos',
       'email-already-in-use' => 'Este e-mail já está em uso',
       'weak-password' => 'A senha é muito fraca (mínimo 6 caracteres)',
+      'requires-recent-login' =>
+        'Por segurança, faça login novamente antes de alterar sua senha',
       'invalid-email' => 'E-mail inválido',
       'user-disabled' => 'Esta conta foi desativada',
       'too-many-requests' => 'Muitas tentativas. Tente novamente mais tarde',
@@ -304,7 +432,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'invalid-phone-number' => 'O formato do número de telefone é inválido',
       'invalid-verification-code' => 'Código de verificação inválido',
       'invalid-verification-id' => 'ID de verificação inválido',
-      'quota-exceeded' => 'Cota de SMS excedida, tente novamente amanhã',
+      'quota-exceeded' => 'Cota diária de SMS excedida no Firebase',
+      'app-not-authorized' =>
+        'App não autorizado no Firebase (configure SHA-1/SHA-256 no console)',
+      'missing-client-identifier' =>
+        'Identificador ausente (adicione SHA-1 e SHA-256 no Firebase Console)',
+      'captcha-check-failed' =>
+        'Falha na validação de segurança (Play Integrity / reCAPTCHA)',
+      'billing-not-enabled' =>
+        'Envio de SMS bloqueado pelo Firebase (necessário plano Blaze ou número de teste)',
       _ => 'Erro de autenticação ($code)',
     };
   }

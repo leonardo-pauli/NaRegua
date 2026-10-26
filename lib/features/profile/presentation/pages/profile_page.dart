@@ -1,12 +1,10 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
-import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/features/profile/presentation/widgets/profile_header_section.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -17,17 +15,19 @@ class ProfilePage extends StatelessWidget {
       backgroundColor: AppColors.white,
       body: Stack(
         children: [
-          // Navy Background with Pattern
-          _buildNavyBackground(context),
-
-          // Foreground Content
+          Container(
+            height: MediaQuery.of(context).size.height * 0.45,
+            width: double.infinity,
+            color: AppColors.darkNavy,
+            child: const BarberPatternOverlay(),
+          ),
           SafeArea(
             bottom: false,
             child: Column(
               children: [
                 _buildAppBar(),
                 const SizedBox(height: 16),
-                _buildProfileInfo(context),
+                const ProfileHeaderSection(),
                 const SizedBox(height: 24),
                 _buildSettingsCard(context),
               ],
@@ -38,22 +38,13 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildNavyBackground(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.45,
-      width: double.infinity,
-      color: AppColors.darkNavy,
-      child: const _BarberPatternOverlay(),
-    );
-  }
-
   Widget _buildAppBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'Perfil',
             style: TextStyle(
               color: AppColors.white,
@@ -62,11 +53,11 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           Row(
-            children: const [
+            children: [
               Icon(Icons.content_cut, color: AppColors.white, size: 20),
               SizedBox(width: 6),
               Text(
-                'Gobar',
+                'Na Régua',
                 style: TextStyle(
                   color: AppColors.white,
                   fontSize: 18,
@@ -77,152 +68,6 @@ class ProfilePage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildProfileInfo(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
-      builder: (context, state) {
-        final userName = state is AuthSuccess ? state.user.name : 'Joe Samanta';
-        final userAvatar = (state is AuthSuccess && state.user.photoUrl != null)
-            ? CachedNetworkImageProvider(state.user.photoUrl!)
-            : const CachedNetworkImageProvider(
-                'https://i.pravatar.cc/150?img=11',
-              );
-        final email = state is AuthSuccess
-            ? state.user.email
-            : 'Joesamanta@gmail.com';
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Avatar
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.5),
-                        width: 3,
-                      ),
-                      image: DecorationImage(
-                        image: userAvatar as ImageProvider,
-                        fit: BoxFit.cover,
-                        onError: (_, _) {},
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  // Name and Badge
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryOrange,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Icon(
-                                Icons.workspace_premium,
-                                color: AppColors.white,
-                                size: 14,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Platinum',
-                                style: TextStyle(
-                                  color: AppColors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          userName,
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Edit Button
-                  Material(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () {
-                        // TODO: Implementar edição de perfil
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Icon(
-                          Icons.edit,
-                          color: AppColors.darkNavy,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.email_outlined,
-                    color: AppColors.white,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    email,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: const [
-                  Icon(
-                    Icons.location_on_outlined,
-                    color: AppColors.white,
-                    size: 18,
-                  ),
-                  SizedBox(width: 12),
-                  Text(
-                    'São Paulo, SP',
-                    style: TextStyle(color: AppColors.white, fontSize: 14),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
@@ -312,53 +157,6 @@ class ProfilePage extends StatelessWidget {
           trailing ??
           const Icon(Icons.chevron_right, color: AppColors.textGray),
       onTap: onTap ?? () {},
-    );
-  }
-}
-
-/// Overlay decorativo com ícones de barbearia (reutilizado o padrão visual)
-class _BarberPatternOverlay extends StatelessWidget {
-  const _BarberPatternOverlay();
-
-  static const _icons = [
-    Icons.content_cut,
-    Icons.brush_outlined,
-    Icons.air_outlined,
-    Icons.auto_fix_high,
-    Icons.face_retouching_natural,
-    Icons.spa_outlined,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final random = Random(42);
-
-        return Stack(
-          children: List.generate(24, (i) {
-            final icon = _icons[i % _icons.length];
-            final left = random.nextDouble() * (constraints.maxWidth - 40);
-            final top = random.nextDouble() * (constraints.maxHeight - 40);
-            final rotation = (random.nextDouble() - 0.5) * 1.6;
-            final size = 24.0 + random.nextDouble() * 24;
-            final opacity = 0.03 + random.nextDouble() * 0.05;
-
-            return Positioned(
-              left: left,
-              top: top,
-              child: Transform.rotate(
-                angle: rotation,
-                child: Icon(
-                  icon,
-                  size: size,
-                  color: Colors.white.withValues(alpha: opacity),
-                ),
-              ),
-            );
-          }),
-        );
-      },
     );
   }
 }

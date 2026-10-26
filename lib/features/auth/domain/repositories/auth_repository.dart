@@ -7,9 +7,11 @@ abstract class AuthRepository {
   FutureEither<UserEntity> signUpWithEmail(
     String name,
     String email,
-    String password,
-  );
+    String password, {
+    String? phoneNumber,
+  });
   FutureEither<void> resetPassword(String email);
+  FutureEither<void> updatePassword(String newPassword);
   FutureEither<UserEntity?> getCurrentUser();
   FutureEither<void> signOut();
 
@@ -19,4 +21,13 @@ abstract class AuthRepository {
     required Function(String error) onVerificationFailed,
   });
   FutureEither<UserEntity> verifyOtp(String verificationId, String smsCode);
+  FutureEither<UserEntity> updatePhoneNumber({
+    required String verificationId,
+    required String smsCode,
+    required String newPhoneNumber,
+  });
+  FutureEither<UserEntity> updateProfile({
+    String? name,
+    String? photoUrl,
+  });
 }

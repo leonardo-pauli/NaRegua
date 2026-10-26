@@ -33,12 +33,10 @@ void main() async {
 
   // Initialize Google Sign-In with Web Client ID
   try {
+    final googleWebClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'];
     await GoogleSignIn.instance.initialize(
-      clientId:
-          '675712429250-25i2j1ph0ignjvbuuutjf9u8tpdsrpa0.apps.googleusercontent.com',
-      serverClientId: kIsWeb
-          ? null
-          : '675712429250-25i2j1ph0ignjvbuuutjf9u8tpdsrpa0.apps.googleusercontent.com',
+      clientId: googleWebClientId,
+      serverClientId: kIsWeb ? null : googleWebClientId,
     );
   } catch (e) {
     debugPrint("Failed to initialize GoogleSignIn: $e");

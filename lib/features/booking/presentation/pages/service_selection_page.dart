@@ -98,12 +98,18 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                           children: [
                             CircleAvatar(
                               radius: 28,
-                              backgroundImage: CachedNetworkImageProvider(
-                                service.imageUrl,
-                              ),
+                              backgroundColor: AppColors.scaffoldBg,
+                              backgroundImage: service.imageUrl.isNotEmpty
+                                  ? CachedNetworkImageProvider(
+                                      service.imageUrl,
+                                    )
+                                  : null,
                               onBackgroundImageError: (_, _) => {},
                               child: service.imageUrl.isEmpty
-                                  ? const Icon(Icons.cut, color: Colors.white)
+                                  ? const Icon(
+                                      Icons.cut,
+                                      color: AppColors.primaryOrange,
+                                    )
                                   : null,
                             ),
                             const SizedBox(width: 16),

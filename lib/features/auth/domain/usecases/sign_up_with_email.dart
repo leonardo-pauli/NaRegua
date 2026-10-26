@@ -16,6 +16,7 @@ class SignUpWithEmail extends UseCase<UserEntity, SignUpWithEmailParams> {
       params.name,
       params.email,
       params.password,
+      phoneNumber: params.phoneNumber,
     );
   }
 }
@@ -24,10 +25,12 @@ class SignUpWithEmailParams {
   final String name;
   final String email;
   final String password;
+  final String? phoneNumber;
 
   const SignUpWithEmailParams({
     required this.name,
     required this.email,
     required this.password,
+    this.phoneNumber,
   });
 }

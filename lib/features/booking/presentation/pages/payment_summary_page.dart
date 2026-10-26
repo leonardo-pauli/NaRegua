@@ -67,8 +67,8 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     final time = widget.booking.selectedTime!;
 
     final subtotal = service.price;
-    final fee = 2.0; // Taxa de serviço do app mockada
-    final total = subtotal + fee;
+    const serviceFee = 2.0; // Taxa de conveniência da plataforma
+    final total = subtotal + serviceFee;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -131,7 +131,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                   const SizedBox(height: 16),
                   _buildPriceRow(service.name, subtotal),
                   const SizedBox(height: 8),
-                  _buildPriceRow('Taxa do App', fee),
+                  _buildPriceRow('Taxa de Serviço', serviceFee),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(),

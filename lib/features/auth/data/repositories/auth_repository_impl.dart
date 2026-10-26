@@ -44,13 +44,15 @@ class AuthRepositoryImpl implements AuthRepository {
   FutureEither<UserEntity> signUpWithEmail(
     String name,
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? phoneNumber,
+  }) async {
     try {
       final user = await _remoteDataSource.signUpWithEmail(
         name,
         email,
         password,
+        phoneNumber: phoneNumber,
       );
       return Right(user);
     } on ServerException catch (e) {
@@ -64,6 +66,18 @@ class AuthRepositoryImpl implements AuthRepository {
   FutureEither<void> resetPassword(String email) async {
     try {
       await _remoteDataSource.resetPassword(email);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado: $e'));
+    }
+  }
+
+  @override
+  FutureEither<void> updatePassword(String newPassword) async {
+    try {
+      await _remoteDataSource.updatePassword(newPassword);
       return const Right(null);
     } on ServerException catch (e) {
       return Left(AuthFailure(e.message));
@@ -123,6 +137,44 @@ class AuthRepositoryImpl implements AuthRepository {
   ) async {
     try {
       final user = await _remoteDataSource.verifyOtp(verificationId, smsCode);
+      return Right(user);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado: $e'));
+    }
+  }
+
+  @override
+  FutureEither<UserEntity> updatePhoneNumber({
+    required String verificationId,
+    required String smsCode,
+    required String newPhoneNumber,
+  }) async {
+    try {
+      final user = await _remoteDataSource.updatePhoneNumber(
+        verificationId: verificationId,
+        smsCode: smsCode,
+        newPhoneNumber: newPhoneNumber,
+      );
+      return Right(user);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado: $e'));
+    }
+  }
+
+  @override
+  FutureEither<UserEntity> updateProfile({
+    String? name,
+    String? photoUrl,
+  }) async {
+    try {
+      final user = await _remoteDataSource.updateProfile(
+        name: name,
+        photoUrl: photoUrl,
+      );
       return Right(user);
     } on ServerException catch (e) {
       return Left(AuthFailure(e.message));

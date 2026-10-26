@@ -92,10 +92,18 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                         children: [
                           CircleAvatar(
                             radius: 36,
-                            backgroundImage: CachedNetworkImageProvider(
-                              member.imageUrl,
-                            ),
+                            backgroundColor: AppColors.scaffoldBg,
+                            backgroundImage: member.imageUrl.isNotEmpty
+                                ? CachedNetworkImageProvider(member.imageUrl)
+                                : null,
                             onBackgroundImageError: (_, _) => {},
+                            child: member.imageUrl.isEmpty
+                                ? const Icon(
+                                    Icons.person,
+                                    size: 36,
+                                    color: AppColors.textLightGray,
+                                  )
+                                : null,
                           ),
                           const SizedBox(height: 12),
                           Text(
