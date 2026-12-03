@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/profile/presentation/widgets/profile_header_section.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -79,60 +81,76 @@ class ProfilePage extends StatelessWidget {
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Configurações',
-                style: TextStyle(
-                  color: AppColors.textGray,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            final isAuthenticated = state is AuthSuccess;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Configurações',
+                    style: TextStyle(
+                      color: AppColors.textGray,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (isAuthenticated) ...[
+                    _buildSettingTile(
+                      title: 'Notificações',
+                      trailing: Switch(
+                        value: true,
+                        onChanged: (val) {},
+                        activeThumbColor: AppColors.white,
+                        activeTrackColor: AppColors.darkNavy,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _buildSettingTile(
+                      title: 'Conta',
+                      onTap: () => Navigator.pushNamed(context, '/account'),
+                    ),
+                    const Divider(height: 1),
+                    _buildSettingTile(
+                      title: 'Segurança',
+                      onTap: () => Navigator.pushNamed(context, '/security'),
+                    ),
+                    const Divider(height: 1),
+                  ],
+                  _buildSettingTile(
+                    title: 'Ajuda',
+                    onTap: () => Navigator.pushNamed(context, '/help'),
+                  ),
+                  const Divider(height: 1),
+                  _buildSettingTile(
+                    title: 'Sobre',
+                    onTap: () => Navigator.pushNamed(context, '/about'),
+                  ),
+                  const Divider(height: 1),
+                  const SizedBox(height: 32),
+                  if (isAuthenticated)
+                    CustomButton(
+                      text: 'Sair',
+                      onPressed: () {
+                        context.read<AuthBloc>().add(const SignOutEvent());
+                      },
+                    )
+                  else
+                    CustomButton(
+                      text: 'Entrar ou Criar Conta',
+                      onPressed: () {
+                        Navigator.pushNamed(context, AppRouter.login);
+                      },
+                    ),
+                  const SizedBox(height: 24),
+                ],
               ),
-              const SizedBox(height: 16),
-              _buildSettingTile(
-                title: 'Notificações',
-                trailing: Switch(
-                  value: true,
-                  onChanged: (val) {},
-                  activeThumbColor: AppColors.white,
-                  activeTrackColor: AppColors.darkNavy,
-                ),
-              ),
-              const Divider(height: 1),
-              _buildSettingTile(
-                title: 'Conta',
-                onTap: () => Navigator.pushNamed(context, '/account'),
-              ),
-              const Divider(height: 1),
-              _buildSettingTile(
-                title: 'Segurança',
-                onTap: () => Navigator.pushNamed(context, '/security'),
-              ),
-              const Divider(height: 1),
-              _buildSettingTile(
-                title: 'Ajuda',
-                onTap: () => Navigator.pushNamed(context, '/help'),
-              ),
-              const Divider(height: 1),
-              _buildSettingTile(
-                title: 'Sobre',
-                onTap: () => Navigator.pushNamed(context, '/about'),
-              ),
-              const Divider(height: 1),
-              const SizedBox(height: 32),
-              CustomButton(
-                text: 'Sair',
-                onPressed: () {
-                  context.read<AuthBloc>().add(const SignOutEvent());
-                },
-              ),
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

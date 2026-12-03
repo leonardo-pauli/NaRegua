@@ -11,28 +11,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class App extends StatelessWidget {
   const App({super.key});
 
+  static const _authRoutes = {
+    AppRouter.login,
+    AppRouter.register,
+    AppRouter.forgotPassword,
+    AppRouter.phoneLogin,
+    AppRouter.authentication,
+  };
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AuthBloc>()..add(const CheckAuthStatusEvent()),
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
-            (current is AuthSuccess &&
-                current is! AuthProfileUpdated &&
-                previous is! AuthSuccess) ||
-            current is AuthUnauthenticated,
+            current is AuthSuccess &&
+            current is! AuthProfileUpdated &&
+            previous is! AuthSuccess,
         listener: (context, state) {
-          if (state is AuthSuccess) {
-            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(
-              AppRouter.home,
-              (route) => false,
-            );
-          } else if (state is AuthUnauthenticated) {
-            AppRouter.navigatorKey.currentState?.pushNamedAndRemoveUntil(
-              AppRouter.login,
-              (route) => false,
-            );
-          }
+          AppRouter.navigatorKey.currentState?.popUntil(
+            (route) => !_authRoutes.contains(route.settings.name),
+          );
         },
         child: MaterialApp(
           navigatorKey: AppRouter.navigatorKey,
@@ -42,7 +41,7 @@ class App extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeMode.light,
           onGenerateRoute: AppRouter.onGenerateRoute,
-          initialRoute: AppRouter.login,
+          initialRoute: AppRouter.home,
         ),
       ),
     );

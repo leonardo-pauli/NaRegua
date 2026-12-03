@@ -1,22 +1,61 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
 class DateTimeSelectionPage extends StatefulWidget {
   final BookingEntity booking;
+  final bool isRescheduling;
 
-  const DateTimeSelectionPage({super.key, required this.booking});
+  const DateTimeSelectionPage({
+    super.key,
+    required this.booking,
+    this.isRescheduling = false,
+  });
 
   @override
   State<DateTimeSelectionPage> createState() => _DateTimeSelectionPageState();
 }
 
 class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
-  DateTime _selectedDate = DateTime.now();
+  late DateTime _selectedDate;
   String? _selectedTime;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = widget.booking.selectedDate;
+    if (initial != null && !initial.isBefore(today)) {
+      _selectedDate = initial;
+    } else {
+      _selectedDate = today;
+    }
+
+    final initialTime = widget.booking.selectedTime;
+    if (initialTime != null &&
+        widget.booking.barberShop.availableTimeSlots.contains(initialTime)) {
+      _selectedTime = initialTime;
+    }
+  }
 
   void _onNext() {
     if (_selectedTime == null) return;
+
+    if (widget.isRescheduling) {
+      bookingStore.rescheduleBooking(
+        bookingId: widget.booking.id,
+        newDate: _selectedDate,
+        newTime: _selectedTime!,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Agendamento remarcado com sucesso!')),
+      );
+      Navigator.pop(context, true);
+      return;
+    }
+
     widget.booking.selectedDate = _selectedDate;
     widget.booking.selectedTime = _selectedTime;
     Navigator.pushNamed(context, '/booking_payment', arguments: widget.booking);
@@ -24,8 +63,9 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Pegando horários disponíveis (aqui filtramos baseados no barbeiro e na duração do serviço escolhido na vida real)
     final availableTimes = widget.booking.barberShop.availableTimeSlots;
+    final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
+    final currentStep = widget.booking.barberShop.isSoloBarber ? 2 : 3;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -36,13 +76,28 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Escolha Data e Hora',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Column(
+          children: [
+            Text(
+              widget.isRescheduling
+                  ? 'Remarcar Horário'
+                  : 'Escolha Data e Hora',
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (!widget.isRescheduling)
+              Text(
+                'Passo $currentStep de $totalSteps • Duração: ${widget.booking.formattedTotalDuration}',
+                style: TextStyle(
+                  color: Colors.grey[500],
+                  fontSize: 12,
+                  fontWeight: FontWeight.normal,
+                ),
+              ),
+          ],
         ),
         centerTitle: true,
       ),
@@ -71,12 +126,16 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     ),
                     child: CalendarDatePicker(
                       initialDate: _selectedDate,
-                      firstDate: DateTime.now(),
+                      firstDate: DateTime(
+                        DateTime.now().year,
+                        DateTime.now().month,
+                        DateTime.now().day,
+                      ),
                       lastDate: DateTime.now().add(const Duration(days: 365)),
                       onDateChanged: (date) {
                         setState(() {
                           _selectedDate = date;
-                          _selectedTime = null; // Reseta a hora ao mudar o dia
+                          _selectedTime = null;
                         });
                       },
                     ),
@@ -162,9 +221,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text(
-                  'Continuar',
-                  style: TextStyle(
+                child: Text(
+                  widget.isRescheduling
+                      ? 'Confirmar Novo Horário'
+                      : 'Continuar',
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,

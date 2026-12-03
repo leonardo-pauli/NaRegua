@@ -1,19 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
 
 class FilterOverlay extends StatefulWidget {
-  const FilterOverlay({super.key});
+  final BarberFilterCriteria initialCriteria;
+
+  const FilterOverlay({
+    super.key,
+    this.initialCriteria = const BarberFilterCriteria(),
+  });
 
   @override
   State<FilterOverlay> createState() => _FilterOverlayState();
 
-  static void show(BuildContext context) {
-    showModalBottomSheet(
+  static Future<BarberFilterCriteria?> show(
+    BuildContext context, {
+    BarberFilterCriteria initialCriteria = const BarberFilterCriteria(),
+  }) {
+    return showModalBottomSheet<BarberFilterCriteria>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const FilterOverlay(),
+      builder: (context) => FilterOverlay(initialCriteria: initialCriteria),
     );
   }
 }
@@ -26,21 +35,62 @@ class _FilterOverlayState extends State<FilterOverlay> {
     'Massagem',
     'Corte infantil',
   ];
-  String selectedCategory = 'Corte básico';
-  double rating = 4.0;
+  String? selectedCategory;
+  late double rating;
+  late bool onlyOpenNow;
 
-  final TextEditingController _minDistanceController = TextEditingController(
-    text: '0.1',
-  );
-  final TextEditingController _maxDistanceController = TextEditingController(
-    text: '10',
-  );
+  late final TextEditingController _minDistanceController;
+  late final TextEditingController _maxDistanceController;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedCategory = widget.initialCriteria.category;
+    rating = widget.initialCriteria.minRating;
+    onlyOpenNow = widget.initialCriteria.onlyOpenNow;
+    _minDistanceController = TextEditingController(
+      text: widget.initialCriteria.minDistanceKm.toStringAsFixed(1),
+    );
+    _maxDistanceController = TextEditingController(
+      text: widget.initialCriteria.maxDistanceKm.toStringAsFixed(0),
+    );
+  }
 
   @override
   void dispose() {
     _minDistanceController.dispose();
     _maxDistanceController.dispose();
     super.dispose();
+  }
+
+  void _onReset() {
+    setState(() {
+      selectedCategory = null;
+      rating = 1.0;
+      onlyOpenNow = false;
+      _minDistanceController.text = '0.0';
+      _maxDistanceController.text = '20';
+    });
+  }
+
+  void _onApply() {
+    final minDist =
+        double.tryParse(_minDistanceController.text.replaceAll(',', '.')) ??
+            0.0;
+    final maxDist =
+        double.tryParse(_maxDistanceController.text.replaceAll(',', '.')) ??
+            20.0;
+
+    Navigator.pop(
+      context,
+      BarberFilterCriteria(
+        category: selectedCategory,
+        minRating: rating,
+        minDistanceKm: minDist < 0 ? 0.0 : minDist,
+        maxDistanceKm: maxDist < minDist ? minDist : maxDist,
+        onlyOpenNow: onlyOpenNow,
+      ),
+    );
   }
 
   @override
@@ -68,18 +118,35 @@ class _FilterOverlayState extends State<FilterOverlay> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Disponível agora (Aberto)',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.darkNavy,
+                  ),
+                ),
+                value: onlyOpenNow,
+                activeTrackColor: AppColors.darkNavy,
+                onChanged: (value) {
+                  setState(() {
+                    onlyOpenNow = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
               _buildCategories(),
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
               _buildRating(),
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
               _buildDistance(),
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
               CustomButton(
                 text: 'Aplicar',
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: _onApply,
               ),
             ],
           ),
@@ -117,17 +184,32 @@ class _FilterOverlayState extends State<FilterOverlay> {
             ),
           ],
         ),
-        Material(
-          color: Colors.grey[200],
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: () => Navigator.pop(context),
-            customBorder: const CircleBorder(),
-            child: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.close, size: 16, color: Colors.grey),
+        Row(
+          children: [
+            TextButton(
+              onPressed: _onReset,
+              child: const Text(
+                'Limpar',
+                style: TextStyle(
+                  color: AppColors.primaryOrange,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 4),
+            Material(
+              color: Colors.grey[200],
+              shape: const CircleBorder(),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                customBorder: const CircleBorder(),
+                child: const Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Icon(Icons.close, size: 16, color: Colors.grey),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -155,11 +237,9 @@ class _FilterOverlayState extends State<FilterOverlay> {
               label: Text(category),
               selected: isSelected,
               onSelected: (selected) {
-                if (selected) {
-                  setState(() {
-                    selectedCategory = category;
-                  });
-                }
+                setState(() {
+                  selectedCategory = selected ? category : null;
+                });
               },
               selectedColor: AppColors.darkNavy.withValues(alpha: 0.05),
               backgroundColor: Colors.transparent,

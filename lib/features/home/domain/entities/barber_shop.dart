@@ -9,9 +9,14 @@ class BarberShop {
   final String imageUrl;
   final String address;
   final String distance;
+  final double distanceKm;
+  final String phoneNumber;
+  final double? latitude;
+  final double? longitude;
   final double rating;
   final int reviewsCount;
   final bool isOpen;
+  final List<String> categories;
   final String aboutText;
   final String weekdayHours;
   final String weekendHours;
@@ -28,9 +33,14 @@ class BarberShop {
     required this.imageUrl,
     required this.address,
     required this.distance,
+    this.distanceKm = 2.0,
+    this.phoneNumber = '',
+    this.latitude,
+    this.longitude,
     required this.rating,
     required this.reviewsCount,
     required this.isOpen,
+    this.categories = const ['Corte básico'],
     required this.aboutText,
     required this.weekdayHours,
     required this.weekendHours,

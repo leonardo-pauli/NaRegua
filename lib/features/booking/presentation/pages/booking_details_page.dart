@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -25,9 +26,9 @@ class BookingDetailsPage extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              activeBookingNotifier.value = null; // Limpa o estado global
-              Navigator.pop(context); // Fecha dialog
-              Navigator.pop(context); // Fecha página de detalhes
+              bookingStore.cancelBooking(booking.id);
+              Navigator.pop(context);
+              Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text(
@@ -42,8 +43,6 @@ class BookingDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service = booking.selectedService!;
-    final barber = booking.selectedBarber;
     final date = booking.selectedDate!;
     final time = booking.selectedTime!;
 
@@ -105,6 +104,60 @@ class BookingDetailsPage extends StatelessWidget {
                   Text(
                     booking.barberShop.address,
                     style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            ExternalLauncher.openMaps(
+                              context,
+                              address: booking.barberShop.address,
+                              latitude: booking.barberShop.latitude,
+                              longitude: booking.barberShop.longitude,
+                            );
+                          },
+                          icon: const Icon(Icons.place, color: Colors.blue),
+                          label: const Text('Abrir Mapa'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.darkNavy,
+                            side: BorderSide(color: Colors.grey[300]!),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            ExternalLauncher.openWhatsApp(
+                              context,
+                              phoneNumber: booking.barberShop.phoneNumber,
+                              message:
+                                  'Olá! Tenho um agendamento na ${booking.barberShop.name} (${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} às $time).',
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.chat,
+                            color: Color(0xFF25D366),
+                          ),
+                          label: const Text('WhatsApp'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.darkNavy,
+                            side: BorderSide(color: Colors.grey[300]!),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -128,42 +181,92 @@ class BookingDetailsPage extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _buildRow('Serviço', service.name),
-                  if (barber != null) ...[
+                  _buildRow(
+                    booking.selectedServices.length > 1
+                        ? 'Serviços'
+                        : 'Serviço',
+                    booking.servicesSummary,
+                  ),
+                  const Divider(height: 24),
+                  _buildRow('Duração', booking.formattedTotalDuration),
+                  if (!booking.barberShop.isSoloBarber) ...[
                     const Divider(height: 24),
-                    _buildRow('Profissional', barber.name),
+                    _buildRow('Profissional', booking.professionalLabel),
                   ],
                   const Divider(height: 24),
-                  _buildRow('Data', '${date.day}/${date.month}/${date.year}'),
+                  _buildRow(
+                    'Data',
+                    '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+                  ),
                   const Divider(height: 24),
                   _buildRow('Horário', time),
+                  if (booking.notes != null && booking.notes!.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    _buildRow('Observações', booking.notes!),
+                  ],
                   const Divider(height: 24),
-                  _buildRow('Status', 'Confirmado', valueColor: Colors.green),
+                  _buildRow(
+                    'Status',
+                    booking.status.label,
+                    valueColor: booking.status == BookingStatus.cancelled
+                        ? Colors.red
+                        : Colors.green,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: OutlinedButton(
-                onPressed: () => _onCancel(context),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.red),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+            if (booking.isActive) ...[
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/booking_reschedule',
+                      arguments: booking,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkNavy,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                ),
-                child: const Text(
-                  'Cancelar Agendamento',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red,
+                  child: const Text(
+                    'Remarcar Horário',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: OutlinedButton(
+                  onPressed: () => _onCancel(context),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.red),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text(
+                    'Cancelar Agendamento',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -173,14 +276,19 @@ class BookingDetailsPage extends StatelessWidget {
   Widget _buildRow(String label, String value, {Color? valueColor}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: valueColor ?? AppColors.darkNavy,
-            fontSize: 14,
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: valueColor ?? AppColors.darkNavy,
+              fontSize: 14,
+            ),
           ),
         ),
       ],

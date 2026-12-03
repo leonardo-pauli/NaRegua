@@ -12,7 +12,9 @@ import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/auth/presentation/widgets/auth_header.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  final String? promptMessage;
+
+  const LoginPage({super.key, this.promptMessage});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -87,6 +89,19 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
               ),
+              if (Navigator.canPop(context))
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -116,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Faça login para acessar sua conta',
+              widget.promptMessage ?? 'Faça login para acessar sua conta',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 32),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 
 class BarberDetailHeader extends StatelessWidget {
   final BarberShop barberShop;
@@ -17,7 +19,7 @@ class BarberDetailHeader extends StatelessWidget {
         const SizedBox(height: 16),
         _buildTitleAndInfo(),
         const SizedBox(height: 24),
-        _buildActionButtons(),
+        _buildActionButtons(context),
       ],
     );
   }
@@ -124,23 +126,75 @@ class BarberDetailHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        _buildActionButton(Icons.place, 'Mapa', Colors.blue),
-        _buildActionButton(Icons.chat, 'WhatsApp', const Color(0xFF25D366)),
+        _buildActionButton(
+          Icons.place,
+          'Mapa',
+          Colors.blue,
+          onTap: () {
+            ExternalLauncher.openMaps(
+              context,
+              address: barberShop.address,
+              latitude: barberShop.latitude,
+              longitude: barberShop.longitude,
+            );
+          },
+        ),
+        _buildActionButton(
+          Icons.chat,
+          'WhatsApp',
+          const Color(0xFF25D366),
+          onTap: () {
+            ExternalLauncher.openWhatsApp(
+              context,
+              phoneNumber: barberShop.phoneNumber,
+              message:
+                  'Olá! Vi a ${barberShop.name} no Na Régua e gostaria de tirar uma dúvida.',
+            );
+          },
+        ),
         _buildActionButton(Icons.share, 'Compartilhar', AppColors.darkNavy),
-        _buildActionButton(Icons.favorite, 'Favorito', Colors.red),
+        ValueListenableBuilder<Set<String>>(
+          valueListenable: favoritesStore,
+          builder: (context, _, _) {
+            final isFav = favoritesStore.isFavorite(barberShop.id);
+            return _buildActionButton(
+              isFav ? Icons.favorite : Icons.favorite_border,
+              isFav ? 'Favoritado' : 'Favorito',
+              isFav ? Colors.red : Colors.grey[600]!,
+              onTap: () {
+                favoritesStore.toggleFavorite(barberShop.id);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isFav
+                          ? '${barberShop.name} removida dos favoritos.'
+                          : '${barberShop.name} salva nos favoritos!',
+                    ),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ],
     );
   }
 
-  Widget _buildActionButton(IconData icon, String label, Color iconColor) {
+  Widget _buildActionButton(
+    IconData icon,
+    String label,
+    Color iconColor, {
+    VoidCallback? onTap,
+  }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {},
+        onTap: onTap ?? () {},
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(8.0),

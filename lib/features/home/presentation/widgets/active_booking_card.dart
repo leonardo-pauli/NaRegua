@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
 class ActiveBookingCard extends StatelessWidget {
@@ -122,7 +123,12 @@ class ActiveBookingCard extends StatelessWidget {
                           color: Colors.transparent,
                           child: InkWell(
                             onTap: () {
-                              // TODO: Implementar abertura do Google Maps / Waze
+                              ExternalLauncher.openMaps(
+                                context,
+                                address: activeBooking.barberShop.address,
+                                latitude: activeBooking.barberShop.latitude,
+                                longitude: activeBooking.barberShop.longitude,
+                              );
                             },
                             borderRadius: BorderRadius.circular(12),
                             child: Padding(
@@ -200,9 +206,9 @@ class ActiveBookingCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Estimado',
-                              style: TextStyle(
+                            Text(
+                              activeBooking.formattedTotalDuration,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,

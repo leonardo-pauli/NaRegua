@@ -2,20 +2,99 @@ import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
 
+enum BookingStatus {
+  pending,
+  confirmed,
+  inProgress,
+  completed,
+  cancelled;
+
+  String get label {
+    switch (this) {
+      case BookingStatus.pending:
+        return 'Aguardando confirmação';
+      case BookingStatus.confirmed:
+        return 'Confirmado';
+      case BookingStatus.inProgress:
+        return 'Em atendimento';
+      case BookingStatus.completed:
+        return 'Concluído';
+      case BookingStatus.cancelled:
+        return 'Cancelado';
+    }
+  }
+
+  bool get isActive =>
+      this == BookingStatus.pending ||
+      this == BookingStatus.confirmed ||
+      this == BookingStatus.inProgress;
+}
+
 class BookingEntity {
+  final String id;
   final BarberShop barberShop;
-  BarberService? selectedService;
+  List<BarberService> selectedServices;
   TeamMember? selectedBarber;
+  bool anyBarber;
   DateTime? selectedDate;
   String? selectedTime;
   String paymentMethod;
+  String? notes;
+  BookingStatus status;
 
   BookingEntity({
+    String? id,
     required this.barberShop,
-    this.selectedService,
+    List<BarberService>? selectedServices,
     this.selectedBarber,
+    this.anyBarber = false,
     this.selectedDate,
     this.selectedTime,
     this.paymentMethod = 'app',
-  });
+    this.notes,
+    this.status = BookingStatus.confirmed,
+  }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+       selectedServices = List<BarberService>.from(selectedServices ?? []);
+
+  BarberService? get selectedService =>
+      selectedServices.isNotEmpty ? selectedServices.first : null;
+
+  double get totalPrice =>
+      selectedServices.fold(0.0, (sum, service) => sum + service.price);
+
+  int get totalDurationMinutes => selectedServices.fold(
+    0,
+    (sum, service) => sum + service.durationMinutes,
+  );
+
+  String get formattedTotalDuration {
+    final total = totalDurationMinutes;
+    if (total <= 0) return 'Estimado';
+    if (total < 60) return '$total min';
+    final hours = total ~/ 60;
+    final mins = total % 60;
+    return mins == 0 ? '${hours}h' : '${hours}h ${mins}min';
+  }
+
+  String get servicesSummary =>
+      selectedServices.map((service) => service.name).join(' + ');
+
+  String get professionalLabel {
+    if (selectedBarber != null) return selectedBarber!.name;
+    if (anyBarber) return 'Primeiro disponível';
+    return barberShop.name;
+  }
+
+  bool get isActive => status.isActive;
+
+  BookingEntity copyForRebooking() {
+    return BookingEntity(
+      barberShop: barberShop,
+      selectedServices: List<BarberService>.from(selectedServices),
+      selectedBarber: selectedBarber,
+      anyBarber: anyBarber,
+      paymentMethod: paymentMethod,
+      notes: notes,
+    );
+  }
 }

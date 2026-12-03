@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 
 class NearestBarbershops extends StatelessWidget {
@@ -7,6 +8,7 @@ class NearestBarbershops extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF322C5C);
+    final nearestShops = mockBarberShops.take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,50 +22,20 @@ class NearestBarbershops extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Builder(
-          builder: (context) {
-            const barbers = [
-              {
-                'name': 'Barbearia Alana - Corte & Spa',
-                'address': 'Pinheiros, São Paulo',
-                'distance': '1.2 km',
-                'rating': 4.8,
-                'image':
-                    'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
-              },
-              {
-                'name': 'Hercha Barbershop - Estilo & Barba',
-                'address': 'Vila Madalena, São Paulo',
-                'distance': '2.5 km',
-                'rating': 5.0,
-                'image':
-                    'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
-              },
-              {
-                'name': 'Barber King - Cortes Clássicos',
-                'address': 'Jardins, São Paulo',
-                'distance': '3.8 km',
-                'rating': 4.7,
-                'image':
-                    'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
-              },
-            ];
-
-            return ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: barbers.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 20),
-              itemBuilder: (context, index) {
-                final barber = barbers[index];
-                return BarberCard(
-                  name: barber['name'] as String,
-                  address: barber['address'] as String,
-                  rating: barber['rating'] as double,
-                  distance: barber['distance'] as String,
-                  imageUrl: barber['image'] as String,
-                );
-              },
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: nearestShops.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 20),
+          itemBuilder: (context, index) {
+            final shop = nearestShops[index];
+            return BarberCard(
+              barberShop: shop,
+              name: '${shop.name} - ${shop.subtitle}',
+              address: shop.address,
+              rating: shop.rating,
+              distance: shop.distance,
+              imageUrl: shop.imageUrl,
             );
           },
         ),

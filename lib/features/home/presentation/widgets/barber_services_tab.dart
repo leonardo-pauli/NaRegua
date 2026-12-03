@@ -40,6 +40,7 @@ class BarberServicesTab extends StatelessWidget {
                 service.name,
                 service.description,
                 service.price,
+                service.formattedDuration,
                 service.imageUrl,
               ),
             ),
@@ -52,6 +53,7 @@ class BarberServicesTab extends StatelessWidget {
     String name,
     String description,
     double price,
+    String duration,
     String imageUrl,
   ) {
     return Row(
@@ -84,6 +86,21 @@ class BarberServicesTab extends StatelessWidget {
               Text(
                 description,
                 style: TextStyle(color: Colors.grey[500], fontSize: 12),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(Icons.schedule, size: 13, color: Colors.grey[500]),
+                  const SizedBox(width: 4),
+                  Text(
+                    duration,
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

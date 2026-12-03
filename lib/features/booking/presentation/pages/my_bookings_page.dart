@@ -6,7 +6,9 @@ import 'package:barber_flow/features/booking/presentation/widgets/active_booking
 import 'package:barber_flow/features/booking/presentation/widgets/empty_bookings_view.dart';
 
 class MyBookingsPage extends StatefulWidget {
-  const MyBookingsPage({super.key});
+  final bool showBackButton;
+
+  const MyBookingsPage({super.key, this.showBackButton = true});
 
   @override
   State<MyBookingsPage> createState() => _MyBookingsPageState();
@@ -28,14 +30,14 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     super.dispose();
   }
 
-  void _onCancel(BuildContext context) {
+  void _onCancel(BuildContext context, BookingEntity booking) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Cancelar Agendamento'),
         content: const Text(
-          'Tem certeza de que deseja cancelar este agendamento? Esta ação não pode ser desfeita.',
+          'Tem certeza de que deseja cancelar este agendamento? Cancelamento gratuito até 2h antes do horário.',
         ),
         actions: [
           TextButton(
@@ -44,7 +46,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
           ),
           ElevatedButton(
             onPressed: () {
-              activeBookingNotifier.value = null;
+              bookingStore.cancelBooking(booking.id);
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
@@ -61,17 +63,39 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     );
   }
 
+  void _onReschedule(BuildContext context, BookingEntity booking) {
+    Navigator.pushNamed(
+      context,
+      '/booking_reschedule',
+      arguments: booking,
+    );
+  }
+
+  void _onBookAgain(BuildContext context, BookingEntity booking) {
+    final rebooking = booking.copyForRebooking();
+    Navigator.pushNamed(
+      context,
+      '/booking_date_time',
+      arguments: rebooking,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final canPop = widget.showBackButton && Navigator.canPop(context);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: false,
+        leading: canPop
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: const Text(
           'Meus Agendamentos',
           style: TextStyle(
@@ -146,14 +170,17 @@ class _MyBookingsPageState extends State<MyBookingsPage>
             ),
           ),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                ValueListenableBuilder<BookingEntity?>(
-                  valueListenable: activeBookingNotifier,
-                  builder: (context, booking, _) {
-                    if (booking == null) {
-                      return EmptyBookingsView(
+            child: ValueListenableBuilder<List<BookingEntity>>(
+              valueListenable: bookingStore,
+              builder: (context, _, _) {
+                final activeBookings = bookingStore.activeBookings;
+                final historyBookings = bookingStore.historyBookings;
+
+                return TabBarView(
+                  controller: _tabController,
+                  children: [
+                    if (activeBookings.isEmpty)
+                      EmptyBookingsView(
                         icon: Icons.calendar_today_outlined,
                         title: 'Nenhum agendamento ativo',
                         subtitle: 'Você ainda não tem horários marcados.',
@@ -161,20 +188,135 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                         onActionPressed: () {
                           Navigator.pushNamed(context, '/explore_barbers');
                         },
-                      );
-                    }
-                    return ActiveBookingTabContent(
-                      booking: booking,
-                      onCancel: () => _onCancel(context),
-                    );
-                  },
+                      )
+                    else
+                      ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                        itemCount: activeBookings.length,
+                        separatorBuilder: (_, _) => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Divider(),
+                        ),
+                        itemBuilder: (context, index) {
+                          final booking = activeBookings[index];
+                          return ActiveBookingTabContent(
+                            booking: booking,
+                            onCancel: () => _onCancel(context, booking),
+                            onReschedule: () => _onReschedule(context, booking),
+                          );
+                        },
+                      ),
+                    if (historyBookings.isEmpty)
+                      const EmptyBookingsView(
+                        icon: Icons.history,
+                        title: 'Nenhum histórico',
+                        subtitle: 'Você não tem agendamentos passados.',
+                      )
+                    else
+                      ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                        itemCount: historyBookings.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 16),
+                        itemBuilder: (context, index) {
+                          return _buildHistoryCard(
+                            context,
+                            historyBookings[index],
+                          );
+                        },
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHistoryCard(BuildContext context, BookingEntity booking) {
+    final date = booking.selectedDate;
+    final formattedDate = date != null
+        ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'
+        : '--/--/----';
+    final isCancelled = booking.status == BookingStatus.cancelled;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  booking.barberShop.name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkNavy,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const EmptyBookingsView(
-                  icon: Icons.history,
-                  title: 'Nenhum histórico',
-                  subtitle: 'Você não tem agendamentos passados.',
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
                 ),
-              ],
+                decoration: BoxDecoration(
+                  color: isCancelled
+                      ? Colors.red.withValues(alpha: 0.1)
+                      : Colors.green.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  booking.status.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isCancelled ? Colors.red[700] : Colors.green[700],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            booking.servicesSummary,
+            style: TextStyle(color: Colors.grey[700], fontSize: 14),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$formattedDate às ${booking.selectedTime ?? '--:--'} • R\$ ${booking.totalPrice.toStringAsFixed(2)}',
+            style: TextStyle(color: Colors.grey[500], fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: OutlinedButton.icon(
+              onPressed: () => _onBookAgain(context, booking),
+              icon: const Icon(Icons.replay, size: 18),
+              label: const Text(
+                'Agendar novamente',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.darkNavy,
+                side: const BorderSide(color: AppColors.darkNavy),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ),
         ],

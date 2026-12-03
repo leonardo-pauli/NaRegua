@@ -14,7 +14,7 @@ class HomeHeader extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final userName =
-            state is AuthSuccess ? state.user.displayName : 'Cliente';
+            state is AuthSuccess ? state.user.displayName : 'Olá, visitante';
         final photoUrl = (state is AuthSuccess &&
                 state.user.photoUrl != null &&
                 state.user.photoUrl!.isNotEmpty)

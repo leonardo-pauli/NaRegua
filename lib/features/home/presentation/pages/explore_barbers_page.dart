@@ -1,71 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/explore_featured_carousel.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
 
+class ExploreBarbersArgs {
+  final String initialQuery;
+  final BarberFilterCriteria initialCriteria;
+
+  const ExploreBarbersArgs({
+    this.initialQuery = '',
+    this.initialCriteria = const BarberFilterCriteria(),
+  });
+}
+
 class ExploreBarbersPage extends StatefulWidget {
-  const ExploreBarbersPage({super.key});
+  final String initialQuery;
+  final BarberFilterCriteria initialCriteria;
+
+  const ExploreBarbersPage({
+    super.key,
+    this.initialQuery = '',
+    this.initialCriteria = const BarberFilterCriteria(),
+  });
 
   @override
   State<ExploreBarbersPage> createState() => _ExploreBarbersPageState();
 }
 
 class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
-  final List<String> categories = [
+  static const List<String> _categories = [
     'Todos os serviços',
+    'Aberto agora',
     'Corte básico',
     'Coloração',
     'Tratamento',
+    'Massagem',
+    'Corte infantil',
   ];
-  String selectedCategory = 'Todos os serviços';
 
-  static const _barbers = [
-    {
-      'name': 'Barbearia Vintage Club - Corte & Barba',
-      'address': 'Pinheiros, São Paulo',
-      'distance': '1.5 km',
-      'rating': 4.8,
-      'image':
-          'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=150&auto=format&fit=crop',
-    },
-    {
-      'name': 'Barbearia Dapper - Estilo Masculino',
-      'address': 'Vila Mariana, São Paulo',
-      'distance': '2.1 km',
-      'rating': 5.0,
-      'image':
-          'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=150&auto=format&fit=crop',
-    },
-    {
-      'name': 'Barbearia Cavalera - Cabelo & Navalha',
-      'address': 'Moema, São Paulo',
-      'distance': '3.4 km',
-      'rating': 4.7,
-      'image':
-          'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=150&auto=format&fit=crop',
-    },
-    {
-      'name': 'Barbearia Alana - Corte & Spa',
-      'address': 'Brooklin, São Paulo',
-      'distance': '4.0 km',
-      'rating': 4.6,
-      'image':
-          'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=150&auto=format&fit=crop',
-    },
-    {
-      'name': 'Hercha Barbershop - Estilo & Barba',
-      'address': 'Itaim Bibi, São Paulo',
-      'distance': '4.5 km',
-      'rating': 5.0,
-      'image':
-          'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=150&auto=format&fit=crop',
-    },
-  ];
+  late final TextEditingController _searchController;
+  late BarberFilterCriteria _criteria;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.initialQuery);
+    _criteria = widget.initialCriteria;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<BarberShop> get _filteredShops => filterBarberShops(
+    mockBarberShops,
+    query: _searchController.text,
+    criteria: _criteria,
+  );
+
+  bool _isChipSelected(String chip) {
+    if (chip == 'Todos os serviços') {
+      return _criteria.category == null && !_criteria.onlyOpenNow;
+    }
+    if (chip == 'Aberto agora') {
+      return _criteria.onlyOpenNow;
+    }
+    return _criteria.category == chip;
+  }
+
+  void _onChipTapped(String chip) {
+    setState(() {
+      if (chip == 'Todos os serviços') {
+        _criteria = _criteria.copyWith(clearCategory: true, onlyOpenNow: false);
+      } else if (chip == 'Aberto agora') {
+        _criteria = _criteria.copyWith(onlyOpenNow: !_criteria.onlyOpenNow);
+      } else {
+        final isSame = _criteria.category == chip;
+        _criteria = isSame
+            ? _criteria.copyWith(clearCategory: true)
+            : _criteria.copyWith(category: chip);
+      }
+    });
+  }
+
+  Future<void> _openFilterOverlay() async {
+    final result = await FilterOverlay.show(
+      context,
+      initialCriteria: _criteria,
+    );
+    if (result != null && mounted) {
+      setState(() {
+        _criteria = result;
+      });
+    }
+  }
+
+  void _clearAllFilters() {
+    setState(() {
+      _searchController.clear();
+      _criteria = const BarberFilterCriteria();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.darkNavy;
+    final filteredShops = _filteredShops;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -95,10 +141,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
             const ExploreFeaturedCarousel(),
             const SizedBox(height: 24),
             _buildSearchBar(context, primaryColor),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             _buildCategories(),
-            const SizedBox(height: 24),
-            _buildBarbersList(),
+            const SizedBox(height: 20),
+            _buildBarbersList(filteredShops),
             const SizedBox(height: 32),
           ],
         ),
@@ -116,29 +162,60 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
               color: Colors.grey[100],
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const TextField(
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Buscar barbeiros, serviços...',
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
+                hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close, color: Colors.grey),
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                          });
+                        },
+                      )
+                    : null,
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),
           ),
         ),
         const SizedBox(width: 16),
-        GestureDetector(
-          onTap: () => FilterOverlay.show(context),
-          child: Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              color: primaryColor,
-              borderRadius: BorderRadius.circular(12),
+        Stack(
+          children: [
+            GestureDetector(
+              onTap: _openFilterOverlay,
+              child: Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.tune, color: Colors.white),
+              ),
             ),
-            child: const Icon(Icons.tune, color: Colors.white),
-          ),
+            if (_criteria.hasActiveFilters)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryOrange,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
@@ -148,16 +225,12 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: categories.map((category) {
-          final isSelected = selectedCategory == category;
+        children: _categories.map((category) {
+          final isSelected = _isChipSelected(category);
           return Padding(
             padding: const EdgeInsets.only(right: 12),
             child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectedCategory = category;
-                });
-              },
+              onTap: () => _onChipTapped(category),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -168,7 +241,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       ? AppColors.darkNavy.withValues(alpha: 0.1)
                       : Colors.transparent,
                   border: Border.all(
-                    color: isSelected ? AppColors.darkNavy : Colors.transparent,
+                    color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
                     width: 1.5,
                   ),
                   borderRadius: BorderRadius.circular(8),
@@ -176,7 +249,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 child: Text(
                   category,
                   style: TextStyle(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                    color: isSelected ? AppColors.darkNavy : Colors.grey[600],
                     fontWeight: isSelected
                         ? FontWeight.bold
                         : FontWeight.normal,
@@ -191,20 +264,57 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     );
   }
 
-  Widget _buildBarbersList() {
+  Widget _buildBarbersList(List<BarberShop> shops) {
+    if (shops.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            children: [
+              Icon(Icons.search_off, size: 48, color: Colors.grey[400]),
+              const SizedBox(height: 12),
+              const Text(
+                'Nenhuma barbearia encontrada',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Tente ajustar os filtros ou a busca.',
+                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: _clearAllFilters,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.darkNavy,
+                  side: const BorderSide(color: AppColors.darkNavy),
+                ),
+                child: const Text('Limpar filtros'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: _barbers.length,
+      itemCount: shops.length,
       separatorBuilder: (context, index) => const SizedBox(height: 20),
       itemBuilder: (context, index) {
-        final barber = _barbers[index];
+        final shop = shops[index];
         return BarberCard(
-          name: barber['name'] as String,
-          address: barber['address'] as String,
-          rating: barber['rating'] as double,
-          distance: barber['distance'] as String,
-          imageUrl: barber['image'] as String,
+          barberShop: shop,
+          name: '${shop.name} - ${shop.subtitle}',
+          address: shop.address,
+          rating: shop.rating,
+          distance: shop.distance,
+          imageUrl: shop.imageUrl,
         );
       },
     );

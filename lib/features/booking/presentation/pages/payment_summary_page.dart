@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
@@ -14,12 +18,117 @@ class PaymentSummaryPage extends StatefulWidget {
 
 class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   String _selectedPaymentMethod = 'app';
+  late final TextEditingController _notesController;
 
-  void _onConfirm() {
+  @override
+  void initState() {
+    super.initState();
+    _selectedPaymentMethod = widget.booking.paymentMethod;
+    _notesController = TextEditingController(text: widget.booking.notes ?? '');
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onConfirm() async {
+    final isAuthenticated = context.read<AuthBloc>().state is AuthSuccess;
+    if (!isAuthenticated) {
+      final shouldLogin = await _showAuthRequiredSheet();
+      if (shouldLogin != true || !mounted) return;
+
+      await Navigator.pushNamed(
+        context,
+        AppRouter.login,
+        arguments: 'Entre ou crie sua conta para confirmar seu agendamento',
+      );
+      if (!mounted) return;
+
+      if (context.read<AuthBloc>().state is! AuthSuccess) return;
+    }
+
+    _completeBooking();
+  }
+
+  Future<bool?> _showAuthRequiredSheet() {
+    return showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(
+                Icons.lock_outline,
+                size: 40,
+                color: AppColors.darkNavy,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Entre para confirmar',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Seu horário e serviços já estão prontos. Faça login ou crie uma conta rápida para concluir o agendamento.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkNavy,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'Entrar ou Criar Conta',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  'Agora não',
+                  style: TextStyle(color: Colors.grey[600]),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _completeBooking() {
     widget.booking.paymentMethod = _selectedPaymentMethod;
-    activeBookingNotifier.value = widget.booking;
+    final trimmedNotes = _notesController.text.trim();
+    widget.booking.notes = trimmedNotes.isEmpty ? null : trimmedNotes;
+    bookingStore.addBooking(widget.booking);
 
-    // Sucesso - Mostra Dialog e volta pro início
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -61,13 +170,13 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final service = widget.booking.selectedService!;
-    final barber = widget.booking.selectedBarber; // pode ser null se solo
+    final services = widget.booking.selectedServices;
     final date = widget.booking.selectedDate!;
     final time = widget.booking.selectedTime!;
+    final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
 
-    final subtotal = service.price;
-    const serviceFee = 2.0; // Taxa de conveniência da plataforma
+    final subtotal = widget.booking.totalPrice;
+    const serviceFee = 2.0;
     final total = subtotal + serviceFee;
 
     return Scaffold(
@@ -79,13 +188,25 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Resumo e Pagamento',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Column(
+          children: [
+            const Text(
+              'Resumo e Pagamento',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'Passo $totalSteps de $totalSteps',
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
@@ -97,7 +218,6 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Detalhes do Serviço
                   _buildSectionTitle('Detalhes do Agendamento'),
                   const SizedBox(height: 16),
                   Container(
@@ -109,28 +229,65 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     ),
                     child: Column(
                       children: [
-                        _buildSummaryRow('Serviço', service.name),
-                        if (barber != null) ...[
+                        _buildSummaryRow(
+                          services.length > 1 ? 'Serviços' : 'Serviço',
+                          widget.booking.servicesSummary,
+                        ),
+                        const Divider(height: 24),
+                        _buildSummaryRow(
+                          'Duração estimada',
+                          widget.booking.formattedTotalDuration,
+                        ),
+                        if (!widget.booking.barberShop.isSoloBarber) ...[
                           const Divider(height: 24),
-                          _buildSummaryRow('Profissional', barber.name),
+                          _buildSummaryRow(
+                            'Profissional',
+                            widget.booking.professionalLabel,
+                          ),
                         ],
                         const Divider(height: 24),
                         _buildSummaryRow(
                           'Data',
-                          '${date.day}/${date.month}/${date.year}',
+                          '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
                         ),
                         const Divider(height: 24),
                         _buildSummaryRow('Hora', time),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
-                  // Resumo Financeiro
+                  _buildSectionTitle('Observações (opcional)'),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _notesController,
+                    maxLines: 2,
+                    maxLength: 140,
+                    decoration: InputDecoration(
+                      hintText: 'Ex.: degradê na zero, barba desenhada...',
+                      hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey[200]!),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey[200]!),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
                   _buildSectionTitle('Resumo de Valores'),
                   const SizedBox(height: 16),
-                  _buildPriceRow(service.name, subtotal),
-                  const SizedBox(height: 8),
+                  ...services.map(
+                    (service) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _buildPriceRow(service.name, service.price),
+                    ),
+                  ),
                   _buildPriceRow('Taxa de Serviço', serviceFee),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
@@ -140,7 +297,6 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
 
                   const SizedBox(height: 32),
 
-                  // Método de Pagamento
                   _buildSectionTitle('Método de Pagamento'),
                   const SizedBox(height: 16),
                   _buildPaymentOption(
@@ -155,25 +311,32 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     Icons.storefront,
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
-                  // Contato
-                  OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.chat_bubble_outline,
-                      color: AppColors.darkNavy,
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.darkNavy.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    label: const Text(
-                      'Entrar em contato com a barbearia',
-                      style: TextStyle(color: AppColors.darkNavy),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.darkNavy),
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: AppColors.darkNavy,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Cancelamento ou remarcação gratuita até 2h antes do horário marcado.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -233,14 +396,19 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   Widget _buildSummaryRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
-        Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
-            fontSize: 14,
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkNavy,
+              fontSize: 14,
+            ),
           ),
         ),
       ],

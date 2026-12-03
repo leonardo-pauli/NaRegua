@@ -43,6 +43,7 @@ class AppRouter {
   static const String bookingService = '/booking_service';
   static const String bookingBarber = '/booking_barber';
   static const String bookingDateTime = '/booking_date_time';
+  static const String bookingReschedule = '/booking_reschedule';
   static const String bookingPayment = '/booking_payment';
   static const String bookingDetails = '/booking_details';
   static const String myBookings = '/my_bookings';
@@ -54,19 +55,46 @@ class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case login:
-        return MaterialPageRoute(builder: (_) => const LoginPage());
+        final promptMessage = settings.arguments as String?;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => LoginPage(promptMessage: promptMessage),
+        );
       case register:
-        return MaterialPageRoute(builder: (_) => const RegisterPage());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const RegisterPage(),
+        );
       case forgotPassword:
-        return MaterialPageRoute(builder: (_) => const ForgotPasswordPage());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const ForgotPasswordPage(),
+        );
       case phoneLogin:
-        return MaterialPageRoute(builder: (_) => const PhoneLoginPage());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const PhoneLoginPage(),
+        );
       case authentication:
-        return MaterialPageRoute(builder: (_) => const AuthenticationPage());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const AuthenticationPage(),
+        );
       case home:
-        return MaterialPageRoute(builder: (_) => const MainShellPage());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const MainShellPage(),
+        );
       case exploreBarbers:
-        return MaterialPageRoute(builder: (_) => const ExploreBarbersPage());
+        final args = settings.arguments as ExploreBarbersArgs?;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => ExploreBarbersPage(
+            initialQuery: args?.initialQuery ?? '',
+            initialCriteria:
+                args?.initialCriteria ?? const ExploreBarbersArgs().initialCriteria,
+          ),
+        );
       case barberDetail:
         final barberShop = settings.arguments as BarberShop?;
         return MaterialPageRoute(
@@ -89,6 +117,12 @@ class AppRouter {
         final booking = settings.arguments as BookingEntity;
         return MaterialPageRoute(
           builder: (_) => DateTimeSelectionPage(booking: booking),
+        );
+      case bookingReschedule:
+        final booking = settings.arguments as BookingEntity;
+        return MaterialPageRoute(
+          builder: (_) =>
+              DateTimeSelectionPage(booking: booking, isRescheduling: true),
         );
       case bookingPayment:
         final booking = settings.arguments as BookingEntity;

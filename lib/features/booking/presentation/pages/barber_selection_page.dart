@@ -15,10 +15,21 @@ class BarberSelectionPage extends StatefulWidget {
 
 class _BarberSelectionPageState extends State<BarberSelectionPage> {
   TeamMember? _selectedBarber;
+  bool _anyBarber = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedBarber = widget.booking.selectedBarber;
+    _anyBarber = widget.booking.anyBarber;
+  }
+
+  bool get _canContinue => _anyBarber || _selectedBarber != null;
 
   void _onNext() {
-    if (_selectedBarber == null) return;
-    widget.booking.selectedBarber = _selectedBarber;
+    if (!_canContinue) return;
+    widget.booking.anyBarber = _anyBarber;
+    widget.booking.selectedBarber = _anyBarber ? null : _selectedBarber;
     Navigator.pushNamed(
       context,
       '/booking_date_time',
@@ -39,18 +50,103 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Escolha o Profissional',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Column(
+          children: [
+            const Text(
+              'Escolha o Profissional',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'Passo 2 de 4',
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: Material(
+              color: _anyBarber
+                  ? AppColors.darkNavy.withValues(alpha: 0.05)
+                  : Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: _anyBarber ? AppColors.darkNavy : Colors.grey[200]!,
+                  width: _anyBarber ? 2 : 1,
+                ),
+              ),
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    _anyBarber = true;
+                    _selectedBarber = null;
+                  });
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.darkNavy.withValues(
+                          alpha: 0.1,
+                        ),
+                        child: const Icon(
+                          Icons.bolt,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Sem preferência',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: AppColors.darkNavy,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Primeiro profissional disponível no horário',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        _anyBarber
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color: _anyBarber
+                            ? AppColors.darkNavy
+                            : Colors.grey[400],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(24),
@@ -63,7 +159,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
               itemCount: team.length,
               itemBuilder: (context, index) {
                 final member = team[index];
-                final isSelected = _selectedBarber?.id == member.id;
+                final isSelected = !_anyBarber && _selectedBarber?.id == member.id;
 
                 return Material(
                   color: isSelected
@@ -81,6 +177,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                   child: InkWell(
                     onTap: () {
                       setState(() {
+                        _anyBarber = false;
                         _selectedBarber = member;
                       });
                     },
@@ -119,8 +216,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            member
-                                .role, // Aqui mostra o que eles fazem (ex: Especialista em Corte)
+                            member.role,
                             style: TextStyle(
                               color: Colors.grey[500],
                               fontSize: 12,
@@ -173,7 +269,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: _selectedBarber == null ? null : _onNext,
+                onPressed: !_canContinue ? null : _onNext,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.darkNavy,
                   disabledBackgroundColor: Colors.grey[300],

@@ -81,8 +81,10 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 onPressed: () {
                   final booking = BookingEntity(
                     barberShop: widget.barberShop,
-                    selectedDate: _selectedDate,
-                    selectedTime: _selectedTimeSlot ?? '00:00',
+                    selectedDate: _selectedTimeSlot != null
+                        ? _selectedDate
+                        : null,
+                    selectedTime: _selectedTimeSlot,
                   );
                   Navigator.pushNamed(
                     context,

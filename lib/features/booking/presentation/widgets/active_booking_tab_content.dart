@@ -1,26 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
 class ActiveBookingTabContent extends StatelessWidget {
   final BookingEntity booking;
   final VoidCallback onCancel;
+  final VoidCallback onReschedule;
 
   const ActiveBookingTabContent({
     super.key,
     required this.booking,
     required this.onCancel,
+    required this.onReschedule,
   });
 
   static const _months = [
-    'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-    'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
+    'Jan',
+    'Fev',
+    'Mar',
+    'Abr',
+    'Mai',
+    'Jun',
+    'Jul',
+    'Ago',
+    'Set',
+    'Out',
+    'Nov',
+    'Dez',
   ];
 
-  static const _daysOfWeek = [
-    'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom',
-  ];
+  static const _daysOfWeek = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
   @override
   Widget build(BuildContext context) {
@@ -28,42 +39,56 @@ class ActiveBookingTabContent extends StatelessWidget {
     final monthName = _months[date.month - 1];
     final dayOfWeek = _daysOfWeek[date.weekday - 1];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildBarbershopCard(),
-          const SizedBox(height: 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildBarbershopCard(context),
+        const SizedBox(height: 24),
+        _buildInfoSection(
+          icon: Icons.calendar_month,
+          title: 'Data & Horário',
+          content:
+              '$dayOfWeek, ${date.day} $monthName - ${booking.selectedTime} (${booking.formattedTotalDuration})',
+        ),
+        const SizedBox(height: 20),
+        _buildInfoSection(
+          icon: Icons.content_cut,
+          title: booking.selectedServices.length > 1
+              ? 'Serviços selecionados'
+              : 'Serviço selecionado',
+          image: booking.selectedService?.imageUrl,
+          content: booking.servicesSummary,
+          subcontent:
+              'Total: R\$ ${booking.totalPrice.toStringAsFixed(2)} • ${booking.status.label}',
+        ),
+        const SizedBox(height: 20),
+        if (booking.selectedBarber != null)
           _buildInfoSection(
-            icon: Icons.calendar_month,
-            title: 'Data & Horário',
-            content: '$dayOfWeek, ${date.day} $monthName - ${booking.selectedTime}',
-          ),
-          const SizedBox(height: 24),
+            icon: Icons.person,
+            title: 'Profissional',
+            image: booking.selectedBarber!.imageUrl,
+            content: booking.selectedBarber!.name,
+            subcontent: booking.selectedBarber!.role,
+          )
+        else if (booking.anyBarber)
           _buildInfoSection(
-            icon: Icons.content_cut,
-            title: 'Serviço selecionado',
-            image: booking.selectedService!.imageUrl,
-            content: booking.selectedService!.name,
-            subcontent: booking.selectedService!.description,
+            icon: Icons.person,
+            title: 'Profissional',
+            content: 'Primeiro profissional disponível',
           ),
-          const SizedBox(height: 24),
-          if (booking.selectedBarber != null)
-            _buildInfoSection(
-              icon: Icons.person,
-              title: 'Profissional',
-              image: booking.selectedBarber!.imageUrl,
-              content: booking.selectedBarber!.name,
-              subcontent: booking.selectedBarber!.role,
-            ),
-          const SizedBox(height: 48),
+        if (booking.notes != null && booking.notes!.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _buildInfoSection(
+            icon: Icons.notes,
+            title: 'Observações',
+            content: booking.notes!,
+          ),
         ],
-      ),
+      ],
     );
   }
 
-  Widget _buildBarbershopCard() {
+  Widget _buildBarbershopCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -179,7 +204,14 @@ class ActiveBookingTabContent extends StatelessWidget {
                   _buildActionButton(
                     Icons.place,
                     'Maps',
-                    () {},
+                    () {
+                      ExternalLauncher.openMaps(
+                        context,
+                        address: booking.barberShop.address,
+                        latitude: booking.barberShop.latitude,
+                        longitude: booking.barberShop.longitude,
+                      );
+                    },
                     Colors.green,
                     const Color(0xFF6B7280),
                   ),
@@ -187,31 +219,66 @@ class ActiveBookingTabContent extends StatelessWidget {
                   _buildActionButton(
                     Icons.chat,
                     'WhatsApp',
-                    () {},
+                    () {
+                      final date = booking.selectedDate;
+                      final dateLabel = date != null
+                          ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}'
+                          : '';
+                      ExternalLauncher.openWhatsApp(
+                        context,
+                        phoneNumber: booking.barberShop.phoneNumber,
+                        message:
+                            'Olá! Tenho um agendamento na ${booking.barberShop.name} ($dateLabel às ${booking.selectedTime ?? ''}).',
+                      );
+                    },
                     const Color(0xFF25D366),
                     const Color(0xFF6B7280),
                   ),
                 ],
               ),
-              ElevatedButton(
-                onPressed: onCancel,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              Row(
+                children: [
+                  OutlinedButton(
+                    onPressed: onReschedule,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.darkNavy,
+                      side: const BorderSide(color: AppColors.darkNavy),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      minimumSize: Size.zero,
+                    ),
+                    child: const Text(
+                      'Remarcar',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: onCancel,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.darkNavy,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      minimumSize: Size.zero,
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      'Cancelar',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                  minimumSize: Size.zero,
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Cancelar',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
+                ],
               ),
             ],
           ),

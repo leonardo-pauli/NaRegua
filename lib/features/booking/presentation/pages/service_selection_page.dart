@@ -14,14 +14,48 @@ class ServiceSelectionPage extends StatefulWidget {
 }
 
 class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
-  BarberService? _selectedService;
+  late final List<BarberService> _selectedServices;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedServices = List<BarberService>.from(
+      widget.booking.selectedServices,
+    );
+  }
+
+  void _toggleService(BarberService service) {
+    setState(() {
+      final exists = _selectedServices.any((s) => s.id == service.id);
+      if (exists) {
+        _selectedServices.removeWhere((s) => s.id == service.id);
+      } else {
+        _selectedServices.add(service);
+      }
+    });
+  }
+
+  double get _totalPrice =>
+      _selectedServices.fold(0.0, (sum, s) => sum + s.price);
+
+  int get _totalDuration =>
+      _selectedServices.fold(0, (sum, s) => sum + s.durationMinutes);
+
+  String get _formattedDuration {
+    final total = _totalDuration;
+    if (total < 60) return '$total min';
+    final hours = total ~/ 60;
+    final mins = total % 60;
+    return mins == 0 ? '${hours}h' : '${hours}h ${mins}min';
+  }
 
   void _onNext() {
-    if (_selectedService == null) return;
+    if (_selectedServices.isEmpty) return;
 
-    widget.booking.selectedService = _selectedService;
+    widget.booking.selectedServices = List<BarberService>.from(
+      _selectedServices,
+    );
 
-    // Se for barbeiro solo, pula a tela de escolha de barbeiro
     if (widget.booking.barberShop.isSoloBarber) {
       Navigator.pushNamed(
         context,
@@ -40,6 +74,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
   @override
   Widget build(BuildContext context) {
     final services = widget.booking.barberShop.services;
+    final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -50,13 +85,25 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Escolha o Serviço',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Column(
+          children: [
+            const Text(
+              'Escolha os Serviços',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'Passo 1 de $totalSteps • Selecione um ou mais',
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
@@ -68,7 +115,9 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
               itemCount: services.length,
               itemBuilder: (context, index) {
                 final service = services[index];
-                final isSelected = _selectedService?.id == service.id;
+                final isSelected = _selectedServices.any(
+                  (s) => s.id == service.id,
+                );
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -86,11 +135,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                       ),
                     ),
                     child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          _selectedService = service;
-                        });
-                      },
+                      onTap: () => _toggleService(service),
                       borderRadius: BorderRadius.circular(16),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -133,6 +178,25 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                                       fontSize: 13,
                                     ),
                                   ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.schedule,
+                                        size: 14,
+                                        color: Colors.grey[500],
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        service.formattedDuration,
+                                        style: TextStyle(
+                                          color: Colors.grey[600],
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
@@ -150,8 +214,8 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                                 const SizedBox(height: 8),
                                 Icon(
                                   isSelected
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_unchecked,
+                                      ? Icons.check_box
+                                      : Icons.check_box_outline_blank,
                                   color: isSelected
                                       ? AppColors.darkNavy
                                       : Colors.grey[400],
@@ -168,7 +232,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
@@ -179,27 +243,56 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                 ),
               ],
             ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _selectedService == null ? null : _onNext,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  disabledBackgroundColor: Colors.grey[300],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_selectedServices.isNotEmpty) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${_selectedServices.length} ${_selectedServices.length == 1 ? 'serviço' : 'serviços'} • $_formattedDuration',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      Text(
+                        'R\$ ${_totalPrice.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: _selectedServices.isEmpty ? null : _onNext,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.darkNavy,
+                      disabledBackgroundColor: Colors.grey[300],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Continuar',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
-                child: const Text(
-                  'Continuar',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+              ],
             ),
           ),
         ],

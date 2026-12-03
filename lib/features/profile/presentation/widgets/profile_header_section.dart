@@ -14,23 +14,24 @@ class ProfileHeaderSection extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final user = state is AuthSuccess ? state.user : null;
-        final userName = (user != null && user.displayName.isNotEmpty)
+        final isGuest = user == null;
+        final userName = (!isGuest && user.displayName.isNotEmpty)
             ? user.displayName
-            : 'Cliente';
+            : 'Visitante';
         final photoUrl =
-            (user != null && user.photoUrl != null && user.photoUrl!.isNotEmpty)
+            (!isGuest && user.photoUrl != null && user.photoUrl!.isNotEmpty)
             ? user.photoUrl!
             : null;
-        final role = (user != null && user.role == 'barber')
-            ? 'Barbeiro'
-            : 'Cliente';
-        final email = (user != null && user.email.isNotEmpty)
-            ? user.email
-            : (user != null &&
-                      user.phoneNumber != null &&
-                      user.phoneNumber!.isNotEmpty
-                  ? user.phoneNumber!
-                  : 'Não informado');
+        final role = isGuest
+            ? 'Modo Visitante'
+            : (user.role == 'barber' ? 'Barbeiro' : 'Cliente');
+        final email = isGuest
+            ? 'Entre para sincronizar seus agendamentos'
+            : (user.email.isNotEmpty
+                  ? user.email
+                  : (user.phoneNumber != null && user.phoneNumber!.isNotEmpty
+                        ? user.phoneNumber!
+                        : 'Não informado'));
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -111,22 +112,23 @@ class ProfileHeaderSection extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Material(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () => Navigator.pushNamed(context, '/account'),
+                  if (!isGuest)
+                    Material(
+                      color: AppColors.white,
                       borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Icon(
-                          Icons.edit,
-                          color: AppColors.darkNavy,
-                          size: 20,
+                      child: InkWell(
+                        onTap: () => Navigator.pushNamed(context, '/account'),
+                        borderRadius: BorderRadius.circular(12),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.edit,
+                            color: AppColors.darkNavy,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 20),
