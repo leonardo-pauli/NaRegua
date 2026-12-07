@@ -1,8 +1,12 @@
+import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
+import 'package:barber_flow/features/barber/presentation/pages/barber_agenda_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_dashboard_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_shop_profile_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
@@ -16,8 +20,14 @@ class BarberShellPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => NavigationCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => NavigationCubit()),
+        BlocProvider(
+          create: (_) =>
+              sl<BarberAgendaBloc>()..add(WatchBarberAgendaEvent(profile.id)),
+        ),
+      ],
       child: _BarberShellView(profile: profile),
     );
   }
@@ -67,6 +77,7 @@ class _BarberShellView extends StatelessWidget {
               index: currentIndex,
               children: [
                 BarberDashboardPage(profile: profile),
+                BarberAgendaPage(barberShopId: profile.id),
                 BarberShopProfilePage(profile: profile),
                 const ProfilePage(),
               ],
@@ -100,6 +111,14 @@ class _BarberShellView extends StatelessWidget {
                 BottomNavigationBarItem(
                   icon: Icon(
                     currentIndex == 1
+                        ? Icons.calendar_today
+                        : Icons.calendar_today_outlined,
+                  ),
+                  label: 'Agenda',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(
+                    currentIndex == 2
                         ? Icons.storefront_rounded
                         : Icons.storefront_outlined,
                   ),
@@ -107,7 +126,7 @@ class _BarberShellView extends StatelessWidget {
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(
-                    currentIndex == 2 ? Icons.person : Icons.person_outline,
+                    currentIndex == 3 ? Icons.person : Icons.person_outline,
                   ),
                   label: 'Perfil',
                 ),

@@ -1,0 +1,287 @@
+import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/appointment_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class BarberAgendaPage extends StatefulWidget {
+  final String barberShopId;
+
+  const BarberAgendaPage({super.key, required this.barberShopId});
+
+  @override
+  State<BarberAgendaPage> createState() => _BarberAgendaPageState();
+}
+
+class _BarberAgendaPageState extends State<BarberAgendaPage> {
+  bool _showHistory = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FB),
+      appBar: AppBar(
+        backgroundColor: AppColors.darkNavy,
+        foregroundColor: AppColors.white,
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'Agenda de Clientes',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: BlocConsumer<BarberAgendaBloc, BarberAgendaState>(
+        listener: (context, state) {
+          if (state is BarberAgendaLoaded) {
+            if (state.actionError != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.actionError!),
+                  backgroundColor: Colors.red.shade700,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  margin: const EdgeInsets.all(16),
+                ),
+              );
+            } else if (state.actionSuccessMessage != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.actionSuccessMessage!),
+                  backgroundColor: Colors.green.shade700,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  margin: const EdgeInsets.all(16),
+                ),
+              );
+            }
+          }
+        },
+        builder: (context, state) {
+          if (state is BarberAgendaError) {
+            return Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 52,
+                    color: AppColors.primaryOrange,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    state.message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: AppColors.darkNavy,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  CustomButton(
+                    text: 'Tentar novamente',
+                    onPressed: () {
+                      context.read<BarberAgendaBloc>().add(
+                        WatchBarberAgendaEvent(widget.barberShopId),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (state is! BarberAgendaLoaded) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primaryOrange),
+            );
+          }
+
+          final items = _showHistory
+              ? state.historyAppointments
+              : state.activeAppointments;
+
+          return Column(
+            children: [
+              Container(
+                color: AppColors.white,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                child: Column(
+                  children: [
+                    Row(
+                      children: AgendaDateFilter.values.map((filter) {
+                        final selected = state.dateFilter == filter;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(filter.label),
+                            selected: selected,
+                            selectedColor: AppColors.darkNavy,
+                            labelStyle: TextStyle(
+                              color: selected
+                                  ? AppColors.white
+                                  : AppColors.textDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            backgroundColor: AppColors.inputFill,
+                            onSelected: (_) {
+                              context.read<BarberAgendaBloc>().add(
+                                ChangeAgendaDateFilterEvent(filter),
+                              );
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.inputFill,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _SegmentTab(
+                              label: 'Ativos (${state.activeAppointments.length})',
+                              selected: !_showHistory,
+                              onTap: () => setState(() => _showHistory = false),
+                            ),
+                          ),
+                          Expanded(
+                            child: _SegmentTab(
+                              label:
+                                  'Histórico (${state.historyAppointments.length})',
+                              selected: _showHistory,
+                              onTap: () => setState(() => _showHistory = true),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: items.isEmpty
+                    ? _buildEmptyState(state.dateFilter)
+                    : _buildList(context, items, state.updatingAppointmentId),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildList(
+    BuildContext context,
+    List<AppointmentEntity> items,
+    String? updatingId,
+  ) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(20),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return AppointmentCard(
+          key: ValueKey(item.id),
+          appointment: item,
+          isUpdating: updatingId == item.id,
+          onStatusChange: (newStatus) {
+            context.read<BarberAgendaBloc>().add(
+              UpdateAppointmentStatusEvent(
+                appointmentId: item.id,
+                newStatus: newStatus,
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState(AgendaDateFilter filter) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _showHistory
+                  ? Icons.history_rounded
+                  : Icons.event_available_rounded,
+              size: 54,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              _showHistory
+                  ? 'Nenhum atendimento no histórico'
+                  : 'Nenhum agendamento ativo (${filter.label.toLowerCase()})',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkNavy,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Assim que um cliente agendar pelo app, ele aparecerá aqui em tempo real.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: AppColors.textGray),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SegmentTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.white : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? AppColors.darkNavy : AppColors.textGray,
+                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

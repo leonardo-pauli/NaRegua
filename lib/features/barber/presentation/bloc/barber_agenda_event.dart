@@ -1,0 +1,41 @@
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+
+enum AgendaDateFilter {
+  today,
+  upcoming,
+  all;
+
+  String get label {
+    return switch (this) {
+      AgendaDateFilter.today => 'Hoje',
+      AgendaDateFilter.upcoming => 'Próximos',
+      AgendaDateFilter.all => 'Todos',
+    };
+  }
+}
+
+sealed class BarberAgendaEvent {
+  const BarberAgendaEvent();
+}
+
+class WatchBarberAgendaEvent extends BarberAgendaEvent {
+  final String barberShopId;
+
+  const WatchBarberAgendaEvent(this.barberShopId);
+}
+
+class ChangeAgendaDateFilterEvent extends BarberAgendaEvent {
+  final AgendaDateFilter filter;
+
+  const ChangeAgendaDateFilterEvent(this.filter);
+}
+
+class UpdateAppointmentStatusEvent extends BarberAgendaEvent {
+  final String appointmentId;
+  final BookingStatus newStatus;
+
+  const UpdateAppointmentStatusEvent({
+    required this.appointmentId,
+    required this.newStatus,
+  });
+}

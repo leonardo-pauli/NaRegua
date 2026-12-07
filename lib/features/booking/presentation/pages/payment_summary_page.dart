@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
@@ -18,6 +21,7 @@ class PaymentSummaryPage extends StatefulWidget {
 
 class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   String _selectedPaymentMethod = 'app';
+  bool _isSubmitting = false;
   late final TextEditingController _notesController;
 
   @override
@@ -34,6 +38,8 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   }
 
   Future<void> _onConfirm() async {
+    if (_isSubmitting) return;
+
     final isAuthenticated = context.read<AuthBloc>().state is AuthSuccess;
     if (!isAuthenticated) {
       final shouldLogin = await _showAuthRequiredSheet();
@@ -49,7 +55,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       if (context.read<AuthBloc>().state is! AuthSuccess) return;
     }
 
-    _completeBooking();
+    await _completeBooking();
   }
 
   Future<bool?> _showAuthRequiredSheet() {
@@ -123,11 +129,56 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     );
   }
 
-  void _completeBooking() {
+  Future<void> _completeBooking() async {
+    setState(() => _isSubmitting = true);
+
     widget.booking.paymentMethod = _selectedPaymentMethod;
     final trimmedNotes = _notesController.text.trim();
     widget.booking.notes = trimmedNotes.isEmpty ? null : trimmedNotes;
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthSuccess && sl.isRegistered<CreateAppointment>()) {
+      final appointment = AppointmentEntity(
+        id: widget.booking.id,
+        barberShopId: widget.booking.barberShop.id,
+        barberShopName: widget.booking.barberShop.name,
+        clientId: authState.user.uid,
+        clientName: authState.user.displayName,
+        clientPhone: authState.user.phoneNumber ?? '',
+        servicesSummary: widget.booking.servicesSummary,
+        totalPrice: widget.booking.totalPrice,
+        totalDurationMinutes: widget.booking.totalDurationMinutes,
+        scheduledDate: widget.booking.selectedDate ?? DateTime.now(),
+        scheduledTime: widget.booking.selectedTime ?? '09:00',
+        professionalName: widget.booking.professionalLabel,
+        paymentMethod: widget.booking.paymentMethod,
+        notes: trimmedNotes,
+        status: BookingStatus.pending,
+      );
+
+      final result = await sl<CreateAppointment>()(appointment);
+      if (!mounted) return;
+
+      final errorMessage = result.fold<String?>(
+        (failure) => failure.message,
+        (_) => null,
+      );
+      if (errorMessage != null) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+    }
+
     bookingStore.addBooking(widget.booking);
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
 
     showDialog(
       context: context,

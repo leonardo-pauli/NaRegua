@@ -1,0 +1,111 @@
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
+import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+@injectable
+class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
+  final WatchBarberAppointments _watchBarberAppointments;
+  final UpdateAppointmentStatus _updateAppointmentStatus;
+
+  BarberAgendaBloc(
+    this._watchBarberAppointments,
+    this._updateAppointmentStatus,
+  ) : super(const BarberAgendaInitial()) {
+    on<WatchBarberAgendaEvent>(_onWatchAgenda);
+    on<ChangeAgendaDateFilterEvent>(_onChangeFilter);
+    on<UpdateAppointmentStatusEvent>(_onUpdateStatus);
+  }
+
+  Future<void> _onWatchAgenda(
+    WatchBarberAgendaEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) async {
+    emit(const BarberAgendaLoading());
+
+    await emit.forEach<List<AppointmentEntity>>(
+      _watchBarberAppointments(event.barberShopId),
+      onData: (appointments) {
+        final current = state;
+        final currentFilter = current is BarberAgendaLoaded
+            ? current.dateFilter
+            : AgendaDateFilter.today;
+        final updatingId = current is BarberAgendaLoaded
+            ? current.updatingAppointmentId
+            : null;
+
+        return BarberAgendaLoaded(
+          allAppointments: appointments,
+          dateFilter: currentFilter,
+          updatingAppointmentId: updatingId,
+        );
+      },
+      onError: (error, _) => BarberAgendaError(
+        'Não foi possível carregar a agenda: $error',
+      ),
+    );
+  }
+
+  void _onChangeFilter(
+    ChangeAgendaDateFilterEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) {
+    final current = state;
+    if (current is! BarberAgendaLoaded) return;
+    emit(current.copyWith(dateFilter: event.filter, clearFeedback: true));
+  }
+
+  Future<void> _onUpdateStatus(
+    UpdateAppointmentStatusEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) async {
+    final current = state;
+    if (current is! BarberAgendaLoaded) return;
+
+    emit(
+      current.copyWith(
+        updatingAppointmentId: event.appointmentId,
+        clearFeedback: true,
+      ),
+    );
+
+    final result = await _updateAppointmentStatus(
+      UpdateAppointmentStatusParams(
+        appointmentId: event.appointmentId,
+        status: event.newStatus,
+      ),
+    );
+
+    final latest = state;
+    if (latest is! BarberAgendaLoaded) return;
+
+    result.fold(
+      (failure) => emit(
+        latest.copyWith(
+          clearUpdatingId: true,
+          actionError: failure.message,
+        ),
+      ),
+      (_) => emit(
+        latest.copyWith(
+          clearUpdatingId: true,
+          actionSuccessMessage: _successMessageFor(event.newStatus),
+        ),
+      ),
+    );
+  }
+
+  String _successMessageFor(BookingStatus status) {
+    return switch (status) {
+      BookingStatus.confirmed => 'Agendamento confirmado!',
+      BookingStatus.inProgress => 'Atendimento iniciado!',
+      BookingStatus.completed => 'Atendimento concluído!',
+      BookingStatus.cancelled => 'Agendamento cancelado.',
+      BookingStatus.pending => 'Status atualizado.',
+    };
+  }
+}

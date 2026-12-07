@@ -1,9 +1,14 @@
+import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/appointment_card.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/shop_status_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,11 +21,11 @@ class BarberDashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<BarberShopBloc, BarberShopState>(
-      builder: (context, state) {
+      builder: (context, shopState) {
         final isToggling =
-            state is BarberShopLoaded ? state.isTogglingStatus : false;
+            shopState is BarberShopLoaded ? shopState.isTogglingStatus : false;
         final currentProfile =
-            state is BarberShopLoaded ? state.profile : profile;
+            shopState is BarberShopLoaded ? shopState.profile : profile;
 
         return Scaffold(
           backgroundColor: const Color(0xFFF8F9FB),
@@ -41,67 +46,60 @@ class BarberDashboardPage extends StatelessWidget {
                       bottomRight: Radius.circular(28),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryOrange.withValues(
-                                alpha: 0.2,
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryOrange.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.content_cut_rounded,
+                          color: AppColors.primaryOrange,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Painel do Barbeiro',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
                               ),
-                              borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Icon(
-                              Icons.content_cut_rounded,
-                              color: AppColors.primaryOrange,
+                            const SizedBox(height: 2),
+                            Text(
+                              currentProfile.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Painel do Barbeiro',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  currentProfile.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              Navigator.pushNamed(
-                                context,
-                                AppRouter.barberEditShop,
-                                arguments: currentProfile,
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.edit_outlined,
-                              color: AppColors.white,
-                            ),
-                            tooltip: 'Editar barbearia',
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRouter.barberEditShop,
+                            arguments: currentProfile,
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          color: AppColors.white,
+                        ),
+                        tooltip: 'Editar barbearia',
                       ),
                     ],
                   ),
@@ -123,7 +121,7 @@ class BarberDashboardPage extends StatelessWidget {
                         );
                       },
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
@@ -148,63 +146,188 @@ class BarberDashboardPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.grey.shade200),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.darkNavy.withValues(
-                                    alpha: 0.08,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.calendar_month_rounded,
-                                  color: AppColors.darkNavy,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              const Expanded(
-                                child: Text(
-                                  'Agenda e Monitoramento de Clientes',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.darkNavy,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Sua barbearia já está configurada no Firestore. '
-                            'Na próxima etapa, os agendamentos e a fila de clientes '
-                            'aparecerão aqui em tempo real para confirmar, iniciar e concluir atendimentos.',
-                            style: TextStyle(
-                              fontSize: 14,
-                              height: 1.45,
-                              color: AppColors.textGray,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildLiveMonitoringSection(context),
                   ]),
                 ),
               ),
             ],
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLiveMonitoringSection(BuildContext context) {
+    return BlocBuilder<BarberAgendaBloc, BarberAgendaState>(
+      builder: (context, agendaState) {
+        if (agendaState is BarberAgendaError) {
+          return Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  agendaState.message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textGray),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: () {
+                    context.read<BarberAgendaBloc>().add(
+                      WatchBarberAgendaEvent(profile.id),
+                    );
+                  },
+                  child: const Text('Tentar novamente'),
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (agendaState is! BarberAgendaLoaded) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primaryOrange),
+            ),
+          );
+        }
+
+        final nextToday = agendaState.todayActiveAppointments.take(3).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Resumo de hoje',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkNavy,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Pendentes',
+                    count: agendaState.pendingTodayCount,
+                    color: Colors.orange.shade700,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Confirmados',
+                    count: agendaState.confirmedTodayCount,
+                    color: Colors.blue.shade700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Em atendimento',
+                    count: agendaState.inProgressTodayCount,
+                    color: Colors.purple.shade700,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Concluídos',
+                    count: agendaState.completedTodayCount,
+                    color: Colors.green.shade700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Próximos clientes de hoje',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkNavy,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    context.read<NavigationCubit>().updateIndex(1);
+                  },
+                  child: const Text(
+                    'Ver agenda',
+                    style: TextStyle(
+                      color: AppColors.primaryOrange,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (nextToday.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.event_available_rounded,
+                      size: 36,
+                      color: AppColors.primaryOrange,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Nenhum cliente na fila de hoje',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkNavy,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Novos agendamentos aparecerão aqui automaticamente em tempo real.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: AppColors.textGray),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...nextToday.map(
+                (appt) => AppointmentCard(
+                  key: ValueKey(appt.id),
+                  appointment: appt,
+                  isUpdating: agendaState.updatingAppointmentId == appt.id,
+                  onStatusChange: (newStatus) {
+                    context.read<BarberAgendaBloc>().add(
+                      UpdateAppointmentStatusEvent(
+                        appointmentId: appt.id,
+                        newStatus: newStatus,
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
         );
       },
     );
@@ -249,6 +372,65 @@ class _SummaryInfoCard extends StatelessWidget {
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: AppColors.darkNavy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricTile extends StatelessWidget {
+  final String label;
+  final int count;
+  final Color color;
+
+  const _MetricTile({
+    required this.label,
+    required this.count,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Center(
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.darkNavy,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ),
         ],
