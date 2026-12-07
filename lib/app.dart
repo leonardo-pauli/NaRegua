@@ -5,6 +5,8 @@ import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,17 +23,22 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<AuthBloc>()..add(const CheckAuthStatusEvent()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<AuthBloc>()..add(const CheckAuthStatusEvent()),
+        ),
+        BlocProvider(create: (_) => sl<BarberShopBloc>()),
+      ],
       child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: (previous, current) =>
-            current is AuthSuccess &&
-            current is! AuthProfileUpdated &&
-            previous is! AuthSuccess,
         listener: (context, state) {
-          AppRouter.navigatorKey.currentState?.popUntil(
-            (route) => !_authRoutes.contains(route.settings.name),
-          );
+          if (state is AuthSuccess && state is! AuthProfileUpdated) {
+            AppRouter.navigatorKey.currentState?.popUntil(
+              (route) => !_authRoutes.contains(route.settings.name),
+            );
+          } else if (state is AuthUnauthenticated) {
+            context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
+          }
         },
         child: MaterialApp(
           navigatorKey: AppRouter.navigatorKey,

@@ -1,0 +1,262 @@
+import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_address.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_business.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/working_hours_editor.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+
+class EditBarberShopPage extends StatefulWidget {
+  final BarberProfileEntity profile;
+
+  const EditBarberShopPage({super.key, required this.profile});
+
+  @override
+  State<EditBarberShopPage> createState() => _EditBarberShopPageState();
+}
+
+class _EditBarberShopPageState extends State<EditBarberShopPage> {
+  final _businessFormKey = GlobalKey<FormState>();
+  final _addressFormKey = GlobalKey<FormState>();
+
+  late final TextEditingController _nameController;
+  late final TextEditingController _subtitleController;
+  late final TextEditingController _aboutController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _cepController;
+  late final TextEditingController _addressController;
+  late final TextEditingController _neighborhoodController;
+  late final TextEditingController _cityController;
+  late final TextEditingController _imageUrlController;
+
+  final _phoneFormatter = MaskTextInputFormatter(
+    mask: '(##) #####-####',
+    filter: {'#': RegExp(r'[0-9]')},
+  );
+  final _cepFormatter = MaskTextInputFormatter(
+    mask: '#####-###',
+    filter: {'#': RegExp(r'[0-9]')},
+  );
+
+  late bool _isSoloBarber;
+  late Set<String> _selectedCategories;
+  late Map<String, DayWorkingHours> _workingHours;
+  bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.profile;
+    _nameController = TextEditingController(text: p.name);
+    _subtitleController = TextEditingController(text: p.subtitle);
+    _aboutController = TextEditingController(text: p.aboutText);
+    _cepController = TextEditingController(text: p.cep);
+    _addressController = TextEditingController(text: p.address);
+    _neighborhoodController = TextEditingController(text: p.neighborhood);
+    _cityController = TextEditingController(text: p.city);
+    _imageUrlController = TextEditingController(text: p.imageUrl);
+
+    final digits = p.phoneNumber.replaceAll(RegExp(r'\D'), '');
+    final localDigits =
+        digits.startsWith('55') && digits.length >= 12 ? digits.substring(2) : digits;
+    _phoneController = TextEditingController(
+      text: _phoneFormatter.maskText(localDigits),
+    );
+
+    _isSoloBarber = p.isSoloBarber;
+    _selectedCategories = Set<String>.from(p.categories);
+    _workingHours = Map<String, DayWorkingHours>.from(p.workingHours);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _subtitleController.dispose();
+    _aboutController.dispose();
+    _phoneController.dispose();
+    _cepController.dispose();
+    _addressController.dispose();
+    _neighborhoodController.dispose();
+    _cityController.dispose();
+    _imageUrlController.dispose();
+    super.dispose();
+  }
+
+  void _showSnackBar(String message, {bool isError = true}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  void _onSavePressed() {
+    final businessValid = _businessFormKey.currentState?.validate() ?? false;
+    final addressValid = _addressFormKey.currentState?.validate() ?? false;
+    if (!businessValid || !addressValid) return;
+
+    if (_selectedCategories.isEmpty) {
+      _showSnackBar('Selecione pelo menos uma especialidade.');
+      return;
+    }
+
+    if (!_workingHours.values.any((d) => d.isOpen)) {
+      _showSnackBar('Selecione pelo menos um dia de funcionamento.');
+      return;
+    }
+
+    if (_workingHours.values.any((d) => !d.isValidTimeRange)) {
+      _showSnackBar('Corrija os horários inválidos antes de salvar.');
+      return;
+    }
+
+    final digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
+    final formattedPhone = digits.isNotEmpty ? '+55$digits' : '';
+
+    final updated = widget.profile.copyWith(
+      name: _nameController.text.trim(),
+      subtitle: _subtitleController.text.trim(),
+      aboutText: _aboutController.text.trim(),
+      imageUrl: _imageUrlController.text.trim(),
+      phoneNumber: formattedPhone,
+      address: _addressController.text.trim(),
+      neighborhood: _neighborhoodController.text.trim(),
+      city: _cityController.text.trim(),
+      cep: _cepController.text.trim(),
+      isSoloBarber: _isSoloBarber,
+      onboardingCompleted: true,
+      categories: _selectedCategories.toList(),
+      workingHours: _workingHours,
+    );
+
+    _submitted = true;
+    context.read<BarberShopBloc>().add(
+      SaveBarberShopEvent(
+        updated,
+        successMessage: 'Dados da barbearia atualizados!',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<BarberShopBloc, BarberShopState>(
+      listener: (context, state) {
+        if (!_submitted) return;
+        if (state is BarberShopLoaded && !state.isSaving) {
+          if (state.actionError != null) {
+            _submitted = false;
+            _showSnackBar(state.actionError!);
+          } else {
+            _submitted = false;
+            Navigator.pop(context);
+          }
+        }
+      },
+      builder: (context, state) {
+        final isSaving = state is BarberShopLoaded && state.isSaving;
+
+        return Scaffold(
+          backgroundColor: AppColors.white,
+          appBar: AppBar(
+            backgroundColor: AppColors.darkNavy,
+            foregroundColor: AppColors.white,
+            title: const Text(
+              'Editar Barbearia',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        OnboardingStepBusiness(
+                          formKey: _businessFormKey,
+                          nameController: _nameController,
+                          subtitleController: _subtitleController,
+                          aboutController: _aboutController,
+                          isSoloBarber: _isSoloBarber,
+                          onSoloChanged: (val) =>
+                              setState(() => _isSoloBarber = val),
+                          selectedCategories: _selectedCategories,
+                          onToggleCategory: (category) {
+                            setState(() {
+                              if (_selectedCategories.contains(category)) {
+                                _selectedCategories.remove(category);
+                              } else {
+                                _selectedCategories.add(category);
+                              }
+                            });
+                          },
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        OnboardingStepAddress(
+                          formKey: _addressFormKey,
+                          phoneController: _phoneController,
+                          cepController: _cepController,
+                          addressController: _addressController,
+                          neighborhoodController: _neighborhoodController,
+                          cityController: _cityController,
+                          imageUrlController: _imageUrlController,
+                          phoneFormatter: _phoneFormatter,
+                          cepFormatter: _cepFormatter,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        const Text(
+                          'Horários de funcionamento',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        WorkingHoursEditor(
+                          schedule: _workingHours,
+                          onChanged: (updated) =>
+                              setState(() => _workingHours = updated),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                  ),
+                  child: CustomButton(
+                    text: isSaving ? 'Salvando...' : 'Salvar Alterações',
+                    onPressed: isSaving ? null : _onSavePressed,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

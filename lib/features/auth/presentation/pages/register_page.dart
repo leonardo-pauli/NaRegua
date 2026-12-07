@@ -13,7 +13,9 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  final String initialRole;
+
+  const RegisterPage({super.key, this.initialRole = 'client'});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -30,6 +32,13 @@ class _RegisterPageState extends State<RegisterPage> {
     filter: {"#": RegExp(r'[0-9]')},
   );
   String _completePhoneNumber = '';
+  late String _selectedRole;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRole = widget.initialRole == 'barber' ? 'barber' : 'client';
+  }
 
   @override
   void dispose() {
@@ -61,6 +70,7 @@ class _RegisterPageState extends State<RegisterPage> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           phoneNumber: sanitizedPhone,
+          role: _selectedRole,
         ),
       );
     }
@@ -74,6 +84,37 @@ class _RegisterPageState extends State<RegisterPage> {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  Widget _buildRoleSelector() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _RoleOptionButton(
+              label: 'Sou Cliente',
+              icon: Icons.person_outline,
+              isSelected: _selectedRole == 'client',
+              onTap: () => setState(() => _selectedRole = 'client'),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _RoleOptionButton(
+              label: 'Sou Barbeiro',
+              icon: Icons.storefront_outlined,
+              isSelected: _selectedRole == 'barber',
+              onTap: () => setState(() => _selectedRole = 'barber'),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -119,15 +160,21 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Crie sua conta ✂️',
+                      _selectedRole == 'barber'
+                          ? 'Conta de Barbeiro ✂️'
+                          : 'Crie sua conta ✂️',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Preencha os dados abaixo para se cadastrar.',
+                      _selectedRole == 'barber'
+                          ? 'Cadastre-se para configurar sua barbearia e gerenciar seus clientes.'
+                          : 'Preencha os dados abaixo para se cadastrar.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
+                    _buildRoleSelector(),
+                    const SizedBox(height: 24),
                     CustomTextField(
                       label: 'Nome Completo',
                       hintText: 'Digite seu nome',
@@ -295,6 +342,54 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleOptionButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _RoleOptionButton({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSelected ? AppColors.darkNavy : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          height: 48,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: isSelected ? AppColors.white : AppColors.textGray,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? AppColors.white : AppColors.textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -5,7 +5,9 @@ import 'package:barber_flow/features/auth/presentation/pages/forgot_password_pag
 import 'package:barber_flow/features/auth/presentation/pages/authentication_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/phone_login_page.dart';
 
-import 'package:barber_flow/core/presentation/widgets/main_shell_page.dart';
+import 'package:barber_flow/core/presentation/widgets/role_shell_page.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
@@ -51,6 +53,7 @@ class AppRouter {
   static const String security = '/security';
   static const String help = '/help';
   static const String about = '/about';
+  static const String barberEditShop = '/barber_edit_shop';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -61,9 +64,10 @@ class AppRouter {
           builder: (_) => LoginPage(promptMessage: promptMessage),
         );
       case register:
+        final initialRole = settings.arguments as String? ?? 'client';
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const RegisterPage(),
+          builder: (_) => RegisterPage(initialRole: initialRole),
         );
       case forgotPassword:
         return MaterialPageRoute(
@@ -83,7 +87,7 @@ class AppRouter {
       case home:
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const MainShellPage(),
+          builder: (_) => const RoleShellPage(),
         );
       case exploreBarbers:
         final args = settings.arguments as ExploreBarbersArgs?;
@@ -144,6 +148,11 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const HelpPage());
       case about:
         return MaterialPageRoute(builder: (_) => const AboutPage());
+      case barberEditShop:
+        final profile = settings.arguments as BarberProfileEntity;
+        return MaterialPageRoute(
+          builder: (_) => EditBarberShopPage(profile: profile),
+        );
       // Outras rotas serão adicionadas conforme features forem implementadas
       default:
         return MaterialPageRoute(

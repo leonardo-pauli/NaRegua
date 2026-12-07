@@ -1,0 +1,319 @@
+import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
+class BarberShopProfilePage extends StatelessWidget {
+  final BarberProfileEntity profile;
+
+  const BarberShopProfilePage({super.key, required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FB),
+      appBar: AppBar(
+        backgroundColor: AppColors.darkNavy,
+        foregroundColor: AppColors.white,
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'Minha Barbearia',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildCoverHeader(),
+            const SizedBox(height: 16),
+            _buildInfoCard(
+              title: 'Informações Gerais',
+              children: [
+                _InfoRow(
+                  icon: Icons.storefront_outlined,
+                  label: 'Modelo',
+                  value: profile.operationModelLabel,
+                ),
+                if (profile.subtitle.isNotEmpty)
+                  _InfoRow(
+                    icon: Icons.auto_awesome_outlined,
+                    label: 'Slogan',
+                    value: profile.subtitle,
+                  ),
+                if (profile.aboutText.isNotEmpty)
+                  _InfoRow(
+                    icon: Icons.info_outline,
+                    label: 'Sobre',
+                    value: profile.aboutText,
+                  ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: profile.categories
+                      .map(
+                        (cat) => Chip(
+                          label: Text(
+                            cat,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkNavy,
+                            ),
+                          ),
+                          backgroundColor: AppColors.inputFill,
+                          side: BorderSide.none,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildInfoCard(
+              title: 'Endereço e Contato',
+              children: [
+                _InfoRow(
+                  icon: Icons.location_on_outlined,
+                  label: 'Endereço',
+                  value: profile.fullAddress,
+                ),
+                if (profile.cep.isNotEmpty)
+                  _InfoRow(
+                    icon: Icons.pin_drop_outlined,
+                    label: 'CEP',
+                    value: profile.cep,
+                  ),
+                _InfoRow(
+                  icon: Icons.phone_outlined,
+                  label: 'WhatsApp',
+                  value: profile.phoneNumber.isEmpty
+                      ? 'Não informado'
+                      : profile.phoneNumber,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildInfoCard(
+              title: 'Horários de Funcionamento',
+              children: DayWorkingHours.orderedDayKeys.map((key) {
+                final day = profile.workingHours[key];
+                final label = DayWorkingHours.dayLabels[key] ?? key;
+                final isOpen = day?.isOpen ?? false;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textDark,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        day?.formattedRange ?? 'Fechado',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isOpen
+                              ? AppColors.darkNavy
+                              : AppColors.textGray,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 24),
+            CustomButton(
+              text: 'Editar Dados da Barbearia',
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  AppRouter.barberEditShop,
+                  arguments: profile,
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverHeader() {
+    final hasImage = profile.imageUrl.trim().isNotEmpty;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        height: 160,
+        color: AppColors.darkNavy,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (hasImage)
+              CachedNetworkImage(
+                imageUrl: profile.imageUrl,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) => _defaultCoverPlaceholder(),
+              )
+            else
+              _defaultCoverPlaceholder(),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    AppColors.darkNavy.withValues(alpha: 0.85),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      profile.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: profile.isOpen
+                          ? Colors.green.shade600
+                          : Colors.red.shade600,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      profile.isOpen ? 'Aberta' : 'Fechada',
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _defaultCoverPlaceholder() {
+    return const Center(
+      child: Icon(
+        Icons.content_cut_rounded,
+        size: 48,
+        color: Colors.white24,
+      ),
+    );
+  }
+
+  Widget _buildInfoCard({
+    required String title,
+    required List<Widget> children,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkNavy,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppColors.primaryOrange),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textGray,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textDark,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

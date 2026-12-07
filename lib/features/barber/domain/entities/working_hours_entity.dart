@@ -1,0 +1,103 @@
+import 'package:equatable/equatable.dart';
+
+class DayWorkingHours extends Equatable {
+  final bool isOpen;
+  final String openTime;
+  final String closeTime;
+
+  const DayWorkingHours({
+    required this.isOpen,
+    required this.openTime,
+    required this.closeTime,
+  });
+
+  static const List<String> orderedDayKeys = [
+    'mon',
+    'tue',
+    'wed',
+    'thu',
+    'fri',
+    'sat',
+    'sun',
+  ];
+
+  static const Map<String, String> dayLabels = {
+    'mon': 'Segunda-feira',
+    'tue': 'Terça-feira',
+    'wed': 'Quarta-feira',
+    'thu': 'Quinta-feira',
+    'fri': 'Sexta-feira',
+    'sat': 'Sábado',
+    'sun': 'Domingo',
+  };
+
+  static const Map<String, String> shortDayLabels = {
+    'mon': 'Seg',
+    'tue': 'Ter',
+    'wed': 'Qua',
+    'thu': 'Qui',
+    'fri': 'Sex',
+    'sat': 'Sáb',
+    'sun': 'Dom',
+  };
+
+  static Map<String, DayWorkingHours> defaultSchedule() {
+    return const {
+      'mon': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '19:00'),
+      'tue': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '19:00'),
+      'wed': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '19:00'),
+      'thu': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '19:00'),
+      'fri': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '19:00'),
+      'sat': DayWorkingHours(isOpen: true, openTime: '09:00', closeTime: '17:00'),
+      'sun': DayWorkingHours(isOpen: false, openTime: '09:00', closeTime: '13:00'),
+    };
+  }
+
+  static String keyForWeekday(int weekday) {
+    return switch (weekday) {
+      DateTime.monday => 'mon',
+      DateTime.tuesday => 'tue',
+      DateTime.wednesday => 'wed',
+      DateTime.thursday => 'thu',
+      DateTime.friday => 'fri',
+      DateTime.saturday => 'sat',
+      DateTime.sunday => 'sun',
+      _ => 'mon',
+    };
+  }
+
+  bool get isValidTimeRange {
+    if (!isOpen) return true;
+    final openMinutes = _parseMinutes(openTime);
+    final closeMinutes = _parseMinutes(closeTime);
+    if (openMinutes == null || closeMinutes == null) return false;
+    return closeMinutes > openMinutes;
+  }
+
+  String get formattedRange => isOpen ? '$openTime - $closeTime' : 'Fechado';
+
+  DayWorkingHours copyWith({
+    bool? isOpen,
+    String? openTime,
+    String? closeTime,
+  }) {
+    return DayWorkingHours(
+      isOpen: isOpen ?? this.isOpen,
+      openTime: openTime ?? this.openTime,
+      closeTime: closeTime ?? this.closeTime,
+    );
+  }
+
+  static int? _parseMinutes(String time) {
+    final parts = time.split(':');
+    if (parts.length != 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return hour * 60 + minute;
+  }
+
+  @override
+  List<Object?> get props => [isOpen, openTime, closeTime];
+}

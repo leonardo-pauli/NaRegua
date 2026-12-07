@@ -46,6 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String email,
     String password, {
     String? phoneNumber,
+    String role = 'client',
   }) async {
     try {
       final user = await _remoteDataSource.signUpWithEmail(
@@ -53,6 +54,7 @@ class AuthRepositoryImpl implements AuthRepository {
         email,
         password,
         phoneNumber: phoneNumber,
+        role: role,
       );
       return Right(user);
     } on ServerException catch (e) {

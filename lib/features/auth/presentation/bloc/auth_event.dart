@@ -14,12 +14,14 @@ class SignUpWithEmailEvent extends AuthEvent {
   final String email;
   final String password;
   final String? phoneNumber;
+  final String role;
 
   const SignUpWithEmailEvent({
     required this.name,
     required this.email,
     required this.password,
     this.phoneNumber,
+    this.role = 'client',
   });
 }
 

@@ -15,6 +15,7 @@ abstract class AuthRemoteDataSource {
     String email,
     String password, {
     String? phoneNumber,
+    String role = 'client',
   });
   Future<void> resetPassword(String email);
   Future<void> updatePassword(String newPassword);
@@ -81,8 +82,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         throw const ServerException('Usuário não encontrado após login');
       }
 
+      final existingDoc = await _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(user.uid)
+          .get();
+
+      if (existingDoc.exists && existingDoc.data() != null) {
+        return UserModel.fromMap(existingDoc.data()!);
+      }
+
       final userModel = UserModel.fromFirebaseUser(user);
-      _saveUserToFirestore(userModel);
+      await _saveUserToFirestore(userModel);
 
       return userModel;
     } on ServerException {
@@ -137,6 +147,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String email,
     String password, {
     String? phoneNumber,
+    String role = 'client',
   }) async {
     try {
       final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
@@ -157,6 +168,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         email: email.trim(),
         phoneNumber: phoneNumber?.trim(),
         photoUrl: user.photoURL,
+        role: role,
       );
 
       await _saveUserToFirestore(userModel);

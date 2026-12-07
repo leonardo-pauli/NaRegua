@@ -84,19 +84,46 @@ class ProfilePage extends StatelessWidget {
         child: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             final isAuthenticated = state is AuthSuccess;
+            final isBarber = isAuthenticated && state.user.role == 'barber';
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Configurações',
-                    style: TextStyle(
-                      color: AppColors.textGray,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Configurações',
+                        style: TextStyle(
+                          color: AppColors.textGray,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (isBarber)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryOrange.withValues(
+                              alpha: 0.14,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Conta Barbeiro',
+                            style: TextStyle(
+                              color: AppColors.primaryOrange,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   if (isAuthenticated) ...[
@@ -139,13 +166,40 @@ class ProfilePage extends StatelessWidget {
                         context.read<AuthBloc>().add(const SignOutEvent());
                       },
                     )
-                  else
+                  else ...[
                     CustomButton(
                       text: 'Entrar ou Criar Conta',
                       onPressed: () {
                         Navigator.pushNamed(context, AppRouter.login);
                       },
                     ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRouter.register,
+                            arguments: 'barber',
+                          );
+                        },
+                        icon: const Icon(Icons.storefront_outlined, size: 20),
+                        label: const Text(
+                          'Sou barbeiro? Cadastre sua barbearia',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.darkNavy,
+                          side: const BorderSide(color: AppColors.darkNavy),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                 ],
               ),

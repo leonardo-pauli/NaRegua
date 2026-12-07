@@ -9,6 +9,7 @@ abstract class AuthRepository {
     String email,
     String password, {
     String? phoneNumber,
+    String role = 'client',
   });
   FutureEither<void> resetPassword(String email);
   FutureEither<void> updatePassword(String newPassword);
