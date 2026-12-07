@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 
 class NearestBarbershops extends StatelessWidget {
-  const NearestBarbershops({super.key});
+  final List<BarberShop> shops;
+
+  const NearestBarbershops({super.key, required this.shops});
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF322C5C);
-    final nearestShops = mockBarberShops.take(3).toList();
+    final nearestShops = shops.take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,15 +55,15 @@ class NearestBarbershops extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: Row(
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Ver Todos',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_outward, size: 18),
+                SizedBox(width: 8),
+                Icon(Icons.arrow_outward, size: 18),
               ],
             ),
           ),

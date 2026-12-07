@@ -1,0 +1,144 @@
+import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/domain/entities/team_member.dart';
+
+class BarberShopModel {
+  static const String defaultCoverImage =
+      'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=600&auto=format&fit=crop';
+  static const String defaultServiceImage =
+      'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=300&auto=format&fit=crop';
+  static const String defaultAvatarImage =
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop';
+
+  static BarberShop fromFirestoreMap(
+    Map<String, dynamic> map, {
+    required String documentId,
+  }) {
+    final addressParts = [
+      (map['address'] as String? ?? '').trim(),
+      (map['neighborhood'] as String? ?? '').trim(),
+      (map['city'] as String? ?? '').trim(),
+    ].where((p) => p.isNotEmpty).toList();
+
+    final resolvedImage = (map['imageUrl'] as String? ?? '').trim();
+
+    final rawCategories = map['categories'];
+    final categories = rawCategories is List
+        ? rawCategories
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList()
+        : const <String>['Corte', 'Barba'];
+
+    final rawServices = map['services'];
+    final services = <BarberService>[];
+    if (rawServices is List) {
+      for (final item in rawServices.whereType<Map>()) {
+        final m = Map<String, dynamic>.from(item);
+        if (m['isActive'] == false) continue;
+        final svcImg = (m['imageUrl'] as String? ?? '').trim();
+        services.add(
+          BarberService(
+            id: m['id'] as String? ?? '',
+            name: m['name'] as String? ?? 'Serviço',
+            description: m['description'] as String? ?? '',
+            price: (m['price'] as num?)?.toDouble() ?? 0.0,
+            durationMinutes: (m['durationMinutes'] as num?)?.toInt() ?? 30,
+            imageUrl: svcImg.isNotEmpty ? svcImg : defaultServiceImage,
+          ),
+        );
+      }
+    }
+
+    final rawTeam = map['team'];
+    final team = <TeamMember>[];
+    if (rawTeam is List) {
+      for (final item in rawTeam.whereType<Map>()) {
+        final m = Map<String, dynamic>.from(item);
+        if (m['isActive'] == false) continue;
+        final memberImg = (m['imageUrl'] as String? ?? '').trim();
+        team.add(
+          TeamMember(
+            id: m['id'] as String? ?? '',
+            name: m['name'] as String? ?? 'Barbeiro',
+            role: m['role'] as String? ?? 'Barbeiro',
+            rating: (m['rating'] as num?)?.toDouble() ?? 5.0,
+            imageUrl: memberImg.isNotEmpty ? memberImg : defaultAvatarImage,
+          ),
+        );
+      }
+    }
+
+    final timeSlots = _generateTimeSlots(map['workingHours']);
+
+    return BarberShop(
+      id: (map['id'] as String?) ?? documentId,
+      name: (map['name'] as String? ?? 'Barbearia').trim(),
+      subtitle: (map['subtitle'] as String? ?? '').trim().isNotEmpty
+          ? (map['subtitle'] as String).trim()
+          : (categories.isNotEmpty ? categories.join(' & ') : 'Barbearia'),
+      imageUrl: resolvedImage.isNotEmpty ? resolvedImage : defaultCoverImage,
+      address: addressParts.isNotEmpty
+          ? addressParts.join(', ')
+          : 'Endereço não informado',
+      distance: 'Próximo',
+      distanceKm: 1.0,
+      phoneNumber: (map['phoneNumber'] as String? ?? '').trim(),
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+      rating: (map['rating'] as num?)?.toDouble() ?? 5.0,
+      reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
+      isOpen: map['isOpen'] as bool? ?? true,
+      categories: categories.isEmpty ? const ['Corte'] : categories,
+      aboutText: (map['aboutText'] as String? ?? '').trim().isNotEmpty
+          ? (map['aboutText'] as String).trim()
+          : 'Agende seu horário pelo Barber Flow.',
+      weekdayHours: (map['weekdayHours'] as String? ?? '09:00 - 19:00'),
+      weekendHours: (map['weekendHours'] as String? ?? 'Sáb: 09:00 - 17:00'),
+      isSoloBarber: map['isSoloBarber'] as bool? ?? true,
+      team: team,
+      services: services,
+      reviews: const [],
+      availableTimeSlots: timeSlots,
+    );
+  }
+
+  static List<String> _generateTimeSlots(dynamic rawWorkingHours) {
+    String openStr = '09:00';
+    String closeStr = '18:00';
+
+    if (rawWorkingHours is Map) {
+      for (final key in const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+        final day = rawWorkingHours[key];
+        if (day is Map && day['isOpen'] == true) {
+          openStr = (day['openTime'] as String?) ?? openStr;
+          closeStr = (day['closeTime'] as String?) ?? closeStr;
+          break;
+        }
+      }
+    }
+
+    final startMinutes = _toMinutes(openStr) ?? (9 * 60);
+    final endMinutes = _toMinutes(closeStr) ?? (18 * 60);
+    if (endMinutes <= startMinutes) {
+      return const ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+    }
+
+    final slots = <String>[];
+    for (int m = startMinutes; m < endMinutes; m += 30) {
+      final h = (m ~/ 60).toString().padLeft(2, '0');
+      final min = (m % 60).toString().padLeft(2, '0');
+      slots.add('$h:$min');
+    }
+    return slots;
+  }
+
+  static int? _toMinutes(String value) {
+    final parts = value.split(':');
+    if (parts.length != 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    return h * 60 + m;
+  }
+}

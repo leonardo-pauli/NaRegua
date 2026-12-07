@@ -7,6 +7,7 @@ import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,6 +30,9 @@ class App extends StatelessWidget {
           create: (_) => sl<AuthBloc>()..add(const CheckAuthStatusEvent()),
         ),
         BlocProvider(create: (_) => sl<BarberShopBloc>()),
+        BlocProvider(
+          create: (_) => sl<HomeBarbersCubit>()..startWatching(),
+        ),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {

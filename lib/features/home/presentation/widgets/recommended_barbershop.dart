@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 
 class RecommendedBarbershop extends StatelessWidget {
-  const RecommendedBarbershop({super.key});
+  final BarberShop shop;
+
+  const RecommendedBarbershop({super.key, required this.shop});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,7 @@ class RecommendedBarbershop extends StatelessWidget {
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, '/barber_detail');
+            Navigator.pushNamed(context, '/barber_detail', arguments: shop);
           },
           child: Container(
             width: double.infinity,
@@ -35,10 +38,19 @@ class RecommendedBarbershop extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: CachedNetworkImage(
-                        imageUrl:
-                            'https://images.unsplash.com/photo-1534723452862-4c874018d66d?q=80&w=400&auto=format&fit=crop',
+                        imageUrl: shop.imageUrl,
                         height: 180,
+                        width: double.infinity,
                         fit: BoxFit.cover,
+                        errorWidget: (_, _, _) => Container(
+                          height: 180,
+                          color: primaryColor,
+                          child: const Icon(
+                            Icons.content_cut_rounded,
+                            color: Colors.white54,
+                            size: 40,
+                          ),
+                        ),
                       ),
                     ),
                     Positioned(
@@ -48,7 +60,11 @@ class RecommendedBarbershop extends StatelessWidget {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () {
-                            Navigator.pushNamed(context, '/barber_detail');
+                            Navigator.pushNamed(
+                              context,
+                              '/barber_detail',
+                              arguments: shop,
+                            );
                           },
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(16),
@@ -66,17 +82,17 @@ class RecommendedBarbershop extends StatelessWidget {
                                 bottomRight: Radius.circular(16),
                               ),
                             ),
-                            child: Row(
+                            child: const Row(
                               children: [
-                                const Text(
+                                Text(
                                   'Agendar',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                const Icon(
+                                SizedBox(width: 8),
+                                Icon(
                                   Icons.calendar_month,
                                   color: Colors.white,
                                   size: 16,
@@ -90,9 +106,9 @@ class RecommendedBarbershop extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Barbearia Na Régua Prime - Corte & Barba',
-                  style: TextStyle(
+                Text(
+                  '${shop.name} - ${shop.subtitle}',
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF111827),
@@ -107,9 +123,16 @@ class RecommendedBarbershop extends StatelessWidget {
                       color: Color(0xFF9CA3AF),
                     ),
                     const SizedBox(width: 4),
-                    const Text(
-                      'Av. Paulista, 1000 - Bela Vista (2 km)',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+                    Expanded(
+                      child: Text(
+                        shop.address,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -118,9 +141,12 @@ class RecommendedBarbershop extends StatelessWidget {
                   children: [
                     const Icon(Icons.star, color: Color(0xFF9CA3AF), size: 14),
                     const SizedBox(width: 4),
-                    const Text(
-                      '5.0',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+                    Text(
+                      shop.rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF9CA3AF),
+                      ),
                     ),
                   ],
                 ),

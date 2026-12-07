@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/home_header.dart';
@@ -44,52 +47,90 @@ class HomePage extends StatelessWidget {
                     const SizedBox(height: 24),
                     const HomeSearchAndFilter(),
                     const SizedBox(height: 32),
-                    ValueListenableBuilder<Set<String>>(
-                      valueListenable: favoritesStore,
-                      builder: (context, _, _) {
-                        final favorites = favoritesStore.favoriteShops(
-                          mockBarberShops,
-                        );
-                        if (favorites.isEmpty) return const SizedBox.shrink();
+                    BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
+                      builder: (context, state) {
+                        if (state is HomeBarbersLoading) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primaryOrange,
+                              ),
+                            ),
+                          );
+                        }
+
+                        if (state is HomeBarbersError) {
+                          return _buildErrorCard(context, state.message);
+                        }
+
+                        final shops = state is HomeBarbersLoaded
+                            ? state.shops
+                            : const <BarberShop>[];
+
+                        if (shops.isEmpty) {
+                          return _buildEmptyShopsCard();
+                        }
+
+                        final topRecommended = shops.first;
 
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Suas Favoritas',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF111827),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: favorites.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 20),
-                              itemBuilder: (context, index) {
-                                final shop = favorites[index];
-                                return BarberCard(
-                                  barberShop: shop,
-                                  name: '${shop.name} - ${shop.subtitle}',
-                                  address: shop.address,
-                                  rating: shop.rating,
-                                  distance: shop.distance,
-                                  imageUrl: shop.imageUrl,
+                            ValueListenableBuilder<Set<String>>(
+                              valueListenable: favoritesStore,
+                              builder: (context, _, _) {
+                                final favorites = favoritesStore.favoriteShops(
+                                  shops,
+                                );
+                                if (favorites.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Suas Favoritas',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF111827),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    ListView.separated(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: favorites.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(height: 20),
+                                      itemBuilder: (context, index) {
+                                        final shop = favorites[index];
+                                        return BarberCard(
+                                          barberShop: shop,
+                                          name:
+                                              '${shop.name} - ${shop.subtitle}',
+                                          address: shop.address,
+                                          rating: shop.rating,
+                                          distance: shop.distance,
+                                          imageUrl: shop.imageUrl,
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 32),
+                                  ],
                                 );
                               },
                             ),
+                            NearestBarbershops(shops: shops),
                             const SizedBox(height: 32),
+                            RecommendedBarbershop(shop: topRecommended),
                           ],
                         );
                       },
                     ),
-                    const NearestBarbershops(),
-                    const SizedBox(height: 32),
-                    const RecommendedBarbershop(),
                     const SizedBox(height: 32),
                     const FindBarberMap(),
                     const SizedBox(height: 32),
@@ -99,6 +140,79 @@ class HomePage extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyShopsCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.storefront_outlined,
+            size: 44,
+            color: AppColors.primaryOrange,
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Nenhuma barbearia cadastrada ainda',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkNavy,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Assim que uma barbearia concluir o cadastro no Barber Flow, ela aparecerá aqui em tempo real.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: AppColors.textGray),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorCard(BuildContext context, String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.wifi_off_rounded,
+            size: 40,
+            color: AppColors.primaryOrange,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppColors.darkNavy),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () {
+              context.read<HomeBarbersCubit>().startWatching();
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.darkNavy,
+              side: const BorderSide(color: AppColors.darkNavy),
+            ),
+            child: const Text('Tentar novamente'),
+          ),
+        ],
       ),
     );
   }

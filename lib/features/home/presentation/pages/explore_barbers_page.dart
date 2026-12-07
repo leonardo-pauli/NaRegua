@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/explore_featured_carousel.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
@@ -58,8 +59,8 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     super.dispose();
   }
 
-  List<BarberShop> get _filteredShops => filterBarberShops(
-    mockBarberShops,
+  List<BarberShop> _filterShops(List<BarberShop> source) => filterBarberShops(
+    source,
     query: _searchController.text,
     criteria: _criteria,
   );
@@ -111,7 +112,6 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
   @override
   Widget build(BuildContext context) {
     const primaryColor = AppColors.darkNavy;
-    final filteredShops = _filteredShops;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -132,22 +132,62 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
         ),
         centerTitle: false,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            const ExploreFeaturedCarousel(),
-            const SizedBox(height: 24),
-            _buildSearchBar(context, primaryColor),
-            const SizedBox(height: 20),
-            _buildCategories(),
-            const SizedBox(height: 20),
-            _buildBarbersList(filteredShops),
-            const SizedBox(height: 32),
-          ],
-        ),
+      body: BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
+        builder: (context, state) {
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                const ExploreFeaturedCarousel(),
+                const SizedBox(height: 24),
+                _buildSearchBar(context, primaryColor),
+                const SizedBox(height: 20),
+                _buildCategories(),
+                const SizedBox(height: 20),
+                if (state is HomeBarbersLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryOrange,
+                      ),
+                    ),
+                  )
+                else if (state is HomeBarbersError)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Column(
+                        children: [
+                          Text(
+                            state.message,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.darkNavy),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () {
+                              context.read<HomeBarbersCubit>().startWatching();
+                            },
+                            child: const Text('Tentar novamente'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  _buildBarbersList(
+                    _filterShops(
+                      state is HomeBarbersLoaded ? state.shops : const [],
+                    ),
+                  ),
+                const SizedBox(height: 32),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
