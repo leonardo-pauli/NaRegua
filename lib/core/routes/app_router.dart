@@ -8,6 +8,8 @@ import 'package:barber_flow/features/auth/presentation/pages/phone_login_page.da
 import 'package:barber_flow/core/presentation/widgets/role_shell_page.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
+import 'package:barber_flow/features/barber/presentation/pages/manage_services_page.dart';
+import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
@@ -54,6 +56,8 @@ class AppRouter {
   static const String help = '/help';
   static const String about = '/about';
   static const String barberEditShop = '/barber_edit_shop';
+  static const String barberManageServices = '/barber_manage_services';
+  static const String barberManageTeam = '/barber_manage_team';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -153,6 +157,10 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => EditBarberShopPage(profile: profile),
         );
+      case barberManageServices:
+        return MaterialPageRoute(builder: (_) => const ManageServicesPage());
+      case barberManageTeam:
+        return MaterialPageRoute(builder: (_) => const ManageTeamPage());
       // Outras rotas serão adicionadas conforme features forem implementadas
       default:
         return MaterialPageRoute(

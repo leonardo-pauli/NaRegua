@@ -1,4 +1,6 @@
 import 'package:barber_flow/features/barber/data/models/barber_profile_model.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,6 +54,23 @@ void main() {
         onboardingCompleted: true,
         categories: const ['Corte', 'Barba', 'Pigmentação'],
         workingHours: DayWorkingHours.defaultSchedule(),
+        services: const [
+          ShopServiceEntity(
+            id: 'srv-1',
+            name: 'Corte Degradê',
+            description: 'Acabamento navalhado',
+            price: 45.0,
+            durationMinutes: 40,
+          ),
+        ],
+        team: const [
+          ShopTeamMemberEntity(
+            id: 'tm-1',
+            name: 'Lucas Rocha',
+            role: 'Barbeiro Sênior',
+            rating: 4.9,
+          ),
+        ],
         rating: 4.8,
         reviewsCount: 12,
       );

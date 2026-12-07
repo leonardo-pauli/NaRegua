@@ -1,3 +1,5 @@
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:equatable/equatable.dart';
 
@@ -18,6 +20,8 @@ class BarberProfileEntity extends Equatable {
   final bool onboardingCompleted;
   final List<String> categories;
   final Map<String, DayWorkingHours> workingHours;
+  final List<ShopServiceEntity> services;
+  final List<ShopTeamMemberEntity> team;
   final double rating;
   final int reviewsCount;
 
@@ -38,6 +42,8 @@ class BarberProfileEntity extends Equatable {
     this.onboardingCompleted = false,
     this.categories = const ['Corte', 'Barba'],
     required this.workingHours,
+    this.services = const [],
+    this.team = const [],
     this.rating = 0.0,
     this.reviewsCount = 0,
   });
@@ -102,6 +108,8 @@ class BarberProfileEntity extends Equatable {
     bool? onboardingCompleted,
     List<String>? categories,
     Map<String, DayWorkingHours>? workingHours,
+    List<ShopServiceEntity>? services,
+    List<ShopTeamMemberEntity>? team,
     double? rating,
     int? reviewsCount,
   }) {
@@ -122,6 +130,8 @@ class BarberProfileEntity extends Equatable {
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       categories: categories ?? this.categories,
       workingHours: workingHours ?? this.workingHours,
+      services: services ?? this.services,
+      team: team ?? this.team,
       rating: rating ?? this.rating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
     );
@@ -145,6 +155,8 @@ class BarberProfileEntity extends Equatable {
     onboardingCompleted,
     categories,
     workingHours,
+    services,
+    team,
     rating,
     reviewsCount,
   ];

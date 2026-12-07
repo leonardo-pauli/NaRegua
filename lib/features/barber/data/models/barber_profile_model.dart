@@ -1,5 +1,9 @@
+import 'package:barber_flow/features/barber/data/models/shop_service_model.dart';
+import 'package:barber_flow/features/barber/data/models/shop_team_member_model.dart';
 import 'package:barber_flow/features/barber/data/models/working_hours_model.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 
 class BarberProfileModel extends BarberProfileEntity {
@@ -20,6 +24,8 @@ class BarberProfileModel extends BarberProfileEntity {
     super.onboardingCompleted,
     super.categories,
     required super.workingHours,
+    super.services,
+    super.team,
     super.rating,
     super.reviewsCount,
   });
@@ -42,6 +48,8 @@ class BarberProfileModel extends BarberProfileEntity {
       onboardingCompleted: entity.onboardingCompleted,
       categories: entity.categories,
       workingHours: entity.workingHours,
+      services: entity.services,
+      team: entity.team,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -78,6 +86,30 @@ class BarberProfileModel extends BarberProfileEntity {
             .toList()
         : const <String>['Corte', 'Barba'];
 
+    final rawServices = map['services'];
+    final services = rawServices is List
+        ? rawServices
+            .whereType<Map>()
+            .map(
+              (item) => ShopServiceModel.entityFromMap(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : const <ShopServiceEntity>[];
+
+    final rawTeam = map['team'];
+    final team = rawTeam is List
+        ? rawTeam
+            .whereType<Map>()
+            .map(
+              (item) => ShopTeamMemberModel.entityFromMap(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : const <ShopTeamMemberEntity>[];
+
     final resolvedId =
         (map['id'] as String?) ?? documentId ?? (map['ownerId'] as String? ?? '');
     final resolvedOwnerId = (map['ownerId'] as String?) ?? resolvedId;
@@ -99,6 +131,8 @@ class BarberProfileModel extends BarberProfileEntity {
       onboardingCompleted: map['onboardingCompleted'] as bool? ?? false,
       categories: categories.isEmpty ? const ['Corte'] : categories,
       workingHours: parsedHours,
+      services: services,
+      team: team,
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -129,6 +163,12 @@ class BarberProfileModel extends BarberProfileEntity {
       'onboardingCompleted': onboardingCompleted,
       'categories': categories,
       'workingHours': serializedHours,
+      'services': services
+          .map((s) => ShopServiceModel.fromEntity(s).toMap())
+          .toList(),
+      'team': team
+          .map((m) => ShopTeamMemberModel.fromEntity(m).toMap())
+          .toList(),
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,
       'rating': rating,

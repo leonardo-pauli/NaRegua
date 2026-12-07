@@ -31,6 +31,8 @@ class BarberShopProfilePage extends StatelessWidget {
           children: [
             _buildCoverHeader(),
             const SizedBox(height: 16),
+            _buildManagementSection(context),
+            const SizedBox(height: 16),
             _buildInfoCard(
               title: 'Informações Gerais',
               children: [
@@ -239,6 +241,40 @@ class BarberShopProfilePage extends StatelessWidget {
     );
   }
 
+  Widget _buildManagementSection(BuildContext context) {
+    final servicesCount = profile.services.length;
+    final teamLabel = profile.isSoloBarber
+        ? 'Modo Autônomo'
+        : '${profile.team.length} ${profile.team.length == 1 ? 'profissional' : 'profissionais'}';
+
+    return Row(
+      children: [
+        Expanded(
+          child: _QuickManageCard(
+            icon: Icons.content_cut_rounded,
+            title: 'Serviços',
+            subtitle:
+                '$servicesCount ${servicesCount == 1 ? 'cadastrado' : 'cadastrados'}',
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.barberManageServices);
+            },
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _QuickManageCard(
+            icon: Icons.groups_outlined,
+            title: 'Equipe',
+            subtitle: teamLabel,
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.barberManageTeam);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildInfoCard({
     required String title,
     required List<Widget> children,
@@ -264,6 +300,77 @@ class BarberShopProfilePage extends StatelessWidget {
           const SizedBox(height: 12),
           ...children,
         ],
+      ),
+    );
+  }
+}
+
+class _QuickManageCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _QuickManageCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryOrange.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 20, color: AppColors.primaryOrange),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textGray,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.textGray),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
