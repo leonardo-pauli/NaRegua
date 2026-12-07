@@ -2,6 +2,7 @@ import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
@@ -199,10 +200,16 @@ class BarberDashboardPage extends StatelessWidget {
         }
 
         final nextToday = agendaState.todayActiveAppointments.take(3).toList();
+        final todayFinance = FinancialSummaryCalculator.calculate(
+          agendaState.allAppointments,
+          period: FinancialPeriod.today,
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildRevenueHighlightCard(context, todayFinance),
+            const SizedBox(height: 20),
             const Text(
               'Resumo de hoje',
               style: TextStyle(
@@ -330,6 +337,78 @@ class BarberDashboardPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildRevenueHighlightCard(
+    BuildContext context,
+    FinancialSummaryEntity todayFinance,
+  ) {
+    return Material(
+      color: AppColors.darkNavy,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: () {
+          Navigator.pushNamed(
+            context,
+            AppRouter.barberFinancial,
+            arguments: context.read<BarberAgendaBloc>(),
+          );
+        },
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryOrange.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.bar_chart_rounded,
+                  color: AppColors.primaryOrange,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Faturamento de hoje',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      FinancialSummaryEntity.formatCurrency(
+                        todayFinance.completedRevenue,
+                      ),
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Previsto: ${FinancialSummaryEntity.formatCurrency(todayFinance.projectedRevenue)}',
+                      style: const TextStyle(
+                        color: AppColors.primaryOrange,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.white),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/register_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/forgot_password_page.dart';
@@ -7,6 +8,8 @@ import 'package:barber_flow/features/auth/presentation/pages/phone_login_page.da
 
 import 'package:barber_flow/core/presentation/widgets/role_shell_page.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/pages/barber_financial_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_services_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.dart';
@@ -58,6 +61,7 @@ class AppRouter {
   static const String barberEditShop = '/barber_edit_shop';
   static const String barberManageServices = '/barber_manage_services';
   static const String barberManageTeam = '/barber_manage_team';
+  static const String barberFinancial = '/barber_financial';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -161,6 +165,14 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const ManageServicesPage());
       case barberManageTeam:
         return MaterialPageRoute(builder: (_) => const ManageTeamPage());
+      case barberFinancial:
+        final agendaBloc = settings.arguments as BarberAgendaBloc;
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: agendaBloc,
+            child: const BarberFinancialPage(),
+          ),
+        );
       // Outras rotas serão adicionadas conforme features forem implementadas
       default:
         return MaterialPageRoute(
