@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isBarberUser(uid) {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.role == 'barber';
+    }
+
+    function isValidRole(role) {
+      return role in ['client', 'barber'];
+    }
+
+    function isValidBookingStatus(status) {
+      return status in [
+        'pending',
+        'confirmed',
+        'inProgress',
+        'completed',
+        'cancelled'
+      ];
+    }
+
+    // Users collection: private per user, role cannot be escalated after creation
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidRole(request.resource.data.role);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    // Barbers collection: published shops are publicly readable; only barber owner can write
+    match /barbers/{barberId} {
+      allow read: if resource.data.onboardingCompleted == true
+        || isOwner(barberId);
+
+      allow create: if isOwner(barberId)
+        && isBarberUser(barberId)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.isOpen is bool;
+
+      allow update: if isOwner(barberId)
+        && isBarberUser(barberId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.isOpen is bool;
+
+      allow delete: if false;
+    }
+
+    // Appointments collection: visible only to client and barbershop owner
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated()
+        && (
+          resource.data.clientId == request.auth.uid
+          || resource.data.barberShopId == request.auth.uid
+        );
+
+      allow create: if isAuthenticated()
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.barberShopId is string
+        && request.resource.data.barberShopId.size() > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.totalPrice is number
+        && request.resource.data.totalPrice >= 0;
+
+      allow update: if isAuthenticated() && (
+        // Barbershop owner can only update appointment status and updatedAt
+        (
+          resource.data.barberShopId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt'])
+          && isValidBookingStatus(request.resource.data.status)
+        )
+        ||
+        // Client can only cancel or reschedule their own active appointment
+        (
+          resource.data.clientId == request.auth.uid
+          && resource.data.status in ['pending', 'confirmed']
+          && request.resource.data.clientId == resource.data.clientId
+          && request.resource.data.barberShopId == resource.data.barberShopId
+          && request.resource.data.totalPrice == resource.data.totalPrice
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'scheduledDate', 'scheduledTime', 'updatedAt'])
+          && (
+            request.resource.data.status == 'cancelled'
+            || request.resource.data.status == resource.data.status
+          )
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // Deny all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
