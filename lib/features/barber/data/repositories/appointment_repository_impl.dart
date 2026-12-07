@@ -21,6 +21,31 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
   }
 
   @override
+  Stream<List<AppointmentEntity>> watchClientAppointments(String clientId) {
+    return _remoteDataSource.watchClientAppointments(clientId);
+  }
+
+  @override
+  FutureEither<void> rescheduleAppointment({
+    required String appointmentId,
+    required DateTime newDate,
+    required String newTime,
+  }) async {
+    try {
+      await _remoteDataSource.rescheduleAppointment(
+        appointmentId: appointmentId,
+        newDate: newDate,
+        newTime: newTime,
+      );
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('Erro inesperado: $e'));
+    }
+  }
+
+  @override
   FutureEither<void> createAppointment(AppointmentEntity appointment) async {
     try {
       final model = AppointmentModel.fromEntity(appointment);

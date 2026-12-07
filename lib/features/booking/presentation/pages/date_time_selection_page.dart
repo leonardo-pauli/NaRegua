@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
@@ -40,10 +42,28 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     }
   }
 
-  void _onNext() {
+  Future<void> _onNext() async {
     if (_selectedTime == null) return;
 
     if (widget.isRescheduling) {
+      if (sl.isRegistered<RescheduleAppointment>()) {
+        final result = await sl<RescheduleAppointment>()(
+          RescheduleAppointmentParams(
+            appointmentId: widget.booking.id,
+            newDate: _selectedDate,
+            newTime: _selectedTime!,
+          ),
+        );
+        if (!mounted) return;
+        final error = result.fold<String?>((f) => f.message, (_) => null);
+        if (error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error), backgroundColor: Colors.red.shade700),
+          );
+          return;
+        }
+      }
+
       bookingStore.rescheduleBooking(
         bookingId: widget.booking.id,
         newDate: _selectedDate,

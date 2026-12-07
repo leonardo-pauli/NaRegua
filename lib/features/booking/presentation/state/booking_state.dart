@@ -23,9 +23,17 @@ class BookingStore extends ValueNotifier<List<BookingEntity>> {
     return active.first;
   }
 
+  void replaceAll(List<BookingEntity> bookings) {
+    value = List<BookingEntity>.from(bookings);
+  }
+
+  void clear() {
+    value = const [];
+  }
+
   void addBooking(BookingEntity booking) {
     booking.status = BookingStatus.confirmed;
-    value = [booking, ...value];
+    value = [booking, ...value.where((b) => b.id != booking.id)];
   }
 
   void rescheduleBooking({

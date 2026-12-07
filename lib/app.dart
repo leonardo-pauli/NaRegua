@@ -7,6 +7,7 @@ import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
+import 'package:barber_flow/features/booking/presentation/widgets/client_bookings_sync_bridge.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,25 +35,27 @@ class App extends StatelessWidget {
           create: (_) => sl<HomeBarbersCubit>()..startWatching(),
         ),
       ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is AuthSuccess && state is! AuthProfileUpdated) {
-            AppRouter.navigatorKey.currentState?.popUntil(
-              (route) => !_authRoutes.contains(route.settings.name),
-            );
-          } else if (state is AuthUnauthenticated) {
-            context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
-          }
-        },
-        child: MaterialApp(
-          navigatorKey: AppRouter.navigatorKey,
-          title: AppConstants.appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.light,
-          onGenerateRoute: AppRouter.onGenerateRoute,
-          initialRoute: AppRouter.home,
+      child: ClientBookingsSyncBridge(
+        child: BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is AuthSuccess && state is! AuthProfileUpdated) {
+              AppRouter.navigatorKey.currentState?.popUntil(
+                (route) => !_authRoutes.contains(route.settings.name),
+              );
+            } else if (state is AuthUnauthenticated) {
+              context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
+            }
+          },
+          child: MaterialApp(
+            navigatorKey: AppRouter.navigatorKey,
+            title: AppConstants.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.light,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            initialRoute: AppRouter.home,
+          ),
         ),
       ),
     );

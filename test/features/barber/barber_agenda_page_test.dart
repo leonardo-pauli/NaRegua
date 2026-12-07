@@ -24,6 +24,17 @@ class _FakeAppointmentRepository implements AppointmentRepository {
   ) => controller.stream;
 
   @override
+  Stream<List<AppointmentEntity>> watchClientAppointments(String clientId) =>
+      controller.stream;
+
+  @override
+  FutureEither<void> rescheduleAppointment({
+    required String appointmentId,
+    required DateTime newDate,
+    required String newTime,
+  }) async => const Right(null);
+
+  @override
   FutureEither<void> createAppointment(AppointmentEntity appointment) async =>
       const Right(null);
 

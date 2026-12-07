@@ -7,10 +7,16 @@ import 'package:injectable/injectable.dart';
 
 abstract class AppointmentRemoteDataSource {
   Stream<List<AppointmentModel>> watchBarberAppointments(String barberShopId);
+  Stream<List<AppointmentModel>> watchClientAppointments(String clientId);
   Future<void> createAppointment(AppointmentModel appointment);
   Future<void> updateAppointmentStatus({
     required String appointmentId,
     required BookingStatus status,
+  });
+  Future<void> rescheduleAppointment({
+    required String appointmentId,
+    required DateTime newDate,
+    required String newTime,
   });
 }
 
@@ -42,6 +48,50 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
           });
           return items;
         });
+  }
+
+  @override
+  Stream<List<AppointmentModel>> watchClientAppointments(String clientId) {
+    return _collection
+        .where('clientId', isEqualTo: clientId)
+        .snapshots()
+        .map((snapshot) {
+          final items = snapshot.docs
+              .map(
+                (doc) =>
+                    AppointmentModel.fromMap(doc.data(), documentId: doc.id),
+              )
+              .toList();
+          items.sort((a, b) {
+            final dateCmp = b.scheduledDate.compareTo(a.scheduledDate);
+            if (dateCmp != 0) return dateCmp;
+            return b.scheduledTime.compareTo(a.scheduledTime);
+          });
+          return items;
+        });
+  }
+
+  @override
+  Future<void> rescheduleAppointment({
+    required String appointmentId,
+    required DateTime newDate,
+    required String newTime,
+  }) async {
+    try {
+      final y = newDate.year.toString().padLeft(4, '0');
+      final m = newDate.month.toString().padLeft(2, '0');
+      final d = newDate.day.toString().padLeft(2, '0');
+
+      await _collection.doc(appointmentId).update({
+        'scheduledDate': '$y-$m-$d',
+        'scheduledTime': newTime.trim(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (e) {
+      throw ServerException(e.message ?? 'Erro ao remarcar agendamento');
+    } catch (e) {
+      throw ServerException('Erro ao remarcar agendamento: $e');
+    }
   }
 
   @override

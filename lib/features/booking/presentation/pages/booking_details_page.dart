@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
+import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -25,10 +27,18 @@ class BookingDetailsPage extends StatelessWidget {
             child: const Text('Não', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               bookingStore.cancelBooking(booking.id);
               Navigator.pop(context);
               Navigator.pop(context);
+              if (sl.isRegistered<UpdateAppointmentStatus>()) {
+                await sl<UpdateAppointmentStatus>()(
+                  UpdateAppointmentStatusParams(
+                    appointmentId: booking.id,
+                    status: BookingStatus.cancelled,
+                  ),
+                );
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text(
