@@ -4,11 +4,17 @@ class DayWorkingHours extends Equatable {
   final bool isOpen;
   final String openTime;
   final String closeTime;
+  final bool hasBreak;
+  final String breakStart;
+  final String breakEnd;
 
   const DayWorkingHours({
     required this.isOpen,
     required this.openTime,
     required this.closeTime,
+    this.hasBreak = false,
+    this.breakStart = '12:00',
+    this.breakEnd = '13:00',
   });
 
   static const List<String> orderedDayKeys = [
@@ -71,20 +77,42 @@ class DayWorkingHours extends Equatable {
     final openMinutes = _parseMinutes(openTime);
     final closeMinutes = _parseMinutes(closeTime);
     if (openMinutes == null || closeMinutes == null) return false;
-    return closeMinutes > openMinutes;
+    if (closeMinutes <= openMinutes) return false;
+
+    if (hasBreak) {
+      final bStart = _parseMinutes(breakStart);
+      final bEnd = _parseMinutes(breakEnd);
+      if (bStart == null || bEnd == null) return false;
+      if (bStart <= openMinutes || bEnd >= closeMinutes || bEnd <= bStart) {
+        return false;
+      }
+    }
+    return true;
   }
 
-  String get formattedRange => isOpen ? '$openTime - $closeTime' : 'Fechado';
+  String get formattedRange {
+    if (!isOpen) return 'Fechado';
+    if (hasBreak) {
+      return '$openTime - $closeTime • Almoço $breakStart - $breakEnd';
+    }
+    return '$openTime - $closeTime';
+  }
 
   DayWorkingHours copyWith({
     bool? isOpen,
     String? openTime,
     String? closeTime,
+    bool? hasBreak,
+    String? breakStart,
+    String? breakEnd,
   }) {
     return DayWorkingHours(
       isOpen: isOpen ?? this.isOpen,
       openTime: openTime ?? this.openTime,
       closeTime: closeTime ?? this.closeTime,
+      hasBreak: hasBreak ?? this.hasBreak,
+      breakStart: breakStart ?? this.breakStart,
+      breakEnd: breakEnd ?? this.breakEnd,
     );
   }
 
@@ -99,5 +127,12 @@ class DayWorkingHours extends Equatable {
   }
 
   @override
-  List<Object?> get props => [isOpen, openTime, closeTime];
+  List<Object?> get props => [
+    isOpen,
+    openTime,
+    closeTime,
+    hasBreak,
+    breakStart,
+    breakEnd,
+  ];
 }

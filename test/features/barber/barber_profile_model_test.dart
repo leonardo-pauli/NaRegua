@@ -32,6 +32,29 @@ void main() {
       expect(invalidOrder.isValidTimeRange, isFalse);
       expect(sameTime.isValidTimeRange, isFalse);
       expect(closedDay.isValidTimeRange, isTrue);
+
+      const validBreak = DayWorkingHours(
+        isOpen: true,
+        openTime: '09:00',
+        closeTime: '19:00',
+        hasBreak: true,
+        breakStart: '12:00',
+        breakEnd: '13:00',
+      );
+      const invalidBreak = DayWorkingHours(
+        isOpen: true,
+        openTime: '09:00',
+        closeTime: '19:00',
+        hasBreak: true,
+        breakStart: '08:00',
+        breakEnd: '13:00',
+      );
+      expect(validBreak.isValidTimeRange, isTrue);
+      expect(invalidBreak.isValidTimeRange, isFalse);
+      expect(
+        validBreak.formattedRange,
+        '09:00 - 19:00 • Almoço 12:00 - 13:00',
+      );
     });
   });
 

@@ -72,6 +72,9 @@ class BarberProfileModel extends BarberProfileEntity {
           isOpen: model.isOpen,
           openTime: model.openTime,
           closeTime: model.closeTime,
+          hasBreak: model.hasBreak,
+          breakStart: model.breakStart,
+          breakEnd: model.breakEnd,
         );
       } else {
         parsedHours[key] = defaults[key]!;

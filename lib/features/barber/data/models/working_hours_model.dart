@@ -5,6 +5,9 @@ class DayWorkingHoursModel extends DayWorkingHours {
     required super.isOpen,
     required super.openTime,
     required super.closeTime,
+    super.hasBreak,
+    super.breakStart,
+    super.breakEnd,
   });
 
   factory DayWorkingHoursModel.fromEntity(DayWorkingHours entity) {
@@ -12,6 +15,9 @@ class DayWorkingHoursModel extends DayWorkingHours {
       isOpen: entity.isOpen,
       openTime: entity.openTime,
       closeTime: entity.closeTime,
+      hasBreak: entity.hasBreak,
+      breakStart: entity.breakStart,
+      breakEnd: entity.breakEnd,
     );
   }
 
@@ -20,6 +26,9 @@ class DayWorkingHoursModel extends DayWorkingHours {
       isOpen: map['isOpen'] as bool? ?? false,
       openTime: map['openTime'] as String? ?? '09:00',
       closeTime: map['closeTime'] as String? ?? '19:00',
+      hasBreak: map['hasBreak'] as bool? ?? false,
+      breakStart: map['breakStart'] as String? ?? '12:00',
+      breakEnd: map['breakEnd'] as String? ?? '13:00',
     );
   }
 
@@ -28,6 +37,9 @@ class DayWorkingHoursModel extends DayWorkingHours {
       'isOpen': isOpen,
       'openTime': openTime,
       'closeTime': closeTime,
+      'hasBreak': hasBreak,
+      'breakStart': breakStart,
+      'breakEnd': breakEnd,
     };
   }
 }

@@ -17,7 +17,14 @@ void main() {
           'isSoloBarber': false,
           'categories': ['Corte', 'Barba'],
           'workingHours': {
-            'mon': {'isOpen': true, 'openTime': '09:00', 'closeTime': '11:00'},
+            'mon': {
+              'isOpen': true,
+              'openTime': '09:00',
+              'closeTime': '14:00',
+              'hasBreak': true,
+              'breakStart': '12:00',
+              'breakEnd': '13:00',
+            },
           },
           'services': [
             {
@@ -50,7 +57,16 @@ void main() {
       expect(shop.services.first.name, 'Corte');
       expect(shop.team.length, 1);
       expect(shop.team.first.name, 'Lucas');
-      expect(shop.availableTimeSlots, ['09:00', '09:30', '10:00', '10:30']);
+      expect(shop.availableTimeSlots, [
+        '09:00',
+        '09:30',
+        '10:00',
+        '10:30',
+        '11:00',
+        '11:30',
+        '13:00',
+        '13:30',
+      ]);
       expect(shop.imageUrl, BarberShopModel.defaultCoverImage);
     });
   });

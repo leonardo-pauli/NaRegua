@@ -106,6 +106,9 @@ class BarberShopModel {
   static List<String> _generateTimeSlots(dynamic rawWorkingHours) {
     String openStr = '09:00';
     String closeStr = '18:00';
+    bool hasBreak = false;
+    String breakStartStr = '12:00';
+    String breakEndStr = '13:00';
 
     if (rawWorkingHours is Map) {
       for (final key in const ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
@@ -113,6 +116,9 @@ class BarberShopModel {
         if (day is Map && day['isOpen'] == true) {
           openStr = (day['openTime'] as String?) ?? openStr;
           closeStr = (day['closeTime'] as String?) ?? closeStr;
+          hasBreak = day['hasBreak'] == true;
+          breakStartStr = (day['breakStart'] as String?) ?? breakStartStr;
+          breakEndStr = (day['breakEnd'] as String?) ?? breakEndStr;
           break;
         }
       }
@@ -124,8 +130,17 @@ class BarberShopModel {
       return const ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
     }
 
+    final breakStartMinutes = hasBreak ? _toMinutes(breakStartStr) : null;
+    final breakEndMinutes = hasBreak ? _toMinutes(breakEndStr) : null;
+
     final slots = <String>[];
     for (int m = startMinutes; m < endMinutes; m += 30) {
+      if (breakStartMinutes != null &&
+          breakEndMinutes != null &&
+          m >= breakStartMinutes &&
+          m < breakEndMinutes) {
+        continue;
+      }
       final h = (m ~/ 60).toString().padLeft(2, '0');
       final min = (m % 60).toString().padLeft(2, '0');
       slots.add('$h:$min');

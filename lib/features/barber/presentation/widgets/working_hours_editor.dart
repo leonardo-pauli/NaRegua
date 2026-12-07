@@ -2,6 +2,8 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:flutter/material.dart';
 
+enum _TimeField { open, close, breakStart, breakEnd }
+
 class WorkingHoursEditor extends StatelessWidget {
   final Map<String, DayWorkingHours> schedule;
   final ValueChanged<Map<String, DayWorkingHours>> onChanged;
@@ -29,11 +31,18 @@ class WorkingHoursEditor extends StatelessWidget {
     BuildContext context,
     String dayKey,
     DayWorkingHours current,
-    bool isOpenTime,
+    _TimeField field,
   ) async {
+    final initialString = switch (field) {
+      _TimeField.open => current.openTime,
+      _TimeField.close => current.closeTime,
+      _TimeField.breakStart => current.breakStart,
+      _TimeField.breakEnd => current.breakEnd,
+    };
+
     final picked = await showTimePicker(
       context: context,
-      initialTime: _parseTime(isOpenTime ? current.openTime : current.closeTime),
+      initialTime: _parseTime(initialString),
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
@@ -46,15 +55,24 @@ class WorkingHoursEditor extends StatelessWidget {
 
     final updated = Map<String, DayWorkingHours>.from(schedule);
     final formatted = _formatTime(picked);
-    updated[dayKey] = isOpenTime
-        ? current.copyWith(openTime: formatted)
-        : current.copyWith(closeTime: formatted);
+    updated[dayKey] = switch (field) {
+      _TimeField.open => current.copyWith(openTime: formatted),
+      _TimeField.close => current.copyWith(closeTime: formatted),
+      _TimeField.breakStart => current.copyWith(breakStart: formatted),
+      _TimeField.breakEnd => current.copyWith(breakEnd: formatted),
+    };
     onChanged(updated);
   }
 
   void _toggleDay(String dayKey, DayWorkingHours current, bool value) {
     final updated = Map<String, DayWorkingHours>.from(schedule);
     updated[dayKey] = current.copyWith(isOpen: value);
+    onChanged(updated);
+  }
+
+  void _toggleBreak(String dayKey, DayWorkingHours current, bool value) {
+    final updated = Map<String, DayWorkingHours>.from(schedule);
+    updated[dayKey] = current.copyWith(hasBreak: value);
     onChanged(updated);
   }
 
@@ -124,7 +142,8 @@ class WorkingHoursEditor extends StatelessWidget {
                       child: _TimeChipButton(
                         label: 'Abre',
                         time: day.openTime,
-                        onTap: () => _pickTime(context, key, day, true),
+                        onTap: () =>
+                            _pickTime(context, key, day, _TimeField.open),
                       ),
                     ),
                     const Padding(
@@ -142,16 +161,102 @@ class WorkingHoursEditor extends StatelessWidget {
                       child: _TimeChipButton(
                         label: 'Fecha',
                         time: day.closeTime,
-                        onTap: () => _pickTime(context, key, day, false),
+                        onTap: () =>
+                            _pickTime(context, key, day, _TimeField.close),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                InkWell(
+                  onTap: () => _toggleBreak(key, day, !day.hasBreak),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.restaurant_outlined,
+                          size: 16,
+                          color: day.hasBreak
+                              ? AppColors.primaryOrange
+                              : AppColors.textGray,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Intervalo / Almoço',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: day.hasBreak
+                                  ? AppColors.darkNavy
+                                  : AppColors.textGray,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 32,
+                          child: Switch(
+                            value: day.hasBreak,
+                            activeThumbColor: AppColors.white,
+                            activeTrackColor: AppColors.primaryOrange,
+                            onChanged: (val) => _toggleBreak(key, day, val),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (day.hasBreak) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _TimeChipButton(
+                          label: 'Início',
+                          time: day.breakStart,
+                          onTap: () => _pickTime(
+                            context,
+                            key,
+                            day,
+                            _TimeField.breakStart,
+                          ),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          'até',
+                          style: TextStyle(
+                            color: AppColors.textGray,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: _TimeChipButton(
+                          label: 'Fim',
+                          time: day.breakEnd,
+                          onTap: () => _pickTime(
+                            context,
+                            key,
+                            day,
+                            _TimeField.breakEnd,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 if (isInvalid)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      'O horário de fechamento deve ser após a abertura.',
+                      day.hasBreak
+                          ? 'Verifique se o almoço está dentro do horário de funcionamento.'
+                          : 'O horário de fechamento deve ser após a abertura.',
                       style: TextStyle(
                         color: Colors.red.shade700,
                         fontSize: 12,
