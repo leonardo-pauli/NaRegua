@@ -287,6 +287,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.darkNavy,
                   side: const BorderSide(color: AppColors.darkNavy),
+                  minimumSize: const Size(0, 52),
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

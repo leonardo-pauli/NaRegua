@@ -77,7 +77,10 @@ class _BarberShellView extends StatelessWidget {
               index: currentIndex,
               children: [
                 BarberDashboardPage(profile: profile),
-                BarberAgendaPage(barberShopId: profile.id),
+                BarberAgendaPage(
+                  barberShopId: profile.id,
+                  profile: profile,
+                ),
                 BarberShopProfilePage(profile: profile),
                 const ProfilePage(),
               ],

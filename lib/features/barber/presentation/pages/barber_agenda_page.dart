@@ -1,17 +1,24 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/appointment_card.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/manual_appointment_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BarberAgendaPage extends StatefulWidget {
   final String barberShopId;
+  final BarberProfileEntity? profile;
 
-  const BarberAgendaPage({super.key, required this.barberShopId});
+  const BarberAgendaPage({
+    super.key,
+    required this.barberShopId,
+    this.profile,
+  });
 
   @override
   State<BarberAgendaPage> createState() => _BarberAgendaPageState();
@@ -20,10 +27,39 @@ class BarberAgendaPage extends StatefulWidget {
 class _BarberAgendaPageState extends State<BarberAgendaPage> {
   bool _showHistory = false;
 
+  Future<void> _openManualAppointmentSheet(BuildContext context) async {
+    final agendaState = context.read<BarberAgendaBloc>().state;
+    final existing = agendaState is BarberAgendaLoaded
+        ? agendaState.allAppointments
+        : const <AppointmentEntity>[];
+
+    final appointment = await ManualAppointmentSheet.show(
+      context,
+      barberShopId: widget.barberShopId,
+      profile: widget.profile,
+      existingAppointments: existing,
+    );
+    if (appointment != null && context.mounted) {
+      context.read<BarberAgendaBloc>().add(
+        CreateManualAppointmentEvent(appointment),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openManualAppointmentSheet(context),
+        backgroundColor: AppColors.primaryOrange,
+        foregroundColor: AppColors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Novo encaixe',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         foregroundColor: AppColors.white,
@@ -189,7 +225,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
     String? updatingId,
   ) {
     return ListView.builder(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 88),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];

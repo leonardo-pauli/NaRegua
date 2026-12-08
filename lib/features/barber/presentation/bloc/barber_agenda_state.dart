@@ -22,6 +22,7 @@ class BarberAgendaLoaded extends BarberAgendaState {
   final List<AppointmentEntity> allAppointments;
   final AgendaDateFilter dateFilter;
   final String? updatingAppointmentId;
+  final bool isCreating;
   final String? actionError;
   final String? actionSuccessMessage;
   final DateTime referenceDate;
@@ -30,6 +31,7 @@ class BarberAgendaLoaded extends BarberAgendaState {
     required this.allAppointments,
     this.dateFilter = AgendaDateFilter.today,
     this.updatingAppointmentId,
+    this.isCreating = false,
     this.actionError,
     this.actionSuccessMessage,
     DateTime? referenceDate,
@@ -79,6 +81,7 @@ class BarberAgendaLoaded extends BarberAgendaState {
     AgendaDateFilter? dateFilter,
     String? updatingAppointmentId,
     bool clearUpdatingId = false,
+    bool? isCreating,
     String? actionError,
     String? actionSuccessMessage,
     bool clearFeedback = false,
@@ -90,6 +93,7 @@ class BarberAgendaLoaded extends BarberAgendaState {
       updatingAppointmentId: clearUpdatingId
           ? null
           : (updatingAppointmentId ?? this.updatingAppointmentId),
+      isCreating: isCreating ?? this.isCreating,
       actionError: clearFeedback ? null : (actionError ?? this.actionError),
       actionSuccessMessage: clearFeedback
           ? null
@@ -103,6 +107,7 @@ class BarberAgendaLoaded extends BarberAgendaState {
     allAppointments,
     dateFilter,
     updatingAppointmentId,
+    isCreating,
     actionError,
     actionSuccessMessage,
   ];

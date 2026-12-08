@@ -1,4 +1,5 @@
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
@@ -11,14 +12,17 @@ import 'package:injectable/injectable.dart';
 class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
   final WatchBarberAppointments _watchBarberAppointments;
   final UpdateAppointmentStatus _updateAppointmentStatus;
+  final CreateAppointment _createAppointment;
 
   BarberAgendaBloc(
     this._watchBarberAppointments,
     this._updateAppointmentStatus,
+    this._createAppointment,
   ) : super(const BarberAgendaInitial()) {
     on<WatchBarberAgendaEvent>(_onWatchAgenda);
     on<ChangeAgendaDateFilterEvent>(_onChangeFilter);
     on<UpdateAppointmentStatusEvent>(_onUpdateStatus);
+    on<CreateManualAppointmentEvent>(_onCreateManualAppointment);
   }
 
   Future<void> _onWatchAgenda(
@@ -37,11 +41,14 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
         final updatingId = current is BarberAgendaLoaded
             ? current.updatingAppointmentId
             : null;
+        final isCreating =
+            current is BarberAgendaLoaded ? current.isCreating : false;
 
         return BarberAgendaLoaded(
           allAppointments: appointments,
           dateFilter: currentFilter,
           updatingAppointmentId: updatingId,
+          isCreating: isCreating,
         );
       },
       onError: (error, _) => BarberAgendaError(
@@ -94,6 +101,33 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
         latest.copyWith(
           clearUpdatingId: true,
           actionSuccessMessage: _successMessageFor(event.newStatus),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onCreateManualAppointment(
+    CreateManualAppointmentEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) async {
+    final current = state;
+    if (current is BarberAgendaLoaded) {
+      emit(current.copyWith(isCreating: true, clearFeedback: true));
+    }
+
+    final result = await _createAppointment(event.appointment);
+
+    final latest = state;
+    if (latest is! BarberAgendaLoaded) return;
+
+    result.fold(
+      (failure) => emit(
+        latest.copyWith(isCreating: false, actionError: failure.message),
+      ),
+      (_) => emit(
+        latest.copyWith(
+          isCreating: false,
+          actionSuccessMessage: 'Agendamento manual criado!',
         ),
       ),
     );

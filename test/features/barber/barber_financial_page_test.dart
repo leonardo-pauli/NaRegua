@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:barber_flow/core/utils/typedefs.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
+import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
@@ -54,6 +55,7 @@ void main() {
     final bloc = BarberAgendaBloc(
       WatchBarberAppointments(repo),
       UpdateAppointmentStatus(repo),
+      CreateAppointment(repo),
     )..add(const WatchBarberAgendaEvent('shop-1'));
     addTearDown(() {
       bloc.close();

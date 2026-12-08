@@ -1,18 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
+import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
 class DateTimeSelectionPage extends StatefulWidget {
   final BookingEntity booking;
   final bool isRescheduling;
+  final Stream<List<AppointmentEntity>>? appointmentsStream;
 
   const DateTimeSelectionPage({
     super.key,
     required this.booking,
     this.isRescheduling = false,
+    this.appointmentsStream,
   });
 
   @override
@@ -22,6 +29,8 @@ class DateTimeSelectionPage extends StatefulWidget {
 class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
   late DateTime _selectedDate;
   String? _selectedTime;
+  StreamSubscription<List<AppointmentEntity>>? _appointmentsSub;
+  List<AppointmentEntity> _shopAppointments = const [];
 
   @override
   void initState() {
@@ -40,6 +49,54 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         widget.booking.barberShop.availableTimeSlots.contains(initialTime)) {
       _selectedTime = initialTime;
     }
+
+    _subscribeToAppointments();
+  }
+
+  void _subscribeToAppointments() {
+    final stream = widget.appointmentsStream ??
+        (sl.isRegistered<WatchBarberAppointments>()
+            ? sl<WatchBarberAppointments>()(widget.booking.barberShop.id)
+            : null);
+
+    if (stream == null) return;
+
+    _appointmentsSub = stream.listen(
+      (appointments) {
+        if (!mounted) return;
+        setState(() {
+          _shopAppointments = appointments;
+          if (_selectedTime != null &&
+              _unavailableSlots.contains(_selectedTime)) {
+            _selectedTime = null;
+          }
+        });
+      },
+      onError: (_) {},
+    );
+  }
+
+  @override
+  void dispose() {
+    _appointmentsSub?.cancel();
+    super.dispose();
+  }
+
+  Set<String> get _unavailableSlots {
+    return SlotAvailability.getUnavailableSlots(
+      allSlots: widget.booking.barberShop.availableTimeSlots,
+      selectedDate: _selectedDate,
+      requestedDurationMinutes: widget.booking.totalDurationMinutes,
+      appointments: _shopAppointments,
+      isSoloBarber: widget.booking.barberShop.isSoloBarber,
+      selectedProfessionalName: widget.booking.anyBarber
+          ? null
+          : widget.booking.selectedBarber?.name,
+      teamMemberNames: widget.booking.barberShop.team
+          .map((m) => m.name)
+          .toList(),
+      ignoreAppointmentId: widget.isRescheduling ? widget.booking.id : null,
+    );
   }
 
   Future<void> _onNext() async {
@@ -84,6 +141,14 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
   @override
   Widget build(BuildContext context) {
     final availableTimes = widget.booking.barberShop.availableTimeSlots;
+    final unavailableSlots = _unavailableSlots;
+    final effectiveSelectedTime =
+        (_selectedTime != null && !unavailableSlots.contains(_selectedTime))
+            ? _selectedTime
+            : null;
+    final hasAnyAvailable = availableTimes.any(
+      (t) => !unavailableSlots.contains(t),
+    );
     final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
     final currentStep = widget.booking.barberShop.isSoloBarber ? 2 : 3;
 
@@ -170,20 +235,51 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  if (!hasAnyAvailable)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.orange.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Text(
+                          'Nenhum horário disponível nesta data. Tente selecionar outro dia.',
+                          style: TextStyle(
+                            color: Colors.orange.shade900,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
                     children: availableTimes.map((time) {
-                      final isSelected = _selectedTime == time;
+                      final isUnavailable = unavailableSlots.contains(time);
+                      final isSelected =
+                          !isUnavailable && effectiveSelectedTime == time;
                       return Material(
-                        color: isSelected ? AppColors.darkNavy : Colors.white,
+                        color: isUnavailable
+                            ? Colors.grey[100]
+                            : isSelected
+                            ? AppColors.darkNavy
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         child: InkWell(
-                          onTap: () {
-                            setState(() {
-                              _selectedTime = time;
-                            });
-                          },
+                          onTap: isUnavailable
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _selectedTime = time;
+                                  });
+                                },
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
                             width: 80,
@@ -191,7 +287,9 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: isSelected
+                                color: isUnavailable
+                                    ? Colors.grey[200]!
+                                    : isSelected
                                     ? AppColors.darkNavy
                                     : Colors.grey[300]!,
                               ),
@@ -200,12 +298,17 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                             child: Text(
                               time,
                               style: TextStyle(
-                                color: isSelected
+                                color: isUnavailable
+                                    ? Colors.grey[400]
+                                    : isSelected
                                     ? Colors.white
                                     : AppColors.darkNavy,
                                 fontWeight: isSelected
                                     ? FontWeight.bold
                                     : FontWeight.w500,
+                                decoration: isUnavailable
+                                    ? TextDecoration.lineThrough
+                                    : null,
                               ),
                             ),
                           ),
@@ -233,7 +336,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: _selectedTime == null ? null : _onNext,
+                onPressed: effectiveSelectedTime == null ? null : _onNext,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.darkNavy,
                   disabledBackgroundColor: Colors.grey[300],

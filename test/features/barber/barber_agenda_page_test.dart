@@ -1,8 +1,13 @@
 import 'dart:async';
 
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/typedefs.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
+import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
@@ -17,6 +22,7 @@ import 'package:fpdart/fpdart.dart';
 class _FakeAppointmentRepository implements AppointmentRepository {
   final controller = StreamController<List<AppointmentEntity>>.broadcast();
   BookingStatus? lastStatus;
+  AppointmentEntity? createdAppointment;
 
   @override
   Stream<List<AppointmentEntity>> watchBarberAppointments(
@@ -35,8 +41,10 @@ class _FakeAppointmentRepository implements AppointmentRepository {
   }) async => const Right(null);
 
   @override
-  FutureEither<void> createAppointment(AppointmentEntity appointment) async =>
-      const Right(null);
+  FutureEither<void> createAppointment(AppointmentEntity appointment) async {
+    createdAppointment = appointment;
+    return const Right(null);
+  }
 
   @override
   FutureEither<void> updateAppointmentStatus({
@@ -58,6 +66,7 @@ void main() {
     final bloc = BarberAgendaBloc(
       WatchBarberAppointments(repo),
       UpdateAppointmentStatus(repo),
+      CreateAppointment(repo),
     );
     addTearDown(() {
       bloc.close();
@@ -110,5 +119,70 @@ void main() {
     await tester.tap(find.text('Cancelar agendamento'));
     await tester.pumpAndSettle();
     expect(repo.lastStatus, BookingStatus.cancelled);
+  });
+
+  testWidgets('BarberAgendaPage creates a manual appointment via Novo encaixe sheet', (
+    tester,
+  ) async {
+    final repo = _FakeAppointmentRepository();
+    final bloc = BarberAgendaBloc(
+      WatchBarberAppointments(repo),
+      UpdateAppointmentStatus(repo),
+      CreateAppointment(repo),
+    );
+    addTearDown(() {
+      bloc.close();
+      repo.dispose();
+    });
+
+    final profile = BarberProfileEntity(
+      id: 'shop-1',
+      ownerId: 'owner-1',
+      name: 'Dom Bigode',
+      workingHours: DayWorkingHours.defaultSchedule(),
+      services: const [
+        ShopServiceEntity(
+          id: 's1',
+          name: 'Corte Degradê',
+          price: 45,
+          durationMinutes: 35,
+        ),
+      ],
+    );
+
+    bloc.add(const WatchBarberAgendaEvent('shop-1'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: BlocProvider.value(
+          value: bloc,
+          child: BarberAgendaPage(barberShopId: 'shop-1', profile: profile),
+        ),
+      ),
+    );
+
+    repo.controller.add(const []);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Novo encaixe'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Novo Agendamento Manual'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Ex: João Silva'),
+      'Rafael Costa',
+    );
+    await tester.ensureVisible(find.text('Criar Agendamento'));
+    await tester.tap(find.text('Criar Agendamento'));
+    await tester.pumpAndSettle();
+
+    expect(repo.createdAppointment, isNotNull);
+    expect(repo.createdAppointment!.clientName, 'Rafael Costa');
+    expect(repo.createdAppointment!.servicesSummary, 'Corte Degradê');
+    expect(repo.createdAppointment!.totalPrice, 45);
+    expect(repo.createdAppointment!.totalDurationMinutes, 35);
+    expect(repo.createdAppointment!.status, BookingStatus.confirmed);
   });
 }

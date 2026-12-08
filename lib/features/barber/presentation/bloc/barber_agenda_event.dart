@@ -1,3 +1,4 @@
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
 enum AgendaDateFilter {
@@ -38,4 +39,10 @@ class UpdateAppointmentStatusEvent extends BarberAgendaEvent {
     required this.appointmentId,
     required this.newStatus,
   });
+}
+
+class CreateManualAppointmentEvent extends BarberAgendaEvent {
+  final AppointmentEntity appointment;
+
+  const CreateManualAppointmentEvent(this.appointment);
 }

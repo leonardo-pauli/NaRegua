@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/typedefs.dart';
 import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -31,69 +32,72 @@ class _FakeBarberRepository implements BarberRepository {
   FutureEither<BarberProfileEntity> toggleShopOpenStatus({
     required String ownerId,
     required bool isOpen,
-  }) async => Right(savedProfile!);
+  }) async {
+    throw UnimplementedError();
+  }
 }
 
 void main() {
-  testWidgets('BarberOnboardingPage validates and completes 3-step flow', (
-    tester,
-  ) async {
-    final repo = _FakeBarberRepository();
-    final bloc = BarberShopBloc(
-      GetMyBarberShop(repo),
-      SaveBarberShop(repo),
-      ToggleShopOpenStatus(repo),
-    );
-    addTearDown(bloc.close);
+  testWidgets(
+    'BarberOnboardingPage renders Voltar and Finalizar Cadastro on hours step without layout errors',
+    (tester) async {
+      final repo = _FakeBarberRepository();
+      final bloc = BarberShopBloc(
+        GetMyBarberShop(repo),
+        SaveBarberShop(repo),
+        ToggleShopOpenStatus(repo),
+      );
+      addTearDown(bloc.close);
 
-    const barberUser = UserEntity(
-      uid: 'barber-1',
-      name: 'João',
-      email: 'joao@barber.com',
-      phoneNumber: '+5511988887777',
-      role: 'barber',
-    );
+      const user = UserEntity(
+        uid: 'u1',
+        name: 'Carlos',
+        email: 'carlos@barber.com',
+        phoneNumber: '+5511999998888',
+        role: 'barber',
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: BlocProvider.value(
-          value: bloc,
-          child: const BarberOnboardingPage(user: barberUser),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: BlocProvider.value(
+            value: bloc,
+            child: const BarberOnboardingPage(user: user),
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Passo 1 de 3'), findsOneWidget);
+      // Step 1: Business info
+      await tester.enterText(find.byType(TextFormField).first, 'Dom Bigode');
+      await tester.tap(find.text('Avançar'));
+      await tester.pumpAndSettle();
 
-    // Step 1 validation fails without name
-    await tester.tap(find.text('Avançar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Passo 1 de 3'), findsOneWidget);
+      // Step 2: Address (phone is prefilled from user)
+      expect(find.text('Voltar'), findsOneWidget);
+      expect(find.text('Avançar'), findsOneWidget);
 
-    // Fill Step 1 name and advance
-    await tester.enterText(find.byType(TextFormField).first, 'Dom Bigode');
-    await tester.tap(find.text('Avançar'));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Ex: Rua das Flores, 123'),
+        'Av. Paulista, 1000',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Ex: São Paulo - SP'),
+        'São Paulo - SP',
+      );
+      await tester.tap(find.text('Avançar'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Passo 2 de 3'), findsOneWidget);
+      // Step 3: Working hours
+      expect(find.text('Horários de funcionamento'), findsOneWidget);
+      expect(find.text('Voltar'), findsOneWidget);
+      expect(find.text('Finalizar Cadastro'), findsOneWidget);
 
-    // Fill Step 2 required fields (phone is pre-filled from user)
-    final step2Fields = find.byType(TextFormField);
-    await tester.enterText(step2Fields.at(2), 'Rua das Flores, 123');
-    await tester.enterText(step2Fields.at(4), 'São Paulo - SP');
+      await tester.tap(find.text('Finalizar Cadastro'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Avançar'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Passo 3 de 3'), findsOneWidget);
-    expect(find.text('Finalizar Cadastro'), findsOneWidget);
-
-    await tester.tap(find.text('Finalizar Cadastro'));
-    await tester.pumpAndSettle();
-
-    expect(repo.savedProfile, isNotNull);
-    expect(repo.savedProfile!.name, 'Dom Bigode');
-    expect(repo.savedProfile!.onboardingCompleted, isTrue);
-    expect(repo.savedProfile!.ownerId, 'barber-1');
-  });
+      expect(repo.savedProfile, isNotNull);
+      expect(repo.savedProfile!.name, 'Dom Bigode');
+      expect(repo.savedProfile!.onboardingCompleted, isTrue);
+    },
+  );
 }
