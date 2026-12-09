@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidImage() {
+      return request.resource != null
+          && request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    // Imagens da barbearia (capa, serviços, equipe)
+    match /barbers/{ownerId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated()
+          && request.auth.uid == ownerId
+          && isValidImage();
+    }
+
+    // Fotos de perfil dos usuários
+    match /users/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated()
+          && request.auth.uid == userId
+          && isValidImage();
+    }
+  }
+}

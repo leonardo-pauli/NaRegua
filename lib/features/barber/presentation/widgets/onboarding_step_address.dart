@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/presentation/widgets/image_upload_field.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
@@ -126,16 +127,10 @@ class OnboardingStepAddress extends StatelessWidget {
             },
           ),
           const SizedBox(height: 18),
-          CustomTextField(
-            label: 'URL da foto de capa (opcional)',
-            hintText: 'https://...',
+          ImageUploadField(
+            label: 'Foto de capa (opcional)',
+            folder: 'cover',
             controller: imageUrlController,
-            keyboardType: TextInputType.url,
-            prefixIcon: const Icon(
-              Icons.image_outlined,
-              color: AppColors.primaryOrange,
-              size: 22,
-            ),
           ),
         ],
       ),

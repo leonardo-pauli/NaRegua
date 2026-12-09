@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/presentation/widgets/image_upload_field.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
 import 'package:flutter/material.dart';
@@ -125,11 +126,11 @@ class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
                   },
                 ),
                 const SizedBox(height: 14),
-                CustomTextField(
-                  label: 'URL da foto (opcional)',
-                  hintText: 'https://...',
+                ImageUploadField(
+                  label: 'Foto do profissional (opcional)',
+                  folder: 'team',
                   controller: _imageUrlController,
-                  keyboardType: TextInputType.url,
+                  isCircular: true,
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(

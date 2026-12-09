@@ -1,0 +1,296 @@
+import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/services/image_upload_service.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+typedef ImageUploadHandler = Future<String?> Function(
+  ImageSource source,
+  String folder,
+);
+
+class ImageUploadField extends StatefulWidget {
+  final String label;
+  final String folder;
+  final TextEditingController controller;
+  final bool isCircular;
+  final ImageUploadHandler? onUpload;
+
+  const ImageUploadField({
+    super.key,
+    required this.label,
+    required this.folder,
+    required this.controller,
+    this.isCircular = false,
+    this.onUpload,
+  });
+
+  @override
+  State<ImageUploadField> createState() => _ImageUploadFieldState();
+}
+
+class _ImageUploadFieldState extends State<ImageUploadField> {
+  bool _isUploading = false;
+  bool _showUrlField = false;
+
+  void _onControllerChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  Future<void> _pick(ImageSource source) async {
+    if (_isUploading) return;
+    setState(() => _isUploading = true);
+
+    try {
+      final url = widget.onUpload != null
+          ? await widget.onUpload!(source, widget.folder)
+          : await ImageUploadService().pickAndUpload(
+              source: source,
+              folder: widget.folder,
+            );
+      if (!mounted) return;
+      if (url != null && url.isNotEmpty) {
+        setState(() {
+          widget.controller.text = url;
+        });
+      }
+    } on ImageUploadException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Não foi possível selecionar ou enviar a imagem.'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isUploading = false);
+      }
+    }
+  }
+
+  Future<void> _showSourceSheet() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Material(
+        color: AppColors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.darkNavy,
+                  ),
+                  title: const Text(
+                    'Escolher da galeria',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.darkNavy,
+                  ),
+                  title: const Text(
+                    'Tirar foto com a câmera',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (source != null) {
+      await _pick(source);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = widget.controller.text.trim();
+    final hasImage = imageUrl.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              widget.label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textDark,
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _showUrlField = !_showUrlField),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+              ),
+              child: Text(
+                _showUrlField ? 'Ocultar URL' : 'Ou colar URL',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryOrange,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _buildPreview(imageUrl, hasImage),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed: _isUploading ? null : _showSourceSheet,
+                      icon: _isUploading
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.upload_rounded, size: 18),
+                      label: Text(
+                        _isUploading
+                            ? 'Enviando...'
+                            : hasImage
+                            ? 'Trocar foto'
+                            : 'Enviar foto',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.darkNavy,
+                        side: const BorderSide(color: AppColors.darkNavy),
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (hasImage && !_isUploading) ...[
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() => widget.controller.clear());
+                      },
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 16,
+                        color: Colors.red.shade600,
+                      ),
+                      label: Text(
+                        'Remover foto',
+                        style: TextStyle(
+                          color: Colors.red.shade600,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (_showUrlField) ...[
+          const SizedBox(height: 12),
+          CustomTextField(
+            label: 'URL da imagem',
+            hintText: 'https://...',
+            controller: widget.controller,
+            keyboardType: TextInputType.url,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPreview(String imageUrl, bool hasImage) {
+    final child = hasImage
+        ? CachedNetworkImage(
+            imageUrl: imageUrl,
+            fit: BoxFit.cover,
+            errorWidget: (_, _, _) => const Icon(
+              Icons.broken_image_outlined,
+              color: AppColors.textGray,
+            ),
+          )
+        : const Icon(
+            Icons.add_a_photo_outlined,
+            color: AppColors.primaryOrange,
+            size: 26,
+          );
+
+    if (widget.isCircular) {
+      return ClipOval(
+        child: Container(
+          width: 72,
+          height: 72,
+          color: AppColors.inputFill,
+          child: child,
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 96,
+        height: 72,
+        color: AppColors.inputFill,
+        child: child,
+      ),
+    );
+  }
+}
