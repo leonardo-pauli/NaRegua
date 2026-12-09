@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:barber_flow/app.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
+import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -49,6 +50,9 @@ void main() async {
   } catch (e) {
     debugPrint("Failed to initialize GoogleSignIn: $e");
   }
+
+  // Load locally persisted favorites for instant UI display
+  await favoritesStore.loadLocal();
 
   runApp(const App());
 }

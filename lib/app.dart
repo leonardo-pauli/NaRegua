@@ -10,6 +10,7 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.d
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:barber_flow/features/booking/presentation/widgets/client_bookings_sync_bridge.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
+import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,11 +42,13 @@ class App extends StatelessWidget {
           listener: (context, state) {
             if (state is AuthSuccess && state is! AuthProfileUpdated) {
               NotificationService.instance.syncUserSession(state.user.uid);
+              favoritesStore.syncWithUser(state.user.uid);
               AppRouter.navigatorKey.currentState?.popUntil(
                 (route) => !_authRoutes.contains(route.settings.name),
               );
             } else if (state is AuthUnauthenticated) {
               NotificationService.instance.clearUserSession();
+              favoritesStore.onUserSignedOut();
               context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
             }
           },
