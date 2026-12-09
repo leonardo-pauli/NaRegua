@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:flutter/material.dart';
@@ -7,12 +8,14 @@ class AppointmentCard extends StatelessWidget {
   final AppointmentEntity appointment;
   final bool isUpdating;
   final ValueChanged<BookingStatus> onStatusChange;
+  final VoidCallback? onReschedule;
 
   const AppointmentCard({
     super.key,
     required this.appointment,
     required this.isUpdating,
     required this.onStatusChange,
+    this.onReschedule,
   });
 
   Color _statusColor(BookingStatus status) {
@@ -138,21 +141,61 @@ class AppointmentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            appointment.clientName,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      appointment.clientName,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkNavy,
+                      ),
+                    ),
+                    if (appointment.clientPhone.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        appointment.clientPhone,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textGray,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (appointment.clientPhone.isNotEmpty)
+                IconButton(
+                  onPressed: () {
+                    ExternalLauncher.openWhatsApp(
+                      context,
+                      phoneNumber: appointment.clientPhone,
+                      message:
+                          'Olá ${appointment.clientName}! Sobre seu agendamento na ${appointment.barberShopName} (${appointment.formattedDate} às ${appointment.scheduledTime}).',
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.chat_rounded,
+                    color: Color(0xFF25D366),
+                  ),
+                  tooltip: 'Falar no WhatsApp',
+                ),
+              if (appointment.isActive && onReschedule != null)
+                IconButton(
+                  onPressed: isUpdating ? null : onReschedule,
+                  icon: const Icon(
+                    Icons.edit_calendar_rounded,
+                    color: AppColors.darkNavy,
+                  ),
+                  tooltip: 'Remarcar horário',
+                ),
+            ],
           ),
-          if (appointment.clientPhone.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              appointment.clientPhone,
-              style: const TextStyle(fontSize: 13, color: AppColors.textGray),
-            ),
-          ],
           const SizedBox(height: 10),
           Row(
             children: [

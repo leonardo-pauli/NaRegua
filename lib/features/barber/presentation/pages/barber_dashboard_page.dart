@@ -10,6 +10,7 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.d
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/appointment_card.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/reschedule_appointment_sheet.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/shop_status_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -324,6 +325,23 @@ class BarberDashboardPage extends StatelessWidget {
                   key: ValueKey(appt.id),
                   appointment: appt,
                   isUpdating: agendaState.updatingAppointmentId == appt.id,
+                  onReschedule: () async {
+                    final result = await RescheduleAppointmentSheet.show(
+                      context,
+                      appointment: appt,
+                      profile: profile,
+                      existingAppointments: agendaState.allAppointments,
+                    );
+                    if (result != null && context.mounted) {
+                      context.read<BarberAgendaBloc>().add(
+                        RescheduleAppointmentEvent(
+                          appointmentId: appt.id,
+                          newDate: result.newDate,
+                          newTime: result.newTime,
+                        ),
+                      );
+                    }
+                  },
                   onStatusChange: (newStatus) {
                     context.read<BarberAgendaBloc>().add(
                       UpdateAppointmentStatusEvent(

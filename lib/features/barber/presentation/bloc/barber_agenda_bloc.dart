@@ -1,5 +1,6 @@
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
+import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
@@ -13,16 +14,19 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
   final WatchBarberAppointments _watchBarberAppointments;
   final UpdateAppointmentStatus _updateAppointmentStatus;
   final CreateAppointment _createAppointment;
+  final RescheduleAppointment _rescheduleAppointment;
 
   BarberAgendaBloc(
     this._watchBarberAppointments,
     this._updateAppointmentStatus,
     this._createAppointment,
+    this._rescheduleAppointment,
   ) : super(const BarberAgendaInitial()) {
     on<WatchBarberAgendaEvent>(_onWatchAgenda);
     on<ChangeAgendaDateFilterEvent>(_onChangeFilter);
     on<UpdateAppointmentStatusEvent>(_onUpdateStatus);
     on<CreateManualAppointmentEvent>(_onCreateManualAppointment);
+    on<RescheduleAppointmentEvent>(_onRescheduleAppointment);
   }
 
   Future<void> _onWatchAgenda(
@@ -128,6 +132,47 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
         latest.copyWith(
           isCreating: false,
           actionSuccessMessage: 'Agendamento manual criado!',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onRescheduleAppointment(
+    RescheduleAppointmentEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) async {
+    final current = state;
+    if (current is! BarberAgendaLoaded) return;
+
+    emit(
+      current.copyWith(
+        updatingAppointmentId: event.appointmentId,
+        clearFeedback: true,
+      ),
+    );
+
+    final result = await _rescheduleAppointment(
+      RescheduleAppointmentParams(
+        appointmentId: event.appointmentId,
+        newDate: event.newDate,
+        newTime: event.newTime,
+      ),
+    );
+
+    final latest = state;
+    if (latest is! BarberAgendaLoaded) return;
+
+    result.fold(
+      (failure) => emit(
+        latest.copyWith(
+          clearUpdatingId: true,
+          actionError: failure.message,
+        ),
+      ),
+      (_) => emit(
+        latest.copyWith(
+          clearUpdatingId: true,
+          actionSuccessMessage: 'Agendamento remarcado!',
         ),
       ),
     );

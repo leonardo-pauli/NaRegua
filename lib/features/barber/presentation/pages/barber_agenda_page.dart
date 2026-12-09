@@ -8,6 +8,7 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_even
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/appointment_card.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/manual_appointment_sheet.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/reschedule_appointment_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -43,6 +44,28 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
     if (appointment != null && context.mounted) {
       context.read<BarberAgendaBloc>().add(
         CreateManualAppointmentEvent(appointment),
+      );
+    }
+  }
+
+  Future<void> _openRescheduleSheet(
+    BuildContext context,
+    AppointmentEntity appointment,
+    List<AppointmentEntity> allAppointments,
+  ) async {
+    final result = await RescheduleAppointmentSheet.show(
+      context,
+      appointment: appointment,
+      profile: widget.profile,
+      existingAppointments: allAppointments,
+    );
+    if (result != null && context.mounted) {
+      context.read<BarberAgendaBloc>().add(
+        RescheduleAppointmentEvent(
+          appointmentId: appointment.id,
+          newDate: result.newDate,
+          newTime: result.newTime,
+        ),
       );
     }
   }
@@ -220,7 +243,12 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
               Expanded(
                 child: items.isEmpty
                     ? _buildEmptyState(state.dateFilter)
-                    : _buildList(context, items, state.updatingAppointmentId),
+                    : _buildList(
+                        context,
+                        items,
+                        state.allAppointments,
+                        state.updatingAppointmentId,
+                      ),
               ),
             ],
           );
@@ -232,6 +260,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
   Widget _buildList(
     BuildContext context,
     List<AppointmentEntity> items,
+    List<AppointmentEntity> allAppointments,
     String? updatingId,
   ) {
     return ListView.builder(
@@ -243,6 +272,8 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           key: ValueKey(item.id),
           appointment: item,
           isUpdating: updatingId == item.id,
+          onReschedule: () =>
+              _openRescheduleSheet(context, item, allAppointments),
           onStatusChange: (newStatus) {
             context.read<BarberAgendaBloc>().add(
               UpdateAppointmentStatusEvent(

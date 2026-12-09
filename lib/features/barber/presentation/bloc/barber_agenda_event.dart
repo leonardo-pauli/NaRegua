@@ -46,3 +46,15 @@ class CreateManualAppointmentEvent extends BarberAgendaEvent {
 
   const CreateManualAppointmentEvent(this.appointment);
 }
+
+class RescheduleAppointmentEvent extends BarberAgendaEvent {
+  final String appointmentId;
+  final DateTime newDate;
+  final String newTime;
+
+  const RescheduleAppointmentEvent({
+    required this.appointmentId,
+    required this.newDate,
+    required this.newTime,
+  });
+}

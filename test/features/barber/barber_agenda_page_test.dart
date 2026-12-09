@@ -8,6 +8,7 @@ import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
+import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
@@ -23,6 +24,9 @@ class _FakeAppointmentRepository implements AppointmentRepository {
   final controller = StreamController<List<AppointmentEntity>>.broadcast();
   BookingStatus? lastStatus;
   AppointmentEntity? createdAppointment;
+  String? rescheduledAppointmentId;
+  DateTime? rescheduledDate;
+  String? rescheduledTime;
 
   @override
   Stream<List<AppointmentEntity>> watchBarberAppointments(
@@ -38,7 +42,12 @@ class _FakeAppointmentRepository implements AppointmentRepository {
     required String appointmentId,
     required DateTime newDate,
     required String newTime,
-  }) async => const Right(null);
+  }) async {
+    rescheduledAppointmentId = appointmentId;
+    rescheduledDate = newDate;
+    rescheduledTime = newTime;
+    return const Right(null);
+  }
 
   @override
   FutureEither<void> createAppointment(AppointmentEntity appointment) async {
@@ -67,6 +76,7 @@ void main() {
       WatchBarberAppointments(repo),
       UpdateAppointmentStatus(repo),
       CreateAppointment(repo),
+      RescheduleAppointment(repo),
     );
     addTearDown(() {
       bloc.close();
@@ -129,6 +139,7 @@ void main() {
       WatchBarberAppointments(repo),
       UpdateAppointmentStatus(repo),
       CreateAppointment(repo),
+      RescheduleAppointment(repo),
     );
     addTearDown(() {
       bloc.close();
@@ -184,5 +195,73 @@ void main() {
     expect(repo.createdAppointment!.totalPrice, 45);
     expect(repo.createdAppointment!.totalDurationMinutes, 35);
     expect(repo.createdAppointment!.status, BookingStatus.confirmed);
+  });
+
+  testWidgets('BarberAgendaPage shows WhatsApp action and reschedules via card', (
+    tester,
+  ) async {
+    final repo = _FakeAppointmentRepository();
+    final bloc = BarberAgendaBloc(
+      WatchBarberAppointments(repo),
+      UpdateAppointmentStatus(repo),
+      CreateAppointment(repo),
+      RescheduleAppointment(repo),
+    );
+    addTearDown(() {
+      bloc.close();
+      repo.dispose();
+    });
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+
+    bloc.add(const WatchBarberAgendaEvent('shop-1'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: BlocProvider.value(
+          value: bloc,
+          child: const BarberAgendaPage(barberShopId: 'shop-1'),
+        ),
+      ),
+    );
+
+    repo.controller.add([
+      AppointmentEntity(
+        id: 'a-reschedule',
+        barberShopId: 'shop-1',
+        barberShopName: 'Dom Bigode',
+        clientId: 'c1',
+        clientName: 'Bruno Alves',
+        clientPhone: '+5511999998888',
+        servicesSummary: 'Corte Degradê',
+        totalPrice: 45,
+        totalDurationMinutes: 30,
+        scheduledDate: today,
+        scheduledTime: '15:00',
+        status: BookingStatus.confirmed,
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Falar no WhatsApp'), findsOneWidget);
+    expect(find.byTooltip('Remarcar horário'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remarcar horário'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remarcar Atendimento'), findsOneWidget);
+
+    await tester.tap(find.text('Amanhã'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Confirmar Novo Horário'));
+    await tester.pumpAndSettle();
+
+    expect(repo.rescheduledAppointmentId, 'a-reschedule');
+    expect(repo.rescheduledDate, tomorrow);
+    expect(repo.rescheduledTime, '15:00');
   });
 }
