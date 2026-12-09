@@ -246,30 +246,48 @@ class BarberShopProfilePage extends StatelessWidget {
     final teamLabel = profile.isSoloBarber
         ? 'Modo Autônomo'
         : '${profile.team.length} ${profile.team.length == 1 ? 'profissional' : 'profissionais'}';
+    final upcomingBlocksCount = profile.timeBlocks
+        .where((b) => b.isUpcomingFrom(DateTime.now()))
+        .length;
 
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _QuickManageCard(
-            icon: Icons.content_cut_rounded,
-            title: 'Serviços',
-            subtitle:
-                '$servicesCount ${servicesCount == 1 ? 'cadastrado' : 'cadastrados'}',
-            onTap: () {
-              Navigator.pushNamed(context, AppRouter.barberManageServices);
-            },
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.content_cut_rounded,
+                title: 'Serviços',
+                subtitle:
+                    '$servicesCount ${servicesCount == 1 ? 'cadastrado' : 'cadastrados'}',
+                onTap: () {
+                  Navigator.pushNamed(context, AppRouter.barberManageServices);
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.groups_outlined,
+                title: 'Equipe',
+                subtitle: teamLabel,
+                onTap: () {
+                  Navigator.pushNamed(context, AppRouter.barberManageTeam);
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _QuickManageCard(
-            icon: Icons.groups_outlined,
-            title: 'Equipe',
-            subtitle: teamLabel,
-            onTap: () {
-              Navigator.pushNamed(context, AppRouter.barberManageTeam);
-            },
-          ),
+        const SizedBox(height: 12),
+        _QuickManageCard(
+          icon: Icons.event_busy_outlined,
+          title: 'Folgas e Bloqueios',
+          subtitle: upcomingBlocksCount == 0
+              ? 'Nenhum bloqueio futuro'
+              : '$upcomingBlocksCount ${upcomingBlocksCount == 1 ? 'bloqueio ativo' : 'bloqueios ativos'}',
+          onTap: () {
+            Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
+          },
         ),
       ],
     );

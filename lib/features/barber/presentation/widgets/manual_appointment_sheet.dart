@@ -5,6 +5,7 @@ import 'package:barber_flow/features/barber/domain/entities/appointment_entity.d
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:flutter/material.dart';
@@ -130,6 +131,20 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
     );
   }
 
+  TimeBlockEntity? get _currentTimeBlock {
+    final blocks = widget.profile?.timeBlocks ?? const <TimeBlockEntity>[];
+    if (blocks.isEmpty) return null;
+    return SlotAvailability.findTimeBlockConflict(
+      date: _selectedDate,
+      startTime: _formatTime(_selectedTime),
+      durationMinutes: _effectiveDurationMinutes,
+      timeBlocks: blocks,
+      isSoloBarber: widget.profile?.isSoloBarber ?? true,
+      professionalName: _selectedProfessionalName,
+      teamMemberNames: _activeTeam.map((m) => m.name).toList(),
+    );
+  }
+
   String _formatTime(TimeOfDay time) {
     final h = time.hour.toString().padLeft(2, '0');
     final m = time.minute.toString().padLeft(2, '0');
@@ -178,16 +193,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
   void _onSubmit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final conflict = _currentConflict;
-    if (conflict != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Horário ocupado por ${conflict.clientName} (${conflict.scheduledTime}). Escolha outro horário.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
+    if (_currentConflict != null || _currentTimeBlock != null) {
       return;
     }
 
@@ -516,7 +522,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                     hintText: 'Ex: Encaixe WhatsApp, degradê navalhado...',
                     controller: _notesController,
                   ),
-                  if (_currentConflict != null) ...[
+                  if (_currentConflict != null || _currentTimeBlock != null) ...[
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -535,7 +541,9 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Conflito de horário com ${_currentConflict!.clientName} (${_currentConflict!.scheduledTime} • ${_currentConflict!.formattedDuration}).',
+                              _currentConflict != null
+                                  ? 'Conflito de horário com ${_currentConflict!.clientName} (${_currentConflict!.scheduledTime} • ${_currentConflict!.formattedDuration}).'
+                                  : 'Horário bloqueado (${_currentTimeBlock!.formattedPeriod}${_currentTimeBlock!.reason.isNotEmpty ? ' • ${_currentTimeBlock!.reason}' : ''}).',
                               style: TextStyle(
                                 color: Colors.red.shade800,
                                 fontSize: 12,
@@ -550,7 +558,10 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                   const SizedBox(height: 22),
                   CustomButton(
                     text: 'Criar Agendamento',
-                    onPressed: _currentConflict != null ? null : _onSubmit,
+                    onPressed:
+                        (_currentConflict != null || _currentTimeBlock != null)
+                        ? null
+                        : _onSubmit,
                   ),
                 ],
               ),

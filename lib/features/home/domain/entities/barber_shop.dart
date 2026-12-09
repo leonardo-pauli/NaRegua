@@ -1,3 +1,4 @@
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'barber_service.dart';
 import 'barber_review.dart';
 import 'team_member.dart';
@@ -24,7 +25,8 @@ class BarberShop {
   final List<TeamMember> team;
   final List<BarberService> services;
   final List<BarberReview> reviews;
-  final List<String> availableTimeSlots; // Horários disponíveis para agendamento
+  final List<String> availableTimeSlots;
+  final List<TimeBlockEntity> timeBlocks;
 
   const BarberShop({
     required this.id,
@@ -49,5 +51,6 @@ class BarberShop {
     required this.services,
     required this.reviews,
     required this.availableTimeSlots,
+    this.timeBlocks = const [],
   });
 }

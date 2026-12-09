@@ -1,9 +1,11 @@
 import 'package:barber_flow/features/barber/data/models/shop_service_model.dart';
 import 'package:barber_flow/features/barber/data/models/shop_team_member_model.dart';
+import 'package:barber_flow/features/barber/data/models/time_block_model.dart';
 import 'package:barber_flow/features/barber/data/models/working_hours_model.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 
 class BarberProfileModel extends BarberProfileEntity {
@@ -26,6 +28,7 @@ class BarberProfileModel extends BarberProfileEntity {
     required super.workingHours,
     super.services,
     super.team,
+    super.timeBlocks,
     super.rating,
     super.reviewsCount,
   });
@@ -50,6 +53,7 @@ class BarberProfileModel extends BarberProfileEntity {
       workingHours: entity.workingHours,
       services: entity.services,
       team: entity.team,
+      timeBlocks: entity.timeBlocks,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -113,6 +117,18 @@ class BarberProfileModel extends BarberProfileEntity {
             .toList()
         : const <ShopTeamMemberEntity>[];
 
+    final rawTimeBlocks = map['timeBlocks'];
+    final timeBlocks = rawTimeBlocks is List
+        ? rawTimeBlocks
+            .whereType<Map>()
+            .map(
+              (item) => TimeBlockModel.entityFromMap(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : const <TimeBlockEntity>[];
+
     final resolvedId =
         (map['id'] as String?) ?? documentId ?? (map['ownerId'] as String? ?? '');
     final resolvedOwnerId = (map['ownerId'] as String?) ?? resolvedId;
@@ -136,6 +152,7 @@ class BarberProfileModel extends BarberProfileEntity {
       workingHours: parsedHours,
       services: services,
       team: team,
+      timeBlocks: timeBlocks,
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -171,6 +188,9 @@ class BarberProfileModel extends BarberProfileEntity {
           .toList(),
       'team': team
           .map((m) => ShopTeamMemberModel.fromEntity(m).toMap())
+          .toList(),
+      'timeBlocks': timeBlocks
+          .map((b) => TimeBlockModel.fromEntity(b).toMap())
           .toList(),
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,

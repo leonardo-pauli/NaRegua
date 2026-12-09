@@ -1,3 +1,5 @@
+import 'package:barber_flow/features/barber/data/models/time_block_model.dart';
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
@@ -69,6 +71,18 @@ class BarberShopModel {
       }
     }
 
+    final rawTimeBlocks = map['timeBlocks'];
+    final timeBlocks = rawTimeBlocks is List
+        ? rawTimeBlocks
+            .whereType<Map>()
+            .map(
+              (item) => TimeBlockModel.entityFromMap(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : const <TimeBlockEntity>[];
+
     final timeSlots = _generateTimeSlots(map['workingHours']);
 
     return BarberShop(
@@ -100,6 +114,7 @@ class BarberShopModel {
       services: services,
       reviews: const [],
       availableTimeSlots: timeSlots,
+      timeBlocks: timeBlocks,
     );
   }
 

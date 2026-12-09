@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -68,6 +69,15 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           'Agenda de Clientes',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
+            },
+            icon: const Icon(Icons.event_busy_outlined),
+            tooltip: 'Folgas e bloqueios',
+          ),
+        ],
       ),
       body: BlocConsumer<BarberAgendaBloc, BarberAgendaState>(
         listener: (context, state) {

@@ -1,0 +1,268 @@
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/time_block_form_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class ManageTimeBlocksPage extends StatelessWidget {
+  const ManageTimeBlocksPage({super.key});
+
+  Future<void> _addBlock(
+    BuildContext context,
+    BarberProfileEntity profile,
+  ) async {
+    final activeTeam = profile.team.where((m) => m.isActive).toList();
+    final created = await TimeBlockFormSheet.show(
+      context,
+      isSoloBarber: profile.isSoloBarber,
+      activeTeam: activeTeam,
+    );
+    if (created == null || !context.mounted) return;
+
+    final updatedBlocks = [...profile.timeBlocks, created]
+      ..sort((a, b) {
+        final dateCmp = a.date.compareTo(b.date);
+        if (dateCmp != 0) return dateCmp;
+        return a.startTime.compareTo(b.startTime);
+      });
+
+    context.read<BarberShopBloc>().add(
+      SaveBarberShopEvent(
+        profile.copyWith(timeBlocks: updatedBlocks),
+        successMessage: 'Bloqueio adicionado com sucesso!',
+      ),
+    );
+  }
+
+  Future<void> _removeBlock(
+    BuildContext context,
+    BarberProfileEntity profile,
+    TimeBlockEntity block,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Remover bloqueio?'),
+        content: Text(
+          'Os horários de ${block.formattedDate} (${block.formattedPeriod}) voltarão a ficar disponíveis.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final updatedBlocks =
+        profile.timeBlocks.where((b) => b.id != block.id).toList();
+    context.read<BarberShopBloc>().add(
+      SaveBarberShopEvent(
+        profile.copyWith(timeBlocks: updatedBlocks),
+        successMessage: 'Bloqueio removido.',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<BarberShopBloc, BarberShopState>(
+      builder: (context, state) {
+        final profile = state is BarberShopLoaded ? state.profile : null;
+        final isSaving = state is BarberShopLoaded && state.isSaving;
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF8F9FB),
+          appBar: AppBar(
+            backgroundColor: AppColors.darkNavy,
+            foregroundColor: AppColors.white,
+            title: const Text(
+              'Folgas e Bloqueios',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          floatingActionButton: profile == null
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: isSaving
+                      ? null
+                      : () => _addBlock(context, profile),
+                  backgroundColor: AppColors.primaryOrange,
+                  foregroundColor: AppColors.white,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(
+                    'Novo bloqueio',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+          body: profile == null
+              ? const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryOrange,
+                  ),
+                )
+              : _buildBody(context, profile, isSaving),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    BarberProfileEntity profile,
+    bool isSaving,
+  ) {
+    final blocks = [...profile.timeBlocks]
+      ..sort((a, b) {
+        final dateCmp = a.date.compareTo(b.date);
+        if (dateCmp != 0) return dateCmp;
+        return a.startTime.compareTo(b.startTime);
+      });
+
+    if (blocks.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.event_available_rounded,
+                size: 56,
+                color: Colors.grey.shade400,
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Nenhuma folga ou bloqueio cadastrado',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Bloqueie feriados, folgas ou faixas de horário pontuais sem alterar sua grade semanal.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppColors.textGray),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final now = DateTime.now();
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+      itemCount: blocks.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final block = blocks[index];
+        final isUpcoming = block.isUpcomingFrom(now);
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isUpcoming
+                  ? AppColors.darkNavy.withValues(alpha: 0.14)
+                  : Colors.grey.shade200,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: (isUpcoming
+                          ? AppColors.primaryOrange
+                          : AppColors.textGray)
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  block.isFullDay
+                      ? Icons.event_busy_rounded
+                      : Icons.schedule_rounded,
+                  color: isUpcoming
+                      ? AppColors.primaryOrange
+                      : AppColors.textGray,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${block.formattedDate} • ${block.formattedPeriod}',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: isUpcoming
+                            ? AppColors.darkNavy
+                            : AppColors.textGray,
+                      ),
+                    ),
+                    if (block.professionalName.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Profissional: ${block.professionalName}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                    ],
+                    if (block.reason.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        block.reason,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textGray,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: isSaving
+                    ? null
+                    : () => _removeBlock(context, profile, block),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.red.shade600,
+                ),
+                tooltip: 'Remover bloqueio',
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

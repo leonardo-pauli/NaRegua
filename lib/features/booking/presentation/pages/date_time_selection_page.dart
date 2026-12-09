@@ -88,6 +88,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
       selectedDate: _selectedDate,
       requestedDurationMinutes: widget.booking.totalDurationMinutes,
       appointments: _shopAppointments,
+      timeBlocks: widget.booking.barberShop.timeBlocks,
       isSoloBarber: widget.booking.barberShop.isSoloBarber,
       selectedProfessionalName: widget.booking.anyBarber
           ? null

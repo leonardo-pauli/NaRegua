@@ -1,4 +1,5 @@
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 
 class SlotAvailability {
   SlotAvailability._();
@@ -22,6 +23,7 @@ class SlotAvailability {
     required DateTime selectedDate,
     required int requestedDurationMinutes,
     required List<AppointmentEntity> appointments,
+    List<TimeBlockEntity> timeBlocks = const [],
     required bool isSoloBarber,
     String? selectedProfessionalName,
     List<String> teamMemberNames = const [],
@@ -46,6 +48,22 @@ class SlotAvailability {
         continue;
       }
 
+      final hasBlock = findTimeBlockConflict(
+            date: selectedDate,
+            startTime: slot,
+            durationMinutes: duration,
+            timeBlocks: timeBlocks,
+            isSoloBarber: isSoloBarber,
+            professionalName: selectedProfessionalName,
+            teamMemberNames: teamMemberNames,
+          ) !=
+          null;
+
+      if (hasBlock) {
+        unavailable.add(slot);
+        continue;
+      }
+
       final hasConflict = findConflict(
             date: selectedDate,
             startTime: slot,
@@ -64,6 +82,70 @@ class SlotAvailability {
     }
 
     return unavailable;
+  }
+
+  static TimeBlockEntity? findTimeBlockConflict({
+    required DateTime date,
+    required String startTime,
+    required int durationMinutes,
+    required List<TimeBlockEntity> timeBlocks,
+    required bool isSoloBarber,
+    String? professionalName,
+    List<String> teamMemberNames = const [],
+  }) {
+    if (timeBlocks.isEmpty) return null;
+    final reqStart = parseMinutes(startTime);
+    if (reqStart == null) return null;
+    final reqEnd = reqStart + (durationMinutes > 0 ? durationMinutes : 30);
+
+    final matchingBlocks = <TimeBlockEntity>[];
+    for (final block in timeBlocks) {
+      if (!block.isOnDate(date)) continue;
+
+      if (block.isFullDay) {
+        matchingBlocks.add(block);
+        continue;
+      }
+
+      final blockStart = parseMinutes(block.startTime);
+      final blockEnd = parseMinutes(block.endTime);
+      if (blockStart == null || blockEnd == null || blockEnd <= blockStart) {
+        continue;
+      }
+      if (intervalsOverlap(reqStart, reqEnd, blockStart, blockEnd)) {
+        matchingBlocks.add(block);
+      }
+    }
+
+    if (matchingBlocks.isEmpty) return null;
+
+    // Shop-wide block always applies
+    for (final block in matchingBlocks) {
+      if (block.professionalName.trim().isEmpty) return block;
+    }
+
+    if (isSoloBarber || teamMemberNames.isEmpty) {
+      return matchingBlocks.first;
+    }
+
+    final targetProf = professionalName?.trim().toLowerCase();
+    if (targetProf != null && targetProf.isNotEmpty) {
+      for (final block in matchingBlocks) {
+        if (block.professionalName.trim().toLowerCase() == targetProf) {
+          return block;
+        }
+      }
+      return null;
+    }
+
+    // "Sem preferência": blocked if every team member has a block at this slot
+    final blockedProfs = matchingBlocks
+        .map((b) => b.professionalName.trim().toLowerCase())
+        .toSet();
+    final allBlocked = teamMemberNames.every(
+      (name) => blockedProfs.contains(name.trim().toLowerCase()),
+    );
+    return allBlocked ? matchingBlocks.first : null;
   }
 
   static AppointmentEntity? findConflict({
