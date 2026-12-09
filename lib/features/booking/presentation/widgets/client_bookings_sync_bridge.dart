@@ -1,12 +1,17 @@
 import 'dart:async';
 
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_client_appointments.dart';
 import 'package:barber_flow/features/booking/data/mappers/appointment_to_booking_mapper.dart';
+import 'package:barber_flow/features/booking/data/services/review_service.dart';
+import 'package:barber_flow/features/booking/domain/utils/post_service_review_checker.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:barber_flow/features/booking/presentation/widgets/post_service_review_sheet.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:flutter/material.dart';
@@ -22,22 +27,47 @@ class ClientBookingsSyncBridge extends StatefulWidget {
       _ClientBookingsSyncBridgeState();
 }
 
-class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge> {
+class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
+    with WidgetsBindingObserver {
   StreamSubscription<List<AppointmentEntity>>? _subscription;
+  Timer? _nextReviewTimer;
   String? _activeClientId;
+  String _activeClientName = '';
+  String _activeClientPhotoUrl = '';
   List<AppointmentEntity> _latestAppointments = const [];
+  final Set<String> _handledReviewAppointmentIds = <String>{};
+  bool _isShowingReviewSheet = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nextReviewTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _activeClientId != null) {
+      _evaluatePostServiceReviews();
+    }
   }
 
   void _syncForAuth(AuthState authState) {
     if (authState is AuthSuccess && authState.user.role != 'barber') {
       final uid = authState.user.uid;
+      _activeClientName = authState.user.name;
+      _activeClientPhotoUrl = authState.user.photoUrl ?? '';
       if (_activeClientId == uid) return;
       _activeClientId = uid;
+      _handledReviewAppointmentIds.clear();
+      _nextReviewTimer?.cancel();
       _subscription?.cancel();
 
       if (!sl.isRegistered<WatchClientAppointments>()) return;
@@ -46,13 +76,19 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge> {
         (appointments) {
           _latestAppointments = appointments;
           _publishToStore();
+          _evaluatePostServiceReviews();
         },
         onError: (_) {},
       );
     } else if (authState is AuthUnauthenticated ||
         (authState is AuthSuccess && authState.user.role == 'barber')) {
       _activeClientId = null;
+      _activeClientName = '';
+      _activeClientPhotoUrl = '';
       _latestAppointments = const [];
+      _handledReviewAppointmentIds.clear();
+      _nextReviewTimer?.cancel();
+      _nextReviewTimer = null;
       _subscription?.cancel();
       _subscription = null;
       bookingStore.clear();
@@ -75,6 +111,95 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge> {
         )
         .toList();
     bookingStore.replaceAll(bookings);
+  }
+
+  void _evaluatePostServiceReviews() {
+    if (!mounted || _activeClientId == null) return;
+
+    final now = DateTime.now();
+    _scheduleNextReviewTimer(now);
+
+    if (_isShowingReviewSheet) return;
+
+    final pending = PostServiceReviewChecker.findLatestPendingReview(
+      _latestAppointments
+          .where((a) => !_handledReviewAppointmentIds.contains(a.id))
+          .toList(),
+      now: now,
+    );
+    if (pending == null) return;
+
+    _handledReviewAppointmentIds.add(pending.id);
+    _isShowingReviewSheet = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _presentReviewSheet(pending);
+    });
+  }
+
+  void _scheduleNextReviewTimer(DateTime now) {
+    _nextReviewTimer?.cancel();
+    _nextReviewTimer = null;
+
+    final delay = PostServiceReviewChecker.timeUntilNextReview(
+      _latestAppointments
+          .where((a) => !_handledReviewAppointmentIds.contains(a.id))
+          .toList(),
+      now: now,
+    );
+    if (delay == null || delay > const Duration(hours: 24)) return;
+
+    _nextReviewTimer = Timer(delay, () {
+      if (mounted) {
+        _evaluatePostServiceReviews();
+      }
+    });
+  }
+
+  Future<void> _presentReviewSheet(AppointmentEntity appointment) async {
+    final navContext = AppRouter.navigatorKey.currentContext;
+    if (!mounted || navContext == null) {
+      _isShowingReviewSheet = false;
+      _handledReviewAppointmentIds.remove(appointment.id);
+      return;
+    }
+
+    try {
+      final submitted = await showModalBottomSheet<bool>(
+        context: navContext,
+        isScrollControlled: true,
+        backgroundColor: AppColors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => PostServiceReviewSheet(
+          appointment: appointment,
+          onSubmit: (rating, comment) => ReviewService.instance.submitReview(
+            appointment: appointment,
+            rating: rating,
+            comment: comment,
+            authorName: _activeClientName,
+            authorImageUrl: _activeClientPhotoUrl,
+          ),
+        ),
+      );
+
+      if (submitted == true) {
+        if (navContext.mounted) {
+          ScaffoldMessenger.of(navContext).showSnackBar(
+            const SnackBar(
+              content: Text('Obrigado pela sua avaliação!'),
+            ),
+          );
+        }
+      } else {
+        await ReviewService.instance.dismissReview(appointment.id);
+      }
+    } catch (_) {
+      // Ignore transient UI/network errors so the app remains responsive.
+    } finally {
+      _isShowingReviewSheet = false;
+    }
   }
 
   @override

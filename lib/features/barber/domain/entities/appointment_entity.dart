@@ -17,6 +17,8 @@ class AppointmentEntity extends Equatable {
   final String paymentMethod;
   final String notes;
   final BookingStatus status;
+  final bool reviewed;
+  final bool reviewDismissed;
 
   const AppointmentEntity({
     required this.id,
@@ -34,9 +36,36 @@ class AppointmentEntity extends Equatable {
     this.paymentMethod = 'app',
     this.notes = '',
     this.status = BookingStatus.pending,
+    this.reviewed = false,
+    this.reviewDismissed = false,
   });
 
   bool get isActive => status.isActive;
+
+  DateTime get scheduledStartDateTime {
+    final parts = scheduledTime.split(':');
+    final hour = parts.length == 2 ? (int.tryParse(parts[0]) ?? 9) : 9;
+    final minute = parts.length == 2 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    return DateTime(
+      scheduledDate.year,
+      scheduledDate.month,
+      scheduledDate.day,
+      hour,
+      minute,
+    );
+  }
+
+  DateTime get scheduledEndDateTime {
+    final duration = totalDurationMinutes > 0 ? totalDurationMinutes : 30;
+    return scheduledStartDateTime.add(Duration(minutes: duration));
+  }
+
+  bool isEligibleForReview(DateTime now) {
+    if (status == BookingStatus.cancelled) return false;
+    if (reviewed || reviewDismissed) return false;
+    if (status == BookingStatus.completed) return true;
+    return !now.isBefore(scheduledEndDateTime);
+  }
 
   BookingStatus? get nextStatus {
     return switch (status) {
@@ -109,6 +138,8 @@ class AppointmentEntity extends Equatable {
     String? paymentMethod,
     String? notes,
     BookingStatus? status,
+    bool? reviewed,
+    bool? reviewDismissed,
   }) {
     return AppointmentEntity(
       id: id ?? this.id,
@@ -126,6 +157,8 @@ class AppointmentEntity extends Equatable {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       notes: notes ?? this.notes,
       status: status ?? this.status,
+      reviewed: reviewed ?? this.reviewed,
+      reviewDismissed: reviewDismissed ?? this.reviewDismissed,
     );
   }
 
@@ -146,5 +179,7 @@ class AppointmentEntity extends Equatable {
     paymentMethod,
     notes,
     status,
+    reviewed,
+    reviewDismissed,
   ];
 }

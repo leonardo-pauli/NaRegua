@@ -58,10 +58,21 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2
         && request.resource.data.isOpen is bool;
 
-      allow update: if isOwner(barberId)
+      allow update: if (
+        isOwner(barberId)
         && isBarberUser(barberId)
         && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.isOpen is bool;
+        && request.resource.data.isOpen is bool
+      ) || (
+        isAuthenticated()
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['rating', 'reviewsCount', 'reviews', 'updatedAt'])
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.reviewsCount is number
+        && request.resource.data.reviewsCount >= 0
+      );
 
       allow delete: if false;
     }
@@ -104,6 +115,14 @@ service cloud.firestore {
             request.resource.data.status == 'cancelled'
             || request.resource.data.status == resource.data.status
           )
+        )
+        ||
+        // Client can mark their own appointment as reviewed or dismissed
+        (
+          resource.data.clientId == request.auth.uid
+          && resource.data.status != 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['reviewed', 'reviewDismissed', 'reviewRating', 'updatedAt'])
         )
       );
 

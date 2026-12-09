@@ -18,6 +18,8 @@ class AppointmentModel extends AppointmentEntity {
     super.paymentMethod,
     super.notes,
     super.status,
+    super.reviewed,
+    super.reviewDismissed,
   });
 
   factory AppointmentModel.fromEntity(AppointmentEntity entity) {
@@ -37,6 +39,8 @@ class AppointmentModel extends AppointmentEntity {
       paymentMethod: entity.paymentMethod,
       notes: entity.notes,
       status: entity.status,
+      reviewed: entity.reviewed,
+      reviewDismissed: entity.reviewDismissed,
     );
   }
 
@@ -67,6 +71,8 @@ class AppointmentModel extends AppointmentEntity {
       paymentMethod: map['paymentMethod'] as String? ?? 'app',
       notes: map['notes'] as String? ?? '',
       status: status,
+      reviewed: map['reviewed'] == true,
+      reviewDismissed: map['reviewDismissed'] == true,
     );
   }
 
@@ -91,6 +97,8 @@ class AppointmentModel extends AppointmentEntity {
       'paymentMethod': paymentMethod,
       'notes': notes.trim(),
       'status': status.name,
+      'reviewed': reviewed,
+      'reviewDismissed': reviewDismissed,
     };
   }
 

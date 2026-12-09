@@ -2,6 +2,7 @@ import 'package:barber_flow/features/barber/data/models/time_block_model.dart';
 import 'package:barber_flow/features/barber/data/models/working_hours_model.dart';
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_review.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
@@ -85,6 +86,23 @@ class BarberShopModel {
             .toList()
         : const <TimeBlockEntity>[];
 
+    final rawReviews = map['reviews'];
+    final reviews = <BarberReview>[];
+    if (rawReviews is List) {
+      for (final item in rawReviews.whereType<Map>()) {
+        final m = Map<String, dynamic>.from(item);
+        reviews.add(
+          BarberReview(
+            id: m['id'] as String? ?? '',
+            authorName: (m['authorName'] as String? ?? 'Cliente').trim(),
+            rating: (m['rating'] as num?)?.toDouble() ?? 5.0,
+            comment: (m['comment'] as String? ?? '').trim(),
+            authorImageUrl: (m['authorImageUrl'] as String? ?? '').trim(),
+          ),
+        );
+      }
+    }
+
     final parsedWorkingHours = _parseWorkingHours(map['workingHours']);
     final timeSlots = _generateTimeSlots(map['workingHours']);
 
@@ -115,7 +133,7 @@ class BarberShopModel {
       isSoloBarber: map['isSoloBarber'] as bool? ?? true,
       team: team,
       services: services,
-      reviews: const [],
+      reviews: reviews,
       availableTimeSlots: timeSlots,
       workingHours: parsedWorkingHours,
       timeBlocks: timeBlocks,

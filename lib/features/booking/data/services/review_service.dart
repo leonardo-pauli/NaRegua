@@ -1,0 +1,83 @@
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/booking/domain/utils/post_service_review_checker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ReviewService {
+  ReviewService({this.firestore});
+
+  static final ReviewService instance = ReviewService();
+
+  final FirebaseFirestore? firestore;
+
+  FirebaseFirestore get _db => firestore ?? FirebaseFirestore.instance;
+
+  Future<void> submitReview({
+    required AppointmentEntity appointment,
+    required double rating,
+    required String comment,
+    required String authorName,
+    String authorImageUrl = '',
+  }) async {
+    final shopRef = _db.collection('barbers').doc(appointment.barberShopId);
+    final appointmentRef = _db.collection('appointments').doc(appointment.id);
+
+    await _db.runTransaction((transaction) async {
+      final shopSnapshot = await transaction.get(shopRef);
+
+      if (shopSnapshot.exists) {
+        final data = shopSnapshot.data() ?? const <String, dynamic>{};
+        final currentRating = (data['rating'] as num?)?.toDouble() ?? 0.0;
+        final currentCount = (data['reviewsCount'] as num?)?.toInt() ?? 0;
+
+        final updated = PostServiceReviewChecker.calculateUpdatedRating(
+          currentRating: currentRating,
+          currentCount: currentCount,
+          newRating: rating,
+        );
+
+        final existingReviews = <Map<String, dynamic>>[];
+        final rawReviews = data['reviews'];
+        if (rawReviews is List) {
+          for (final item in rawReviews.whereType<Map>()) {
+            existingReviews.add(Map<String, dynamic>.from(item));
+          }
+        }
+
+        final newReview = <String, dynamic>{
+          'id': 'rev_${appointment.id}',
+          'appointmentId': appointment.id,
+          'authorId': appointment.clientId,
+          'authorName': authorName.trim().isNotEmpty
+              ? authorName.trim()
+              : appointment.clientName,
+          'authorImageUrl': authorImageUrl.trim(),
+          'rating': rating,
+          'comment': comment.trim(),
+          'createdAt': DateTime.now().toIso8601String(),
+        };
+
+        final updatedReviews = [newReview, ...existingReviews].take(50).toList();
+
+        transaction.update(shopRef, {
+          'rating': updated.rating,
+          'reviewsCount': updated.reviewsCount,
+          'reviews': updatedReviews,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      transaction.update(appointmentRef, {
+        'reviewed': true,
+        'reviewRating': rating,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  Future<void> dismissReview(String appointmentId) async {
+    await _db.collection('appointments').doc(appointmentId).update({
+      'reviewDismissed': true,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+}
