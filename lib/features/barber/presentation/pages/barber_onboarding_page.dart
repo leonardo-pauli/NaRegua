@@ -4,6 +4,7 @@ import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
@@ -11,6 +12,7 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.
 import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_address.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_business.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_hours.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
@@ -54,6 +56,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
   double? _longitude;
   final Set<String> _selectedCategories = {'Corte', 'Barba'};
   Map<String, DayWorkingHours> _workingHours = DayWorkingHours.defaultSchedule();
+  List<ShopServiceEntity> _services = [];
 
   @override
   void initState() {
@@ -110,19 +113,33 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
       return;
     }
 
+    if (_currentStep == 2) {
+      final hasAnyOpenDay = _workingHours.values.any((d) => d.isOpen);
+      if (!hasAnyOpenDay) {
+        _showError('Selecione pelo menos um dia de funcionamento.');
+        return;
+      }
+
+      final hasInvalidRange =
+          _workingHours.values.any((d) => !d.isValidTimeRange);
+      if (hasInvalidRange) {
+        _showError('Corrija os horários inválidos antes de avançar.');
+        return;
+      }
+
+      setState(() => _currentStep = 3);
+      return;
+    }
+
     _submitOnboarding();
   }
 
   void _submitOnboarding() {
-    final hasAnyOpenDay = _workingHours.values.any((d) => d.isOpen);
-    if (!hasAnyOpenDay) {
-      _showError('Selecione pelo menos um dia de funcionamento.');
-      return;
-    }
-
-    final hasInvalidRange = _workingHours.values.any((d) => !d.isValidTimeRange);
-    if (hasInvalidRange) {
-      _showError('Corrija os horários inválidos antes de finalizar.');
+    final hasAnyActiveService = _services.any((s) => s.isActive);
+    if (!hasAnyActiveService) {
+      _showError(
+        'Adicione pelo menos 1 serviço ativo para finalizar o cadastro.',
+      );
       return;
     }
 
@@ -148,6 +165,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
       onboardingCompleted: true,
       categories: _selectedCategories.toList(),
       workingHours: _workingHours,
+      services: List<ShopServiceEntity>.from(_services),
     );
 
     context.read<BarberShopBloc>().add(
@@ -176,7 +194,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
             elevation: 0,
             automaticallyImplyLeading: false,
             title: Text(
-              'Passo ${_currentStep + 1} de 3',
+              'Passo ${_currentStep + 1} de 4',
               style: const TextStyle(
                 color: AppColors.darkNavy,
                 fontWeight: FontWeight.bold,
@@ -206,7 +224,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      value: (_currentStep + 1) / 3,
+                      value: (_currentStep + 1) / 4,
                       minHeight: 6,
                       backgroundColor: AppColors.inputFill,
                       valueColor: const AlwaysStoppedAnimation<Color>(
@@ -272,10 +290,18 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
             });
           },
         );
-      default:
+      case 2:
         return OnboardingStepHours(
           schedule: _workingHours,
           onChanged: (updated) => setState(() => _workingHours = updated),
+        );
+      default:
+        return OnboardingStepServices(
+          services: _services,
+          onChanged: (updated) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            setState(() => _services = updated);
+          },
         );
     }
   }
@@ -317,7 +343,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
             child: CustomButton(
               text: isSaving
                   ? 'Salvando...'
-                  : _currentStep == 2
+                  : _currentStep == 3
                   ? 'Finalizar Cadastro'
                   : 'Avançar',
               onPressed: isSaving ? null : _onNextPressed,

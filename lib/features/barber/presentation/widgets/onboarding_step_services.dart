@@ -1,0 +1,359 @@
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
+import 'package:barber_flow/features/barber/presentation/widgets/service_form_sheet.dart';
+import 'package:flutter/material.dart';
+
+class _ServicePreset {
+  final String name;
+  final double price;
+  final int durationMinutes;
+  final String description;
+
+  const _ServicePreset({
+    required this.name,
+    required this.price,
+    required this.durationMinutes,
+    this.description = '',
+  });
+}
+
+class OnboardingStepServices extends StatelessWidget {
+  final List<ShopServiceEntity> services;
+  final ValueChanged<List<ShopServiceEntity>> onChanged;
+
+  const OnboardingStepServices({
+    super.key,
+    required this.services,
+    required this.onChanged,
+  });
+
+  static const List<_ServicePreset> _presets = [
+    _ServicePreset(
+      name: 'Corte Tradicional',
+      price: 40,
+      durationMinutes: 30,
+      description: 'Corte social ou clássico com finalização',
+    ),
+    _ServicePreset(
+      name: 'Corte Degradê',
+      price: 45,
+      durationMinutes: 45,
+      description: 'Degradê navalhado ou na máquina',
+    ),
+    _ServicePreset(
+      name: 'Barba',
+      price: 30,
+      durationMinutes: 30,
+      description: 'Alinhamento e finalização com toalha quente',
+    ),
+    _ServicePreset(
+      name: 'Corte + Barba',
+      price: 65,
+      durationMinutes: 60,
+      description: 'Combo completo de corte e barba',
+    ),
+    _ServicePreset(
+      name: 'Sobrancelha',
+      price: 15,
+      durationMinutes: 15,
+      description: 'Design e acabamento na navalha',
+    ),
+  ];
+
+  bool _hasServiceNamed(String name) {
+    final target = name.trim().toLowerCase();
+    return services.any((s) => s.name.trim().toLowerCase() == target);
+  }
+
+  void _addPreset(_ServicePreset preset) {
+    if (_hasServiceNamed(preset.name)) return;
+    final created = ShopServiceEntity(
+      id: 'srv_${DateTime.now().microsecondsSinceEpoch}',
+      name: preset.name,
+      description: preset.description,
+      price: preset.price,
+      durationMinutes: preset.durationMinutes,
+      isActive: true,
+    );
+    onChanged([...services, created]);
+  }
+
+  Future<void> _openServiceSheet(
+    BuildContext context, {
+    ShopServiceEntity? initialService,
+  }) async {
+    final result = await showModalBottomSheet<ShopServiceEntity>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => ServiceFormSheet(initialService: initialService),
+    );
+    if (result == null) return;
+
+    if (initialService == null) {
+      onChanged([...services, result]);
+    } else {
+      final updated = services
+          .map((item) => item.id == initialService.id ? result : item)
+          .toList();
+      onChanged(updated);
+    }
+  }
+
+  void _removeService(String id) {
+    onChanged(services.where((item) => item.id != id).toList());
+  }
+
+  String _formatPrice(double price) =>
+      'R\$ ${price.toStringAsFixed(2).replaceAll('.', ',')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final activeCount = services.where((s) => s.isActive).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Serviços iniciais',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: AppColors.darkNavy,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Cadastre pelo menos 1 serviço ativo para que os clientes já possam agendar com você.',
+          style: TextStyle(fontSize: 14, color: AppColors.textGray),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'Sugestões rápidas (toque para adicionar)',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.darkNavy,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _presets.map((preset) {
+            final added = _hasServiceNamed(preset.name);
+            return ActionChip(
+              avatar: Icon(
+                added ? Icons.check_circle : Icons.add_circle_outline,
+                size: 18,
+                color: added ? Colors.green.shade700 : AppColors.primaryOrange,
+              ),
+              label: Text(
+                '${preset.name} • ${_formatPrice(preset.price)}',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: added ? Colors.green.shade800 : AppColors.darkNavy,
+                ),
+              ),
+              backgroundColor:
+                  added ? Colors.green.shade50 : AppColors.inputFill,
+              side: BorderSide(
+                color: added ? Colors.green.shade200 : Colors.grey.shade300,
+              ),
+              onPressed: added ? null : () => _addPreset(preset),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: () => _openServiceSheet(context),
+            icon: const Icon(Icons.add_rounded, size: 20),
+            label: const Text(
+              'Adicionar serviço personalizado',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.darkNavy,
+              side: const BorderSide(color: AppColors.darkNavy),
+              minimumSize: const Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Seus serviços',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkNavy,
+              ),
+            ),
+            Text(
+              '$activeCount ativo${activeCount == 1 ? '' : 's'}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: activeCount > 0
+                    ? Colors.green.shade700
+                    : AppColors.textGray,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (services.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: const Column(
+              children: [
+                Icon(
+                  Icons.content_cut_rounded,
+                  size: 32,
+                  color: AppColors.textGray,
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Nenhum serviço adicionado ainda',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.darkNavy,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Escolha uma sugestão acima ou crie um serviço personalizado. Você poderá editar valores depois.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: AppColors.textGray),
+                ),
+              ],
+            ),
+          )
+        else
+          Column(
+            children: services.map((service) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryOrange.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.content_cut_rounded,
+                        color: AppColors.primaryOrange,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  service.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: AppColors.darkNavy,
+                                  ),
+                                ),
+                              ),
+                              if (!service.isActive) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade200,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'Inativo',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textGray,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${_formatPrice(service.price)} • ${service.durationMinutes} min',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textGray,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Editar serviço',
+                      onPressed: () => _openServiceSheet(
+                        context,
+                        initialService: service,
+                      ),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: AppColors.darkNavy,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remover serviço',
+                      onPressed: () => _removeService(service.id),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+      ],
+    );
+  }
+}

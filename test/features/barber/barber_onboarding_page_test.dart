@@ -90,7 +90,30 @@ void main() {
       // Step 3: Working hours
       expect(find.text('Horários de funcionamento'), findsOneWidget);
       expect(find.text('Voltar'), findsOneWidget);
+      expect(find.text('Avançar'), findsOneWidget);
+
+      await tester.tap(find.text('Avançar'));
+      await tester.pumpAndSettle();
+
+      // Step 4: Initial services (at least 1 active service required)
+      expect(find.text('Serviços iniciais'), findsOneWidget);
+      expect(find.text('Voltar'), findsOneWidget);
       expect(find.text('Finalizar Cadastro'), findsOneWidget);
+
+      // Submitting without any service is blocked
+      await tester.tap(find.text('Finalizar Cadastro'));
+      await tester.pumpAndSettle();
+      expect(repo.savedProfile, isNull);
+      expect(
+        find.text(
+          'Adicione pelo menos 1 serviço ativo para finalizar o cadastro.',
+        ),
+        findsOneWidget,
+      );
+
+      // Add a preset service in 1 tap and finish
+      await tester.tap(find.text('Corte Tradicional • R\$ 40,00'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Finalizar Cadastro'));
       await tester.pumpAndSettle();
@@ -98,6 +121,9 @@ void main() {
       expect(repo.savedProfile, isNotNull);
       expect(repo.savedProfile!.name, 'Dom Bigode');
       expect(repo.savedProfile!.onboardingCompleted, isTrue);
+      expect(repo.savedProfile!.services.length, 1);
+      expect(repo.savedProfile!.services.first.name, 'Corte Tradicional');
+      expect(repo.savedProfile!.services.first.isActive, isTrue);
     },
   );
 }
