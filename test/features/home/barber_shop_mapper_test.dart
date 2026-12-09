@@ -69,5 +69,60 @@ void main() {
       ]);
       expect(shop.imageUrl, BarberShopModel.defaultCoverImage);
     });
+
+    test('slotsForDate respects weekday hours, lunch break, and closed days', () {
+      final shop = BarberShopModel.fromFirestoreMap(
+        {
+          'id': 'owner-2',
+          'name': 'Dom Bigode',
+          'workingHours': {
+            'mon': {
+              'isOpen': true,
+              'openTime': '09:00',
+              'closeTime': '14:00',
+              'hasBreak': true,
+              'breakStart': '12:00',
+              'breakEnd': '13:00',
+            },
+            'sat': {
+              'isOpen': true,
+              'openTime': '09:00',
+              'closeTime': '11:00',
+              'hasBreak': false,
+            },
+            'sun': {
+              'isOpen': false,
+              'openTime': '09:00',
+              'closeTime': '13:00',
+              'hasBreak': false,
+            },
+          },
+        },
+        documentId: 'owner-2',
+      );
+
+      // 2027-01-11 is Monday, 2027-01-16 is Saturday, 2027-01-17 is Sunday
+      final monday = DateTime(2027, 1, 11);
+      final saturday = DateTime(2027, 1, 16);
+      final sunday = DateTime(2027, 1, 17);
+
+      expect(shop.isOpenOnDate(monday), isTrue);
+      expect(shop.slotsForDate(monday), [
+        '09:00',
+        '09:30',
+        '10:00',
+        '10:30',
+        '11:00',
+        '11:30',
+        '13:00',
+        '13:30',
+      ]);
+
+      expect(shop.isOpenOnDate(saturday), isTrue);
+      expect(shop.slotsForDate(saturday), ['09:00', '09:30', '10:00', '10:30']);
+
+      expect(shop.isOpenOnDate(sunday), isFalse);
+      expect(shop.slotsForDate(sunday), isEmpty);
+    });
   });
 }

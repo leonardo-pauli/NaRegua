@@ -45,8 +45,10 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     }
 
     final initialTime = widget.booking.selectedTime;
-    if (initialTime != null &&
-        widget.booking.barberShop.availableTimeSlots.contains(initialTime)) {
+    final initialDaySlots = widget.booking.barberShop.slotsForDate(
+      _selectedDate,
+    );
+    if (initialTime != null && initialDaySlots.contains(initialTime)) {
       _selectedTime = initialTime;
     }
 
@@ -82,9 +84,12 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     super.dispose();
   }
 
+  List<String> get _daySlots =>
+      widget.booking.barberShop.slotsForDate(_selectedDate);
+
   Set<String> get _unavailableSlots {
     return SlotAvailability.getUnavailableSlots(
-      allSlots: widget.booking.barberShop.availableTimeSlots,
+      allSlots: _daySlots,
       selectedDate: _selectedDate,
       requestedDurationMinutes: widget.booking.totalDurationMinutes,
       appointments: _shopAppointments,
@@ -141,7 +146,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final availableTimes = widget.booking.barberShop.availableTimeSlots;
+    final availableTimes = _daySlots;
+    final isClosedDay = !widget.booking.barberShop.isOpenOnDate(_selectedDate);
     final unavailableSlots = _unavailableSlots;
     final effectiveSelectedTime =
         (_selectedTime != null && !unavailableSlots.contains(_selectedTime))
@@ -250,7 +256,9 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                           ),
                         ),
                         child: Text(
-                          'Nenhum horário disponível nesta data. Tente selecionar outro dia.',
+                          isClosedDay
+                              ? 'A barbearia está fechada neste dia. Selecione outra data.'
+                              : 'Nenhum horário disponível nesta data. Tente selecionar outro dia.',
                           style: TextStyle(
                             color: Colors.orange.shade900,
                             fontSize: 13,

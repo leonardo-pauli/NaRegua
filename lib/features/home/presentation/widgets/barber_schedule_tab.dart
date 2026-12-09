@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 
 class BarberScheduleTab extends StatelessWidget {
@@ -22,6 +23,17 @@ class BarberScheduleTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateString =
         "${selectedDate.day} de ${_getMonthName(selectedDate.month)} ${selectedDate.year}";
+    final daySlots = barberShop.slotsForDate(selectedDate);
+    final isClosedDay = !barberShop.isOpenOnDate(selectedDate);
+    final unavailableSlots = SlotAvailability.getUnavailableSlots(
+      allSlots: daySlots,
+      selectedDate: selectedDate,
+      requestedDurationMinutes: 30,
+      appointments: const [],
+      timeBlocks: barberShop.timeBlocks,
+      isSoloBarber: barberShop.isSoloBarber,
+      teamMemberNames: barberShop.team.map((m) => m.name).toList(),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,13 +106,15 @@ class BarberScheduleTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (barberShop.availableTimeSlots.isEmpty)
+        if (daySlots.isEmpty)
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32.0),
               child: Text(
-                'Nenhum horário disponível para esta data.',
-                style: TextStyle(color: Colors.grey[400]),
+                isClosedDay
+                    ? 'A barbearia está fechada nesta data.'
+                    : 'Nenhum horário disponível para esta data.',
+                style: TextStyle(color: Colors.grey[500]),
               ),
             ),
           )
@@ -108,13 +122,18 @@ class BarberScheduleTab extends StatelessWidget {
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: barberShop.availableTimeSlots.map((time) {
-              final isSelected = selectedTimeSlot == time;
+            children: daySlots.map((time) {
+              final isUnavailable = unavailableSlots.contains(time);
+              final isSelected = !isUnavailable && selectedTimeSlot == time;
               return Material(
-                color: isSelected ? AppColors.darkNavy : Colors.white,
+                color: isUnavailable
+                    ? Colors.grey[100]
+                    : isSelected
+                    ? AppColors.darkNavy
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
-                  onTap: () => onTimeSlotChanged(time),
+                  onTap: isUnavailable ? null : () => onTimeSlotChanged(time),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     width: 85,
@@ -122,7 +141,9 @@ class BarberScheduleTab extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected
+                        color: isUnavailable
+                            ? Colors.grey[200]!
+                            : isSelected
                             ? AppColors.darkNavy
                             : Colors.grey[300]!,
                       ),
@@ -131,10 +152,17 @@ class BarberScheduleTab extends StatelessWidget {
                     child: Text(
                       time,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.darkNavy,
+                        color: isUnavailable
+                            ? Colors.grey[400]
+                            : isSelected
+                            ? Colors.white
+                            : AppColors.darkNavy,
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.w500,
+                        decoration: isUnavailable
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
                     ),
                   ),

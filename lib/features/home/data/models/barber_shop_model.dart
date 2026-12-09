@@ -1,5 +1,7 @@
 import 'package:barber_flow/features/barber/data/models/time_block_model.dart';
+import 'package:barber_flow/features/barber/data/models/working_hours_model.dart';
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
@@ -83,6 +85,7 @@ class BarberShopModel {
             .toList()
         : const <TimeBlockEntity>[];
 
+    final parsedWorkingHours = _parseWorkingHours(map['workingHours']);
     final timeSlots = _generateTimeSlots(map['workingHours']);
 
     return BarberShop(
@@ -114,8 +117,33 @@ class BarberShopModel {
       services: services,
       reviews: const [],
       availableTimeSlots: timeSlots,
+      workingHours: parsedWorkingHours,
       timeBlocks: timeBlocks,
     );
+  }
+
+  static Map<String, DayWorkingHours> _parseWorkingHours(
+    dynamic rawWorkingHours,
+  ) {
+    if (rawWorkingHours is! Map) return const {};
+    final parsed = <String, DayWorkingHours>{};
+    for (final key in DayWorkingHours.orderedDayKeys) {
+      final rawDay = rawWorkingHours[key];
+      if (rawDay is Map) {
+        final model = DayWorkingHoursModel.fromMap(
+          Map<String, dynamic>.from(rawDay),
+        );
+        parsed[key] = DayWorkingHours(
+          isOpen: model.isOpen,
+          openTime: model.openTime,
+          closeTime: model.closeTime,
+          hasBreak: model.hasBreak,
+          breakStart: model.breakStart,
+          breakEnd: model.breakEnd,
+        );
+      }
+    }
+    return parsed;
   }
 
   static List<String> _generateTimeSlots(dynamic rawWorkingHours) {

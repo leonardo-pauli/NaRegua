@@ -1,4 +1,5 @@
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'barber_service.dart';
 import 'barber_review.dart';
 import 'team_member.dart';
@@ -26,6 +27,7 @@ class BarberShop {
   final List<BarberService> services;
   final List<BarberReview> reviews;
   final List<String> availableTimeSlots;
+  final Map<String, DayWorkingHours> workingHours;
   final List<TimeBlockEntity> timeBlocks;
 
   const BarberShop({
@@ -51,6 +53,55 @@ class BarberShop {
     required this.services,
     required this.reviews,
     required this.availableTimeSlots,
+    this.workingHours = const {},
     this.timeBlocks = const [],
   });
+
+  bool isOpenOnDate(DateTime date) {
+    if (workingHours.isEmpty) return availableTimeSlots.isNotEmpty;
+    final key = DayWorkingHours.keyForWeekday(date.weekday);
+    return workingHours[key]?.isOpen ?? false;
+  }
+
+  List<String> slotsForDate(DateTime date, {int intervalMinutes = 30}) {
+    if (workingHours.isEmpty) return availableTimeSlots;
+    final key = DayWorkingHours.keyForWeekday(date.weekday);
+    final day = workingHours[key];
+    if (day == null || !day.isOpen) return const [];
+
+    final startMinutes = _toMinutes(day.openTime);
+    final endMinutes = _toMinutes(day.closeTime);
+    if (startMinutes == null ||
+        endMinutes == null ||
+        endMinutes <= startMinutes) {
+      return const [];
+    }
+
+    final breakStart = day.hasBreak ? _toMinutes(day.breakStart) : null;
+    final breakEnd = day.hasBreak ? _toMinutes(day.breakEnd) : null;
+
+    final slots = <String>[];
+    for (int m = startMinutes; m < endMinutes; m += intervalMinutes) {
+      if (breakStart != null &&
+          breakEnd != null &&
+          m >= breakStart &&
+          m < breakEnd) {
+        continue;
+      }
+      final h = (m ~/ 60).toString().padLeft(2, '0');
+      final min = (m % 60).toString().padLeft(2, '0');
+      slots.add('$h:$min');
+    }
+    return slots;
+  }
+
+  static int? _toMinutes(String value) {
+    final parts = value.trim().split(':');
+    if (parts.length != 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return h * 60 + m;
+  }
 }
