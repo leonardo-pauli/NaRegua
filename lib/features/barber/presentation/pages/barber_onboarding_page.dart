@@ -50,6 +50,8 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
   );
 
   bool _isSoloBarber = true;
+  double? _latitude;
+  double? _longitude;
   final Set<String> _selectedCategories = {'Corte', 'Barba'};
   Map<String, DayWorkingHours> _workingHours = DayWorkingHours.defaultSchedule();
 
@@ -139,6 +141,8 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
       neighborhood: _neighborhoodController.text.trim(),
       city: _cityController.text.trim(),
       cep: _cepController.text.trim(),
+      latitude: _latitude,
+      longitude: _longitude,
       isSoloBarber: _isSoloBarber,
       isOpen: true,
       onboardingCompleted: true,
@@ -259,6 +263,14 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
           imageUrlController: _imageUrlController,
           phoneFormatter: _phoneFormatter,
           cepFormatter: _cepFormatter,
+          latitude: _latitude,
+          longitude: _longitude,
+          onCoordinatesChanged: (lat, lng) {
+            setState(() {
+              _latitude = lat;
+              _longitude = lng;
+            });
+          },
         );
       default:
         return OnboardingStepHours(

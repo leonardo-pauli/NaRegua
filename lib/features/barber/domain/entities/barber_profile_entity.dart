@@ -16,6 +16,8 @@ class BarberProfileEntity extends Equatable {
   final String neighborhood;
   final String city;
   final String cep;
+  final double? latitude;
+  final double? longitude;
   final bool isSoloBarber;
   final bool isOpen;
   final bool onboardingCompleted;
@@ -39,6 +41,8 @@ class BarberProfileEntity extends Equatable {
     this.neighborhood = '',
     this.city = '',
     this.cep = '',
+    this.latitude,
+    this.longitude,
     this.isSoloBarber = true,
     this.isOpen = true,
     this.onboardingCompleted = false,
@@ -106,6 +110,8 @@ class BarberProfileEntity extends Equatable {
     String? neighborhood,
     String? city,
     String? cep,
+    double? latitude,
+    double? longitude,
     bool? isSoloBarber,
     bool? isOpen,
     bool? onboardingCompleted,
@@ -129,6 +135,8 @@ class BarberProfileEntity extends Equatable {
       neighborhood: neighborhood ?? this.neighborhood,
       city: city ?? this.city,
       cep: cep ?? this.cep,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       isSoloBarber: isSoloBarber ?? this.isSoloBarber,
       isOpen: isOpen ?? this.isOpen,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -155,6 +163,8 @@ class BarberProfileEntity extends Equatable {
     neighborhood,
     city,
     cep,
+    latitude,
+    longitude,
     isSoloBarber,
     isOpen,
     onboardingCompleted,

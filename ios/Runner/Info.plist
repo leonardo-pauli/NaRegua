@@ -30,6 +30,8 @@
 	<string>Precisamos de acesso à câmera para fotografar sua barbearia, serviços ou perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Precisamos de acesso à galeria para selecionar fotos da sua barbearia, serviços ou perfil.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Usamos sua localização para mostrar barbearias próximas e calcular a distância até você.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

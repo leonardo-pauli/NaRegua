@@ -45,6 +45,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   );
 
   late bool _isSoloBarber;
+  double? _latitude;
+  double? _longitude;
   late Set<String> _selectedCategories;
   late Map<String, DayWorkingHours> _workingHours;
   bool _submitted = false;
@@ -70,6 +72,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     );
 
     _isSoloBarber = p.isSoloBarber;
+    _latitude = p.latitude;
+    _longitude = p.longitude;
     _selectedCategories = Set<String>.from(p.categories);
     _workingHours = Map<String, DayWorkingHours>.from(p.workingHours);
   }
@@ -133,6 +137,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       neighborhood: _neighborhoodController.text.trim(),
       city: _cityController.text.trim(),
       cep: _cepController.text.trim(),
+      latitude: _latitude,
+      longitude: _longitude,
       isSoloBarber: _isSoloBarber,
       onboardingCompleted: true,
       categories: _selectedCategories.toList(),
@@ -218,6 +224,14 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           imageUrlController: _imageUrlController,
                           phoneFormatter: _phoneFormatter,
                           cepFormatter: _cepFormatter,
+                          latitude: _latitude,
+                          longitude: _longitude,
+                          onCoordinatesChanged: (lat, lng) {
+                            setState(() {
+                              _latitude = lat;
+                              _longitude = lng;
+                            });
+                          },
                         ),
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 28),

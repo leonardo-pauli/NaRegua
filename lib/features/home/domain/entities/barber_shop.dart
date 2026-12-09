@@ -63,6 +63,38 @@ class BarberShop {
     return workingHours[key]?.isOpen ?? false;
   }
 
+  BarberShop copyWithDistance({
+    required double distanceKm,
+    required String distance,
+  }) {
+    return BarberShop(
+      id: id,
+      name: name,
+      subtitle: subtitle,
+      imageUrl: imageUrl,
+      address: address,
+      distance: distance,
+      distanceKm: distanceKm,
+      phoneNumber: phoneNumber,
+      latitude: latitude,
+      longitude: longitude,
+      rating: rating,
+      reviewsCount: reviewsCount,
+      isOpen: isOpen,
+      categories: categories,
+      aboutText: aboutText,
+      weekdayHours: weekdayHours,
+      weekendHours: weekendHours,
+      isSoloBarber: isSoloBarber,
+      team: team,
+      services: services,
+      reviews: reviews,
+      availableTimeSlots: availableTimeSlots,
+      workingHours: workingHours,
+      timeBlocks: timeBlocks,
+    );
+  }
+
   List<String> slotsForDate(DateTime date, {int intervalMinutes = 30}) {
     if (workingHours.isEmpty) return availableTimeSlots;
     final key = DayWorkingHours.keyForWeekday(date.weekday);
