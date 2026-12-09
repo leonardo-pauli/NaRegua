@@ -1,4 +1,3 @@
-import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -32,7 +31,6 @@ class ImageUploadField extends StatefulWidget {
 
 class _ImageUploadFieldState extends State<ImageUploadField> {
   bool _isUploading = false;
-  bool _showUrlField = false;
 
   void _onControllerChanged() {
     if (mounted) setState(() {});
@@ -147,33 +145,13 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              widget.label,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
-              ),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _showUrlField = !_showUrlField),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-              ),
-              child: Text(
-                _showUrlField ? 'Ocultar URL' : 'Ou colar URL',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryOrange,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          widget.label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textDark,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -243,15 +221,6 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
             ),
           ],
         ),
-        if (_showUrlField) ...[
-          const SizedBox(height: 12),
-          CustomTextField(
-            label: 'URL da imagem',
-            hintText: 'https://...',
-            controller: widget.controller,
-            keyboardType: TextInputType.url,
-          ),
-        ],
       ],
     );
   }

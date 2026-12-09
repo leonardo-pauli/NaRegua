@@ -44,6 +44,7 @@ void main() {
     );
 
     expect(find.text('Enviar foto'), findsOneWidget);
+    expect(find.text('Ou colar URL'), findsNothing);
 
     await tester.tap(find.text('Enviar foto'));
     await tester.pumpAndSettle();
@@ -62,5 +63,6 @@ void main() {
 
     expect(controller.text, isEmpty);
     expect(find.text('Enviar foto'), findsOneWidget);
+    expect(find.text('Ou colar URL'), findsNothing);
   });
 }

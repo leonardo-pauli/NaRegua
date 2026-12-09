@@ -5,6 +5,10 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
+typedef CepLookupFn = Future<CepAddress?> Function(String digits);
+typedef AddressGeocodeFn = Future<({double latitude, double longitude})?>
+    Function(String address);
+
 class OnboardingStepAddress extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController phoneController;
@@ -18,6 +22,8 @@ class OnboardingStepAddress extends StatefulWidget {
   final double? latitude;
   final double? longitude;
   final void Function(double lat, double lng)? onCoordinatesChanged;
+  final CepLookupFn? cepLookup;
+  final AddressGeocodeFn? addressGeocoder;
 
   const OnboardingStepAddress({
     super.key,
@@ -33,6 +39,8 @@ class OnboardingStepAddress extends StatefulWidget {
     this.latitude,
     this.longitude,
     this.onCoordinatesChanged,
+    this.cepLookup,
+    this.addressGeocoder,
   });
 
   @override
@@ -41,26 +49,67 @@ class OnboardingStepAddress extends StatefulWidget {
 
 class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
   bool _isFetchingCep = false;
-  bool _isFetchingGps = false;
+  String _lastLookedUpCep = '';
 
-  Future<void> _lookupCep() async {
-    final digits = widget.cepController.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.length != 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Digite um CEP completo com 8 dígitos.')),
-      );
+  @override
+  void initState() {
+    super.initState();
+    final initialDigits = _extractDigits(widget.cepController.text);
+    if (initialDigits.length == 8) {
+      _lastLookedUpCep = initialDigits;
+    }
+    widget.cepController.addListener(_onCepChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant OnboardingStepAddress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cepController != widget.cepController) {
+      oldWidget.cepController.removeListener(_onCepChanged);
+      widget.cepController.addListener(_onCepChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.cepController.removeListener(_onCepChanged);
+    super.dispose();
+  }
+
+  String _extractDigits(String text) => text.replaceAll(RegExp(r'\D'), '');
+
+  void _onCepChanged() {
+    final digits = _extractDigits(widget.cepController.text);
+    if (digits.length < 8) {
+      _lastLookedUpCep = '';
+      return;
+    }
+    if (digits.length == 8 && digits != _lastLookedUpCep) {
+      _lastLookedUpCep = digits;
+      _lookupCep(digits);
+    }
+  }
+
+  Future<void> _lookupCep(String digits) async {
+    setState(() => _isFetchingCep = true);
+    final lookup = widget.cepLookup ?? LocationService.fetchAddressByCep;
+    final result = await lookup(digits);
+    if (!mounted) return;
+
+    // Ignore stale response if user changed the CEP while fetching.
+    if (_extractDigits(widget.cepController.text) != digits) {
+      setState(() => _isFetchingCep = false);
       return;
     }
 
-    setState(() => _isFetchingCep = true);
-    final result = await LocationService.fetchAddressByCep(digits);
-    if (!mounted) return;
     setState(() => _isFetchingCep = false);
 
     if (result == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('CEP não encontrado. Preencha o endereço manualmente.'),
+          content: const Text(
+            'CEP não encontrado. Preencha o endereço manualmente.',
+          ),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -83,44 +132,16 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
       result.cityWithUf,
       'Brasil',
     ].where((p) => p.isNotEmpty).join(', ');
-    final coords = await LocationService.instance.geocodeAddress(fullAddress);
+    final geocoder =
+        widget.addressGeocoder ?? LocationService.instance.geocodeAddress;
+    final coords = await geocoder(fullAddress);
     if (coords != null && mounted) {
       widget.onCoordinatesChanged?.call(coords.latitude, coords.longitude);
     }
   }
 
-  Future<void> _useCurrentGps() async {
-    setState(() => _isFetchingGps = true);
-    final loc = await LocationService.instance.requestAndFetchCurrentLocation();
-    if (!mounted) return;
-    setState(() => _isFetchingGps = false);
-
-    if (loc == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Não foi possível obter o GPS. Verifique as permissões de localização.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
-      return;
-    }
-
-    widget.onCoordinatesChanged?.call(loc.latitude, loc.longitude);
-    if (widget.cityController.text.trim().isEmpty &&
-        loc.cityLabel.trim().isNotEmpty) {
-      widget.cityController.text = loc.cityLabel;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Localização GPS capturada com sucesso!')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final hasCoords = widget.latitude != null && widget.longitude != null;
-
     return Form(
       key: widget.formKey,
       child: Column(
@@ -160,50 +181,27 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
             },
           ),
           const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  label: 'CEP (opcional)',
-                  hintText: '00000-000',
-                  controller: widget.cepController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [widget.cepFormatter],
-                  prefixIcon: const Icon(
-                    Icons.pin_drop_outlined,
-                    color: AppColors.primaryOrange,
-                    size: 22,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 54,
-                child: OutlinedButton(
-                  onPressed: _isFetchingCep ? null : _lookupCep,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.darkNavy,
-                    side: const BorderSide(color: AppColors.darkNavy),
-                    minimumSize: const Size(0, 54),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+          CustomTextField(
+            label: 'CEP (opcional)',
+            hintText: '00000-000',
+            controller: widget.cepController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [widget.cepFormatter],
+            prefixIcon: const Icon(
+              Icons.pin_drop_outlined,
+              color: AppColors.primaryOrange,
+              size: 22,
+            ),
+            suffixIcon: _isFetchingCep
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                  ),
-                  child: _isFetchingCep
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text(
-                          'Buscar CEP',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                ),
-              ),
-            ],
+                  )
+                : null,
           ),
           const SizedBox(height: 18),
           CustomTextField(
@@ -249,51 +247,6 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
               }
               return null;
             },
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _isFetchingGps ? null : _useCurrentGps,
-              icon: _isFetchingGps
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(
-                      hasCoords
-                          ? Icons.check_circle_outline
-                          : Icons.my_location_rounded,
-                      size: 18,
-                      color: hasCoords
-                          ? Colors.green.shade700
-                          : AppColors.darkNavy,
-                    ),
-              label: Text(
-                hasCoords
-                    ? 'Localização GPS salva (atualizar)'
-                    : 'Usar minha localização atual (GPS)',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: hasCoords
-                      ? Colors.green.shade700
-                      : AppColors.darkNavy,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(
-                  color: hasCoords
-                      ? Colors.green.shade600
-                      : AppColors.darkNavy,
-                ),
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
           ),
           const SizedBox(height: 18),
           ImageUploadField(

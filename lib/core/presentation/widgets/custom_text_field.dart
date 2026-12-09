@@ -11,6 +11,7 @@ class CustomTextField extends StatefulWidget {
   final bool isPassword;
   final TextInputType keyboardType;
   final Widget? prefixIcon;
+  final Widget? suffixIcon;
   final String? Function(String?)? validator;
   final List<TextInputFormatter>? inputFormatters;
 
@@ -22,6 +23,7 @@ class CustomTextField extends StatefulWidget {
     this.isPassword = false,
     this.keyboardType = TextInputType.text,
     this.prefixIcon,
+    this.suffixIcon,
     this.validator,
     this.inputFormatters,
   });
@@ -82,7 +84,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                         setState(() => _obscureText = !_obscureText),
                     splashRadius: 20,
                   )
-                : null,
+                : widget.suffixIcon,
           ),
         ),
       ],
