@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
@@ -132,6 +133,13 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         newDate: _selectedDate,
         newTime: _selectedTime!,
       );
+      await NotificationService.instance.scheduleAppointmentReminder(
+        appointmentId: widget.booking.id,
+        barberShopName: widget.booking.barberShop.name,
+        scheduledDate: _selectedDate,
+        scheduledTime: _selectedTime!,
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Agendamento remarcado com sucesso!')),
       );

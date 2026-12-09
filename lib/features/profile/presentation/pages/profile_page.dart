@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -127,14 +128,36 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   if (isAuthenticated) ...[
-                    _buildSettingTile(
-                      title: 'Notificações',
-                      trailing: Switch(
-                        value: true,
-                        onChanged: (val) {},
-                        activeThumbColor: AppColors.white,
-                        activeTrackColor: AppColors.darkNavy,
-                      ),
+                    ValueListenableBuilder<bool>(
+                      valueListenable:
+                          NotificationService.instance.notificationsEnabled,
+                      builder: (context, isEnabled, _) {
+                        return _buildSettingTile(
+                          title: 'Notificações',
+                          trailing: Switch(
+                            value: isEnabled,
+                            onChanged: (val) async {
+                              await NotificationService.instance
+                                  .setNotificationsEnabled(
+                                    uid: state.user.uid,
+                                    enabled: val,
+                                  );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    val
+                                        ? 'Notificações ativadas!'
+                                        : 'Notificações desativadas.',
+                                  ),
+                                ),
+                              );
+                            },
+                            activeThumbColor: AppColors.white,
+                            activeTrackColor: AppColors.darkNavy,
+                          ),
+                        );
+                      },
                     ),
                     const Divider(height: 1),
                     _buildSettingTile(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -177,6 +178,15 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     }
 
     bookingStore.addBooking(widget.booking);
+    if (widget.booking.selectedDate != null &&
+        widget.booking.selectedTime != null) {
+      await NotificationService.instance.scheduleAppointmentReminder(
+        appointmentId: widget.booking.id,
+        barberShopName: widget.booking.barberShop.name,
+        scheduledDate: widget.booking.selectedDate!,
+        scheduledTime: widget.booking.selectedTime!,
+      );
+    }
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 

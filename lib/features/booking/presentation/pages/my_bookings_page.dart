@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
@@ -50,6 +51,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
             onPressed: () async {
               bookingStore.cancelBooking(booking.id);
               Navigator.pop(context);
+              await NotificationService.instance.cancelAppointmentReminder(
+                booking.id,
+              );
               if (sl.isRegistered<UpdateAppointmentStatus>()) {
                 await sl<UpdateAppointmentStatus>()(
                   UpdateAppointmentStatusParams(

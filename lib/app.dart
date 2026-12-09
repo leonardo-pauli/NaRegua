@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/constants/app_constants.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
@@ -39,10 +40,12 @@ class App extends StatelessWidget {
         child: BlocListener<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthSuccess && state is! AuthProfileUpdated) {
+              NotificationService.instance.syncUserSession(state.user.uid);
               AppRouter.navigatorKey.currentState?.popUntil(
                 (route) => !_authRoutes.contains(route.settings.name),
               );
             } else if (state is AuthUnauthenticated) {
+              NotificationService.instance.clearUserSession();
               context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
             }
           },
