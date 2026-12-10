@@ -1,8 +1,11 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,6 +18,19 @@ class BarberFinancialPage extends StatefulWidget {
 
 class _BarberFinancialPageState extends State<BarberFinancialPage> {
   FinancialPeriod _selectedPeriod = FinancialPeriod.today;
+  String? _selectedProfessional;
+
+  List<ShopTeamMemberEntity> _resolveTeam(BuildContext context) {
+    try {
+      final shopState = context.watch<BarberShopBloc>().state;
+      if (shopState is BarberShopLoaded) {
+        return shopState.profile.team;
+      }
+    } catch (_) {
+      // BarberShopBloc may not be provided in isolated widget tests.
+    }
+    return const [];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,15 +65,24 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
             );
           }
 
+          final team = _resolveTeam(context);
           final summary = FinancialSummaryCalculator.calculate(
             state.allAppointments,
             period: _selectedPeriod,
+            team: team,
+            professionalFilter: _selectedProfessional,
           );
+          final showTeamCommissions =
+              team.isNotEmpty && summary.professionalCommissions.isNotEmpty;
 
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
               _buildPeriodSelector(),
+              if (team.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _buildProfessionalSelector(team),
+              ],
               const SizedBox(height: 16),
               _buildHeroRevenueCard(summary),
               const SizedBox(height: 16),
@@ -66,6 +91,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
               _buildSevenDayChart(summary.lastSevenDays),
               const SizedBox(height: 20),
               _buildPaymentBreakdownCard(summary),
+              if (showTeamCommissions) ...[
+                const SizedBox(height: 20),
+                _buildCommissionsCard(summary),
+              ],
               const SizedBox(height: 20),
               const Text(
                 'Extrato de Atendimentos Concluídos',
@@ -114,6 +143,242 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildProfessionalSelector(List<ShopTeamMemberEntity> team) {
+    final names = team.map((m) => m.name.trim()).where((n) => n.isNotEmpty).toSet().toList();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: const Text('Todos'),
+              selected: _selectedProfessional == null,
+              selectedColor: AppColors.primaryOrange,
+              labelStyle: TextStyle(
+                color: _selectedProfessional == null
+                    ? AppColors.white
+                    : AppColors.textDark,
+                fontWeight: FontWeight.w600,
+              ),
+              backgroundColor: AppColors.white,
+              onSelected: (_) => setState(() => _selectedProfessional = null),
+            ),
+          ),
+          ...names.map((name) {
+            final selected = _selectedProfessional == name;
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(name),
+                selected: selected,
+                selectedColor: AppColors.primaryOrange,
+                labelStyle: TextStyle(
+                  color: selected ? AppColors.white : AppColors.textDark,
+                  fontWeight: FontWeight.w600,
+                ),
+                backgroundColor: AppColors.white,
+                onSelected: (_) =>
+                    setState(() => _selectedProfessional = name),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommissionsCard(FinancialSummaryEntity summary) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.groups_outlined,
+                color: AppColors.primaryOrange,
+                size: 20,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'Comissões por Profissional',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Total de repasses',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGray,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        FinancialSummaryEntity.formatCurrency(
+                          summary.totalCommissionPayout,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryOrange,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Líquido da barbearia',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGray,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        FinancialSummaryEntity.formatCurrency(
+                          summary.shopNetRevenue,
+                        ),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green.shade800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ...summary.professionalCommissions.map((item) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.inputFill,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                item.professionalName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: AppColors.darkNavy,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkNavy.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                item.formattedPercent,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.darkNavy,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${item.completedCount} ${item.completedCount == 1 ? 'atendimento' : 'atendimentos'} • Bruto: ${FinancialSummaryEntity.formatCurrency(item.grossRevenue)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textGray,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        FinancialSummaryEntity.formatCurrency(
+                          item.commissionAmount,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryOrange,
+                        ),
+                      ),
+                      Text(
+                        'Casa: ${FinancialSummaryEntity.formatCurrency(item.shopNetAmount)}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGray,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
       ),
     );
   }

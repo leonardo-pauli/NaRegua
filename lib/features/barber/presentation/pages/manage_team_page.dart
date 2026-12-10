@@ -350,7 +350,7 @@ class _TeamMemberCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  member.role,
+                  '${member.role} • Comissão: ${member.formattedCommission}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textGray,

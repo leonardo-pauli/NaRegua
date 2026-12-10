@@ -7,6 +7,7 @@ class ShopTeamMemberEntity extends Equatable {
   final double rating;
   final String imageUrl;
   final bool isActive;
+  final double commissionPercent;
 
   const ShopTeamMemberEntity({
     required this.id,
@@ -15,7 +16,15 @@ class ShopTeamMemberEntity extends Equatable {
     this.rating = 5.0,
     this.imageUrl = '',
     this.isActive = true,
+    this.commissionPercent = 50.0,
   });
+
+  String get formattedCommission {
+    final rounded = commissionPercent == commissionPercent.roundToDouble()
+        ? commissionPercent.toStringAsFixed(0)
+        : commissionPercent.toStringAsFixed(1);
+    return '$rounded%';
+  }
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -31,6 +40,7 @@ class ShopTeamMemberEntity extends Equatable {
     double? rating,
     String? imageUrl,
     bool? isActive,
+    double? commissionPercent,
   }) {
     return ShopTeamMemberEntity(
       id: id ?? this.id,
@@ -39,9 +49,18 @@ class ShopTeamMemberEntity extends Equatable {
       rating: rating ?? this.rating,
       imageUrl: imageUrl ?? this.imageUrl,
       isActive: isActive ?? this.isActive,
+      commissionPercent: commissionPercent ?? this.commissionPercent,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, role, rating, imageUrl, isActive];
+  List<Object?> get props => [
+    id,
+    name,
+    role,
+    rating,
+    imageUrl,
+    isActive,
+    commissionPercent,
+  ];
 }

@@ -15,9 +15,12 @@ class TeamMemberFormSheet extends StatefulWidget {
 }
 
 class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
+  static const List<double> _commissionPresets = [30, 40, 50, 60, 70];
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _roleController;
+  late final TextEditingController _commissionController;
   late final TextEditingController _imageUrlController;
   late bool _isActive;
 
@@ -27,6 +30,12 @@ class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
     final m = widget.initialMember;
     _nameController = TextEditingController(text: m?.name ?? '');
     _roleController = TextEditingController(text: m?.role ?? 'Barbeiro');
+    final initialCommission = m?.commissionPercent ?? 50.0;
+    _commissionController = TextEditingController(
+      text: initialCommission == initialCommission.roundToDouble()
+          ? initialCommission.toStringAsFixed(0)
+          : initialCommission.toStringAsFixed(1),
+    );
     _imageUrlController = TextEditingController(text: m?.imageUrl ?? '');
     _isActive = m?.isActive ?? true;
   }
@@ -35,12 +44,21 @@ class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
   void dispose() {
     _nameController.dispose();
     _roleController.dispose();
+    _commissionController.dispose();
     _imageUrlController.dispose();
     super.dispose();
   }
 
+  double? _parseCommission(String raw) {
+    final normalized = raw.trim().replaceAll('%', '').replaceAll(',', '.');
+    return double.tryParse(normalized);
+  }
+
   void _onSubmit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final commission = (_parseCommission(_commissionController.text) ?? 50.0)
+        .clamp(0.0, 100.0);
 
     final member = ShopTeamMemberEntity(
       id: widget.initialMember?.id ??
@@ -50,6 +68,7 @@ class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
       rating: widget.initialMember?.rating ?? 5.0,
       imageUrl: _imageUrlController.text.trim(),
       isActive: _isActive,
+      commissionPercent: commission,
     );
 
     Navigator.pop(context, member);
@@ -124,6 +143,52 @@ class _TeamMemberFormSheetState extends State<TeamMemberFormSheet> {
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: 14),
+                CustomTextField(
+                  label: 'Comissão do profissional (%)',
+                  hintText: 'Ex: 50',
+                  controller: _commissionController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.percent_rounded,
+                    color: AppColors.primaryOrange,
+                    size: 20,
+                  ),
+                  validator: (value) {
+                    final parsed = _parseCommission(value ?? '');
+                    if (parsed == null || parsed < 0 || parsed > 100) {
+                      return 'Informe um percentual entre 0 e 100';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: _commissionPresets.map((pct) {
+                    final current = _parseCommission(_commissionController.text);
+                    final selected = current == pct;
+                    return ChoiceChip(
+                      label: Text('${pct.toStringAsFixed(0)}%'),
+                      selected: selected,
+                      selectedColor: AppColors.darkNavy,
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: selected ? AppColors.white : AppColors.textDark,
+                      ),
+                      backgroundColor: AppColors.inputFill,
+                      onSelected: (_) {
+                        setState(() {
+                          _commissionController.text = pct.toStringAsFixed(0);
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
                 const SizedBox(height: 14),
                 ImageUploadField(
