@@ -3,8 +3,10 @@ import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BarberShopProfilePage extends StatelessWidget {
   final BarberProfileEntity profile;
@@ -279,15 +281,36 @@ class BarberShopProfilePage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _QuickManageCard(
-          icon: Icons.event_busy_outlined,
-          title: 'Folgas e Bloqueios',
-          subtitle: upcomingBlocksCount == 0
-              ? 'Nenhum bloqueio futuro'
-              : '$upcomingBlocksCount ${upcomingBlocksCount == 1 ? 'bloqueio ativo' : 'bloqueios ativos'}',
-          onTap: () {
-            Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
-          },
+        Row(
+          children: [
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.event_busy_outlined,
+                title: 'Bloqueios',
+                subtitle: upcomingBlocksCount == 0
+                    ? 'Nenhum futuro'
+                    : '$upcomingBlocksCount ${upcomingBlocksCount == 1 ? 'ativo' : 'ativos'}',
+                onTap: () {
+                  Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.people_outline_rounded,
+                title: 'Clientes',
+                subtitle: 'Histórico e notas',
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRouter.barberClients,
+                    arguments: context.read<BarberAgendaBloc>(),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );

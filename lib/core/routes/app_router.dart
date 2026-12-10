@@ -9,6 +9,7 @@ import 'package:barber_flow/features/auth/presentation/pages/phone_login_page.da
 import 'package:barber_flow/core/presentation/widgets/role_shell_page.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/pages/barber_clients_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_financial_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_services_page.dart';
@@ -64,6 +65,7 @@ class AppRouter {
   static const String barberManageTeam = '/barber_manage_team';
   static const String barberManageTimeBlocks = '/barber_manage_time_blocks';
   static const String barberFinancial = '/barber_financial';
+  static const String barberClients = '/barber_clients';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -175,6 +177,14 @@ class AppRouter {
           builder: (_) => BlocProvider.value(
             value: agendaBloc,
             child: const BarberFinancialPage(),
+          ),
+        );
+      case barberClients:
+        final agendaBloc = settings.arguments as BarberAgendaBloc;
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: agendaBloc,
+            child: const BarberClientsPage(),
           ),
         );
       // Outras rotas serão adicionadas conforme features forem implementadas

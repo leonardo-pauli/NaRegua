@@ -26,6 +26,7 @@ class BarberProfileEntity extends Equatable {
   final List<ShopServiceEntity> services;
   final List<ShopTeamMemberEntity> team;
   final List<TimeBlockEntity> timeBlocks;
+  final Map<String, String> clientNotes;
   final double rating;
   final int reviewsCount;
 
@@ -51,6 +52,7 @@ class BarberProfileEntity extends Equatable {
     this.services = const [],
     this.team = const [],
     this.timeBlocks = const [],
+    this.clientNotes = const {},
     this.rating = 0.0,
     this.reviewsCount = 0,
   });
@@ -120,6 +122,7 @@ class BarberProfileEntity extends Equatable {
     List<ShopServiceEntity>? services,
     List<ShopTeamMemberEntity>? team,
     List<TimeBlockEntity>? timeBlocks,
+    Map<String, String>? clientNotes,
     double? rating,
     int? reviewsCount,
   }) {
@@ -145,6 +148,7 @@ class BarberProfileEntity extends Equatable {
       services: services ?? this.services,
       team: team ?? this.team,
       timeBlocks: timeBlocks ?? this.timeBlocks,
+      clientNotes: clientNotes ?? this.clientNotes,
       rating: rating ?? this.rating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
     );
@@ -173,6 +177,7 @@ class BarberProfileEntity extends Equatable {
     services,
     team,
     timeBlocks,
+    clientNotes,
     rating,
     reviewsCount,
   ];

@@ -93,6 +93,20 @@ class BarberDashboardPage extends StatelessWidget {
                         onPressed: () {
                           Navigator.pushNamed(
                             context,
+                            AppRouter.barberClients,
+                            arguments: context.read<BarberAgendaBloc>(),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.people_outline_rounded,
+                          color: AppColors.white,
+                        ),
+                        tooltip: 'Meus clientes',
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
                             AppRouter.barberEditShop,
                             arguments: currentProfile,
                           );

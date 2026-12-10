@@ -31,6 +31,7 @@ class BarberProfileModel extends BarberProfileEntity {
     super.services,
     super.team,
     super.timeBlocks,
+    super.clientNotes,
     super.rating,
     super.reviewsCount,
   });
@@ -58,6 +59,7 @@ class BarberProfileModel extends BarberProfileEntity {
       services: entity.services,
       team: entity.team,
       timeBlocks: entity.timeBlocks,
+      clientNotes: entity.clientNotes,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -133,6 +135,18 @@ class BarberProfileModel extends BarberProfileEntity {
             .toList()
         : const <TimeBlockEntity>[];
 
+    final rawClientNotes = map['clientNotes'];
+    final clientNotes = <String, String>{};
+    if (rawClientNotes is Map) {
+      rawClientNotes.forEach((key, value) {
+        final k = key.toString().trim();
+        final v = value?.toString().trim() ?? '';
+        if (k.isNotEmpty && v.isNotEmpty) {
+          clientNotes[k] = v;
+        }
+      });
+    }
+
     final resolvedId =
         (map['id'] as String?) ?? documentId ?? (map['ownerId'] as String? ?? '');
     final resolvedOwnerId = (map['ownerId'] as String?) ?? resolvedId;
@@ -159,6 +173,7 @@ class BarberProfileModel extends BarberProfileEntity {
       services: services,
       team: team,
       timeBlocks: timeBlocks,
+      clientNotes: clientNotes,
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -200,6 +215,7 @@ class BarberProfileModel extends BarberProfileEntity {
       'timeBlocks': timeBlocks
           .map((b) => TimeBlockModel.fromEntity(b).toMap())
           .toList(),
+      'clientNotes': clientNotes,
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,
       'rating': rating,
