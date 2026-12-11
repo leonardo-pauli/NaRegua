@@ -3,6 +3,7 @@ import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
+import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
@@ -88,6 +89,19 @@ class BarberDashboardPage extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          ShopShareHelper.showShareSheet(
+                            context,
+                            profile: currentProfile,
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.share_outlined,
+                          color: AppColors.white,
+                        ),
+                        tooltip: 'Compartilhar barbearia',
                       ),
                       IconButton(
                         onPressed: () {

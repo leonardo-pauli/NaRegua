@@ -3,6 +3,7 @@ import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
+import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -307,6 +308,38 @@ class BarberShopProfilePage extends StatelessWidget {
                     AppRouter.barberClients,
                     arguments: context.read<BarberAgendaBloc>(),
                   );
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.star_outline_rounded,
+                title: 'Avaliações',
+                subtitle: profile.reviewsCount > 0
+                    ? '${profile.rating.toStringAsFixed(1)} (${profile.reviewsCount})'
+                    : 'Ver e responder',
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRouter.barberReviews,
+                    arguments: profile,
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickManageCard(
+                icon: Icons.share_outlined,
+                title: 'Compartilhar',
+                subtitle: 'WhatsApp / Link',
+                onTap: () {
+                  ShopShareHelper.showShareSheet(context, profile: profile);
                 },
               ),
             ),

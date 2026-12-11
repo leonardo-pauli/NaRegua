@@ -98,6 +98,9 @@ class BarberShopModel {
             rating: (m['rating'] as num?)?.toDouble() ?? 5.0,
             comment: (m['comment'] as String? ?? '').trim(),
             authorImageUrl: (m['authorImageUrl'] as String? ?? '').trim(),
+            barberReply: (m['barberReply'] as String?)?.trim(),
+            barberReplyAt: m['barberReplyAt'] as String?,
+            createdAt: m['createdAt'] as String?,
           ),
         );
       }

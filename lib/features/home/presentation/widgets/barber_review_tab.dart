@@ -32,6 +32,7 @@ class BarberReviewTab extends StatelessWidget {
                 review.rating,
                 review.comment,
                 review.authorImageUrl,
+                barberReply: review.barberReply,
               ),
             ),
           ),
@@ -43,8 +44,10 @@ class BarberReviewTab extends StatelessWidget {
     String name,
     double rating,
     String review,
-    String imageUrl,
-  ) {
+    String imageUrl, {
+    String? barberReply,
+  }) {
+    final hasReply = (barberReply ?? '').trim().isNotEmpty;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -54,7 +57,8 @@ class BarberReviewTab extends StatelessWidget {
           backgroundImage: imageUrl.isNotEmpty
               ? CachedNetworkImageProvider(imageUrl)
               : null,
-          onBackgroundImageError: (exception, stackTrace) => {},
+          onBackgroundImageError:
+              imageUrl.isNotEmpty ? (exception, stackTrace) {} : null,
           child: imageUrl.isEmpty
               ? const Icon(Icons.person, color: AppColors.textLightGray)
               : null,
@@ -95,14 +99,54 @@ class BarberReviewTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                review,
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 13,
-                  height: 1.4,
+              if (review.trim().isNotEmpty)
+                Text(
+                  review,
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
-              ),
+              if (hasReply) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputFill,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border(
+                      left: BorderSide(
+                        color: AppColors.primaryOrange,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Resposta da barbearia',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        barberReply!.trim(),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textDark,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

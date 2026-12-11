@@ -11,6 +11,7 @@ import 'package:barber_flow/features/barber/domain/entities/barber_profile_entit
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_clients_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_financial_page.dart';
+import 'package:barber_flow/features/barber/presentation/pages/barber_reviews_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_services_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.dart';
@@ -66,6 +67,7 @@ class AppRouter {
   static const String barberManageTimeBlocks = '/barber_manage_time_blocks';
   static const String barberFinancial = '/barber_financial';
   static const String barberClients = '/barber_clients';
+  static const String barberReviews = '/barber_reviews';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -186,6 +188,11 @@ class AppRouter {
             value: agendaBloc,
             child: const BarberClientsPage(),
           ),
+        );
+      case barberReviews:
+        final profile = settings.arguments as BarberProfileEntity;
+        return MaterialPageRoute(
+          builder: (_) => BarberReviewsPage(profile: profile),
         );
       // Outras rotas serão adicionadas conforme features forem implementadas
       default:

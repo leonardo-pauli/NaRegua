@@ -1,5 +1,6 @@
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/utils/post_service_review_checker.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_review.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ReviewService {
@@ -78,6 +79,67 @@ class ReviewService {
     await _db.collection('appointments').doc(appointmentId).update({
       'reviewDismissed': true,
       'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Stream<List<BarberReview>> watchShopReviews(String barberShopId) {
+    return _db
+        .collection('barbers')
+        .doc(barberShopId)
+        .snapshots()
+        .map((snapshot) {
+          final rawReviews = snapshot.data()?['reviews'];
+          if (rawReviews is! List) return const <BarberReview>[];
+          return rawReviews.whereType<Map>().map((item) {
+            final m = Map<String, dynamic>.from(item);
+            return BarberReview(
+              id: m['id'] as String? ?? '',
+              authorName: (m['authorName'] as String? ?? 'Cliente').trim(),
+              rating: (m['rating'] as num?)?.toDouble() ?? 5.0,
+              comment: (m['comment'] as String? ?? '').trim(),
+              authorImageUrl: (m['authorImageUrl'] as String? ?? '').trim(),
+              barberReply: (m['barberReply'] as String?)?.trim(),
+              barberReplyAt: m['barberReplyAt'] as String?,
+              createdAt: m['createdAt'] as String?,
+            );
+          }).toList();
+        });
+  }
+
+  Future<void> replyToReview({
+    required String barberShopId,
+    required String reviewId,
+    required String reply,
+  }) async {
+    final shopRef = _db.collection('barbers').doc(barberShopId);
+    final trimmedReply = reply.trim();
+
+    await _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(shopRef);
+      if (!snapshot.exists) return;
+
+      final data = snapshot.data() ?? const <String, dynamic>{};
+      final rawReviews = data['reviews'];
+      if (rawReviews is! List) return;
+
+      final updatedReviews = rawReviews.whereType<Map>().map((item) {
+        final m = Map<String, dynamic>.from(item);
+        if (m['id'] == reviewId) {
+          if (trimmedReply.isEmpty) {
+            m.remove('barberReply');
+            m.remove('barberReplyAt');
+          } else {
+            m['barberReply'] = trimmedReply;
+            m['barberReplyAt'] = DateTime.now().toIso8601String();
+          }
+        }
+        return m;
+      }).toList();
+
+      transaction.update(shopRef, {
+        'reviews': updatedReviews,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 }
