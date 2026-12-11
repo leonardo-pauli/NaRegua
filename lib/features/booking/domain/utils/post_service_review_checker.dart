@@ -28,7 +28,10 @@ class PostServiceReviewChecker {
   }) {
     DateTime? soonestEnd;
     for (final appointment in appointments) {
-      if (appointment.status == BookingStatus.cancelled) continue;
+      if (appointment.status == BookingStatus.cancelled ||
+          appointment.status == BookingStatus.noShow) {
+        continue;
+      }
       if (appointment.reviewed || appointment.reviewDismissed) continue;
       if (appointment.status == BookingStatus.completed) continue;
 

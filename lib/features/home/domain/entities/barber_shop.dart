@@ -29,6 +29,9 @@ class BarberShop {
   final List<String> availableTimeSlots;
   final Map<String, DayWorkingHours> workingHours;
   final List<TimeBlockEntity> timeBlocks;
+  final int cancellationPolicyHours;
+  final String pixKey;
+  final String pixHolderName;
 
   const BarberShop({
     required this.id,
@@ -55,7 +58,12 @@ class BarberShop {
     required this.availableTimeSlots,
     this.workingHours = const {},
     this.timeBlocks = const [],
+    this.cancellationPolicyHours = 2,
+    this.pixKey = '',
+    this.pixHolderName = '',
   });
+
+  bool get hasPixKey => pixKey.trim().isNotEmpty;
 
   bool isOpenOnDate(DateTime date) {
     if (workingHours.isEmpty) return availableTimeSlots.isNotEmpty;
@@ -92,6 +100,9 @@ class BarberShop {
       availableTimeSlots: availableTimeSlots,
       workingHours: workingHours,
       timeBlocks: timeBlocks,
+      cancellationPolicyHours: cancellationPolicyHours,
+      pixKey: pixKey,
+      pixHolderName: pixHolderName,
     );
   }
 

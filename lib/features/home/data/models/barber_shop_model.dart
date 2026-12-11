@@ -137,6 +137,10 @@ class BarberShopModel {
       availableTimeSlots: timeSlots,
       workingHours: parsedWorkingHours,
       timeBlocks: timeBlocks,
+      cancellationPolicyHours:
+          (map['cancellationPolicyHours'] as num?)?.toInt() ?? 2,
+      pixKey: (map['pixKey'] as String? ?? '').trim(),
+      pixHolderName: (map['pixHolderName'] as String? ?? '').trim(),
     );
   }
 

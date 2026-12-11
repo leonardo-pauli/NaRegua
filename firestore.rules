@@ -27,7 +27,8 @@ service cloud.firestore {
         'confirmed',
         'inProgress',
         'completed',
-        'cancelled'
+        'cancelled',
+        'noShow'
       ];
     }
 

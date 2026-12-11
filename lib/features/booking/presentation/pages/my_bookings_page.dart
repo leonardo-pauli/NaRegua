@@ -34,13 +34,40 @@ class _MyBookingsPageState extends State<MyBookingsPage>
   }
 
   void _onCancel(BuildContext context, BookingEntity booking) {
+    final minHours = booking.barberShop.cancellationPolicyHours;
+    if (!booking.canCancelWithPolicy(DateTime.now())) {
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text('Prazo de cancelamento encerrado'),
+          content: Text(
+            'Esta barbearia exige cancelamento com pelo menos ${minHours}h de antecedência. Entre em contato pelo WhatsApp para avisar o barbeiro.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Entendi'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    final policyHint = minHours > 0
+        ? ' Cancelamento gratuito até ${minHours}h antes do horário.'
+        : '';
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Cancelar Agendamento'),
-        content: const Text(
-          'Tem certeza de que deseja cancelar este agendamento? Cancelamento gratuito até 2h antes do horário.',
+        content: Text(
+          'Tem certeza de que deseja cancelar este agendamento?$policyHint',
         ),
         actions: [
           TextButton(

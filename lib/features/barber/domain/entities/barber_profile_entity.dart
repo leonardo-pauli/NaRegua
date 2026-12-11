@@ -27,6 +27,9 @@ class BarberProfileEntity extends Equatable {
   final List<ShopTeamMemberEntity> team;
   final List<TimeBlockEntity> timeBlocks;
   final Map<String, String> clientNotes;
+  final int cancellationPolicyHours;
+  final String pixKey;
+  final String pixHolderName;
   final double rating;
   final int reviewsCount;
 
@@ -53,6 +56,9 @@ class BarberProfileEntity extends Equatable {
     this.team = const [],
     this.timeBlocks = const [],
     this.clientNotes = const {},
+    this.cancellationPolicyHours = 2,
+    this.pixKey = '',
+    this.pixHolderName = '',
     this.rating = 0.0,
     this.reviewsCount = 0,
   });
@@ -123,6 +129,9 @@ class BarberProfileEntity extends Equatable {
     List<ShopTeamMemberEntity>? team,
     List<TimeBlockEntity>? timeBlocks,
     Map<String, String>? clientNotes,
+    int? cancellationPolicyHours,
+    String? pixKey,
+    String? pixHolderName,
     double? rating,
     int? reviewsCount,
   }) {
@@ -149,6 +158,10 @@ class BarberProfileEntity extends Equatable {
       team: team ?? this.team,
       timeBlocks: timeBlocks ?? this.timeBlocks,
       clientNotes: clientNotes ?? this.clientNotes,
+      cancellationPolicyHours:
+          cancellationPolicyHours ?? this.cancellationPolicyHours,
+      pixKey: pixKey ?? this.pixKey,
+      pixHolderName: pixHolderName ?? this.pixHolderName,
       rating: rating ?? this.rating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
     );
@@ -178,6 +191,9 @@ class BarberProfileEntity extends Equatable {
     team,
     timeBlocks,
     clientNotes,
+    cancellationPolicyHours,
+    pixKey,
+    pixHolderName,
     rating,
     reviewsCount,
   ];

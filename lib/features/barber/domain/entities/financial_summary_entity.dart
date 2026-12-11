@@ -183,12 +183,13 @@ class FinancialSummaryCalculator {
         completedRevenue += appt.totalPrice;
         completedCount++;
         completedList.add(appt);
-        if (appt.paymentMethod == 'app') {
+        if (appt.paymentMethod == 'app' || appt.paymentMethod == 'pix') {
           appPaymentRevenue += appt.totalPrice;
         } else {
           inPersonPaymentRevenue += appt.totalPrice;
         }
-      } else if (appt.status == BookingStatus.cancelled) {
+      } else if (appt.status == BookingStatus.cancelled ||
+          appt.status == BookingStatus.noShow) {
         cancelledCount++;
       } else if (appt.status.isActive) {
         projectedRevenue += appt.totalPrice;

@@ -6,6 +6,7 @@ import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:barber_flow/features/booking/presentation/widgets/pix_copy_card.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class BookingDetailsPage extends StatelessWidget {
@@ -95,7 +96,10 @@ class BookingDetailsPage extends StatelessWidget {
                             booking.barberShop.imageUrl,
                           )
                         : null,
-                    onBackgroundImageError: (_, _) => {},
+                    onBackgroundImageError:
+                        booking.barberShop.imageUrl.isNotEmpty
+                        ? (_, _) {}
+                        : null,
                     child: booking.barberShop.imageUrl.isEmpty
                         ? const Icon(
                             Icons.storefront,
@@ -224,13 +228,30 @@ class BookingDetailsPage extends StatelessWidget {
                     booking.status.label,
                     valueColor: booking.status == BookingStatus.cancelled
                         ? Colors.red
+                        : booking.status == BookingStatus.noShow
+                        ? Colors.brown
                         : Colors.green,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             if (booking.isActive) ...[
+              if (booking.paymentMethod == 'pix' &&
+                  booking.barberShop.hasPixKey) ...[
+                PixCopyCard(
+                  pixKey: booking.barberShop.pixKey,
+                  merchantName: booking.barberShop.pixHolderName.isNotEmpty
+                      ? booking.barberShop.pixHolderName
+                      : booking.barberShop.name,
+                  amount: booking.totalPrice,
+                  txId: booking.id,
+                  barbershopPhone: booking.barberShop.phoneNumber,
+                ),
+                const SizedBox(height: 16),
+              ],
+              _buildCancellationPolicySection(context),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -263,19 +284,27 @@ class BookingDetailsPage extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: OutlinedButton(
-                  onPressed: () => _onCancel(context),
+                  onPressed: booking.canCancelWithPolicy(DateTime.now())
+                      ? () => _onCancel(context)
+                      : null,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
+                    side: BorderSide(
+                      color: booking.canCancelWithPolicy(DateTime.now())
+                          ? Colors.red
+                          : Colors.grey.shade300,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Cancelar Agendamento',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.red,
+                      color: booking.canCancelWithPolicy(DateTime.now())
+                          ? Colors.red
+                          : Colors.grey,
                     ),
                   ),
                 ),
@@ -283,6 +312,48 @@ class BookingDetailsPage extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildCancellationPolicySection(BuildContext context) {
+    final minHours = booking.barberShop.cancellationPolicyHours;
+    if (minHours <= 0) return const SizedBox.shrink();
+
+    final canCancel = booking.canCancelWithPolicy(DateTime.now());
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: canCancel ? Colors.blue.shade50 : Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: canCancel ? Colors.blue.shade100 : Colors.orange.shade200,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            canCancel ? Icons.info_outline : Icons.lock_clock_outlined,
+            size: 18,
+            color: canCancel ? Colors.blue.shade700 : Colors.orange.shade800,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              canCancel
+                  ? 'Cancelamento pelo app liberado até ${minHours}h antes do horário agendado.'
+                  : 'Prazo de cancelamento pelo app encerrado (mínimo ${minHours}h antes). Caso precise desmarcar, fale com a barbearia pelo WhatsApp.',
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: canCancel ? Colors.blue.shade900 : Colors.orange.shade900,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

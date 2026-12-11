@@ -10,6 +10,7 @@ import 'package:barber_flow/features/barber/domain/entities/appointment_entity.d
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:barber_flow/features/booking/presentation/widgets/pix_copy_card.dart';
 
 class PaymentSummaryPage extends StatefulWidget {
   final BookingEntity booking;
@@ -28,7 +29,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   @override
   void initState() {
     super.initState();
-    _selectedPaymentMethod = widget.booking.paymentMethod;
+    _selectedPaymentMethod = widget.booking.barberShop.hasPixKey
+        ? 'pix'
+        : widget.booking.paymentMethod;
     _notesController = TextEditingController(text: widget.booking.notes ?? '');
   }
 
@@ -190,16 +193,39 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 
+    final showPixInDialog =
+        _selectedPaymentMethod == 'pix' && widget.booking.barberShop.hasPixKey;
+    final shop = widget.booking.barberShop;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Icon(Icons.check_circle, color: Colors.green, size: 64),
-        content: const Text(
-          'Agendamento Confirmado!',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Agendamento Confirmado!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              if (showPixInDialog) ...[
+                const SizedBox(height: 14),
+                PixCopyCard(
+                  pixKey: shop.pixKey,
+                  merchantName: shop.pixHolderName.isNotEmpty
+                      ? shop.pixHolderName
+                      : shop.name,
+                  amount: widget.booking.totalPrice,
+                  txId: widget.booking.id,
+                  barbershopPhone: shop.phoneNumber,
+                ),
+              ],
+            ],
+          ),
         ),
         actions: [
           SizedBox(
@@ -360,12 +386,21 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
 
                   _buildSectionTitle('Método de Pagamento'),
                   const SizedBox(height: 16),
-                  _buildPaymentOption(
-                    'app',
-                    'Pagar agora pelo App',
-                    Icons.credit_card,
-                  ),
-                  const SizedBox(height: 12),
+                  if (widget.booking.barberShop.hasPixKey) ...[
+                    _buildPaymentOption(
+                      'pix',
+                      'Pix (Copia e Cola)',
+                      Icons.pix_rounded,
+                    ),
+                    const SizedBox(height: 12),
+                  ] else ...[
+                    _buildPaymentOption(
+                      'app',
+                      'Pagar agora pelo App',
+                      Icons.credit_card,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _buildPaymentOption(
                     'person',
                     'Pagar no local',
@@ -390,7 +425,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Cancelamento ou remarcação gratuita até 2h antes do horário marcado.',
+                            widget.booking.barberShop.cancellationPolicyHours > 0
+                                ? 'Cancelamento ou remarcação gratuita até ${widget.booking.barberShop.cancellationPolicyHours}h antes do horário marcado.'
+                                : 'Cancelamento ou remarcação livre pelo aplicativo.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey[700],

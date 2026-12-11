@@ -32,6 +32,9 @@ class BarberProfileModel extends BarberProfileEntity {
     super.team,
     super.timeBlocks,
     super.clientNotes,
+    super.cancellationPolicyHours,
+    super.pixKey,
+    super.pixHolderName,
     super.rating,
     super.reviewsCount,
   });
@@ -60,6 +63,9 @@ class BarberProfileModel extends BarberProfileEntity {
       team: entity.team,
       timeBlocks: entity.timeBlocks,
       clientNotes: entity.clientNotes,
+      cancellationPolicyHours: entity.cancellationPolicyHours,
+      pixKey: entity.pixKey,
+      pixHolderName: entity.pixHolderName,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -174,6 +180,10 @@ class BarberProfileModel extends BarberProfileEntity {
       team: team,
       timeBlocks: timeBlocks,
       clientNotes: clientNotes,
+      cancellationPolicyHours:
+          (map['cancellationPolicyHours'] as num?)?.toInt() ?? 2,
+      pixKey: map['pixKey'] as String? ?? '',
+      pixHolderName: map['pixHolderName'] as String? ?? '',
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -216,6 +226,9 @@ class BarberProfileModel extends BarberProfileEntity {
           .map((b) => TimeBlockModel.fromEntity(b).toMap())
           .toList(),
       'clientNotes': clientNotes,
+      'cancellationPolicyHours': cancellationPolicyHours,
+      'pixKey': pixKey.trim(),
+      'pixHolderName': pixHolderName.trim(),
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,
       'rating': rating,

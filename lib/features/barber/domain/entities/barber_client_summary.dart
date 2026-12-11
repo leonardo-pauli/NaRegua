@@ -93,8 +93,13 @@ class BarberClientsCalculator {
           (a, b) => b.scheduledStartDateTime.compareTo(a.scheduledStartDateTime),
         );
 
-      final nonCancelled =
-          sorted.where((a) => a.status != BookingStatus.cancelled).toList();
+      final nonCancelled = sorted
+          .where(
+            (a) =>
+                a.status != BookingStatus.cancelled &&
+                a.status != BookingStatus.noShow,
+          )
+          .toList();
       final cancelledCount = sorted.length - nonCancelled.length;
 
       final latestNonCancelled =

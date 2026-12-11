@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
@@ -34,6 +35,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   late final TextEditingController _neighborhoodController;
   late final TextEditingController _cityController;
   late final TextEditingController _imageUrlController;
+  late final TextEditingController _pixKeyController;
+  late final TextEditingController _pixHolderNameController;
 
   final _phoneFormatter = MaskTextInputFormatter(
     mask: '(##) #####-####',
@@ -49,6 +52,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   double? _longitude;
   late Set<String> _selectedCategories;
   late Map<String, DayWorkingHours> _workingHours;
+  late int _cancellationPolicyHours;
   bool _submitted = false;
 
   @override
@@ -63,6 +67,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _neighborhoodController = TextEditingController(text: p.neighborhood);
     _cityController = TextEditingController(text: p.city);
     _imageUrlController = TextEditingController(text: p.imageUrl);
+    _pixKeyController = TextEditingController(text: p.pixKey);
+    _pixHolderNameController = TextEditingController(text: p.pixHolderName);
 
     final digits = p.phoneNumber.replaceAll(RegExp(r'\D'), '');
     final localDigits =
@@ -76,6 +82,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _longitude = p.longitude;
     _selectedCategories = Set<String>.from(p.categories);
     _workingHours = Map<String, DayWorkingHours>.from(p.workingHours);
+    _cancellationPolicyHours = p.cancellationPolicyHours;
   }
 
   @override
@@ -89,6 +96,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _neighborhoodController.dispose();
     _cityController.dispose();
     _imageUrlController.dispose();
+    _pixKeyController.dispose();
+    _pixHolderNameController.dispose();
     super.dispose();
   }
 
@@ -143,6 +152,9 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       onboardingCompleted: true,
       categories: _selectedCategories.toList(),
       workingHours: _workingHours,
+      cancellationPolicyHours: _cancellationPolicyHours,
+      pixKey: _pixKeyController.text.trim(),
+      pixHolderName: _pixHolderNameController.text.trim(),
     );
 
     _submitted = true;
@@ -250,6 +262,93 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           schedule: _workingHours,
                           onChanged: (updated) =>
                               setState(() => _workingHours = updated),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        const Text(
+                          'Política de cancelamento',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Defina a antecedência mínima para o cliente cancelar pelo aplicativo.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textGray,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: const [0, 1, 2, 4, 12, 24].map((hours) {
+                            final selected = _cancellationPolicyHours == hours;
+                            final label =
+                                hours == 0 ? 'Sem restrição' : '${hours}h antes';
+                            return ChoiceChip(
+                              label: Text(label),
+                              selected: selected,
+                              selectedColor: AppColors.darkNavy,
+                              labelStyle: TextStyle(
+                                color: selected
+                                    ? AppColors.white
+                                    : AppColors.darkNavy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              backgroundColor: AppColors.inputFill,
+                              onSelected: (_) => setState(
+                                () => _cancellationPolicyHours = hours,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        const Text(
+                          'Pagamento via Pix (opcional)',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Cadastre sua chave Pix para liberar o Pix Copia e Cola aos clientes na confirmação do agendamento.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textGray,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        CustomTextField(
+                          label: 'Chave Pix',
+                          hintText: 'CPF, CNPJ, e-mail, celular ou chave aleatória',
+                          controller: _pixKeyController,
+                          prefixIcon: const Icon(
+                            Icons.pix_rounded,
+                            color: AppColors.primaryOrange,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        CustomTextField(
+                          label: 'Nome do titular (opcional)',
+                          hintText: 'Ex: Barbearia Dom Bigode',
+                          controller: _pixHolderNameController,
+                          prefixIcon: const Icon(
+                            Icons.person_outline,
+                            color: AppColors.primaryOrange,
+                            size: 20,
+                          ),
                         ),
                       ],
                     ),

@@ -184,6 +184,7 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
       BookingStatus.inProgress => 'Atendimento iniciado!',
       BookingStatus.completed => 'Atendimento concluído!',
       BookingStatus.cancelled => 'Agendamento cancelado.',
+      BookingStatus.noShow => 'Marcado como não compareceu (No-show).',
       BookingStatus.pending => 'Status atualizado.',
     };
   }

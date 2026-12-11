@@ -93,12 +93,20 @@ class BarberDetailHeader extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.location_on, size: 16, color: Colors.grey[400]),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.location_on, size: 16, color: Colors.grey[400]),
+            ),
             const SizedBox(width: 4),
-            Text(
-              '${barberShop.address} (${barberShop.distance})',
-              style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            Expanded(
+              child: Text(
+                '${barberShop.address} (${barberShop.distance})',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+              ),
             ),
           ],
         ),

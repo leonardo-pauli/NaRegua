@@ -7,7 +7,8 @@ enum BookingStatus {
   confirmed,
   inProgress,
   completed,
-  cancelled;
+  cancelled,
+  noShow;
 
   String get label {
     switch (this) {
@@ -21,6 +22,8 @@ enum BookingStatus {
         return 'Concluído';
       case BookingStatus.cancelled:
         return 'Cancelado';
+      case BookingStatus.noShow:
+        return 'Não compareceu';
     }
   }
 
@@ -86,6 +89,24 @@ class BookingEntity {
   }
 
   bool get isActive => status.isActive;
+
+  DateTime? get scheduledStartDateTime {
+    final date = selectedDate;
+    final time = selectedTime;
+    if (date == null || time == null) return null;
+    final parts = time.split(':');
+    final hour = parts.length == 2 ? (int.tryParse(parts[0]) ?? 9) : 9;
+    final minute = parts.length == 2 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    return DateTime(date.year, date.month, date.day, hour, minute);
+  }
+
+  bool canCancelWithPolicy(DateTime now) {
+    final minHours = barberShop.cancellationPolicyHours;
+    if (minHours <= 0) return true;
+    final start = scheduledStartDateTime;
+    if (start == null) return true;
+    return start.difference(now) >= Duration(hours: minHours);
+  }
 
   BookingEntity copyForRebooking() {
     return BookingEntity(

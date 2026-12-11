@@ -25,7 +25,35 @@ class AppointmentCard extends StatelessWidget {
       BookingStatus.inProgress => Colors.purple.shade700,
       BookingStatus.completed => Colors.green.shade700,
       BookingStatus.cancelled => Colors.red.shade700,
+      BookingStatus.noShow => Colors.brown.shade700,
     };
+  }
+
+  Future<void> _confirmNoShow(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Marcar como não compareceu?'),
+        content: Text(
+          'Deseja registrar que ${appointment.clientName} não compareceu ao horário de ${appointment.scheduledTime}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Voltar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.brown.shade700),
+            child: const Text('Marcar No-show'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      onStatusChange(BookingStatus.noShow);
+    }
   }
 
   Future<void> _confirmCancel(BuildContext context) async {
@@ -329,6 +357,37 @@ class AppointmentCard extends StatelessWidget {
                 ],
               ],
             ),
+            if (appointment.status == BookingStatus.confirmed ||
+                appointment.status == BookingStatus.inProgress) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed:
+                      isUpdating ? null : () => _confirmNoShow(context),
+                  icon: Icon(
+                    Icons.person_off_outlined,
+                    size: 16,
+                    color: Colors.brown.shade700,
+                  ),
+                  label: Text(
+                    'Não compareceu (No-show)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.brown.shade700,
+                    ),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    minimumSize: const Size(0, 32),
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),

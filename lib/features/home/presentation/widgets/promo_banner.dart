@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class PromoBanner extends StatelessWidget {
   final Color primaryColor;
@@ -25,19 +24,6 @@ class PromoBanner extends StatelessWidget {
             child: ClipRRect(
               borderRadius: const BorderRadius.horizontal(
                 right: Radius.circular(20),
-              ),
-              child: CachedNetworkImage(
-                imageUrl:
-                    'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=300&auto=format&fit=crop',
-                width: 160,
-                fit: BoxFit.cover,
-                errorWidget: (context, url, error) => Container(
-                  width: 160,
-                  color: Colors.grey[300],
-                  child: const Center(
-                    child: Icon(Icons.broken_image, color: Colors.grey),
-                  ),
-                ),
               ),
             ),
           ),

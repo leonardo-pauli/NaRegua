@@ -159,7 +159,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            '${booking.barberShop.address} (2 km)',
+                            '${booking.barberShop.address} (${booking.barberShop.distance})',
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF9CA3AF),
@@ -180,7 +180,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${booking.barberShop.rating} (24)',
+                          '${booking.barberShop.rating.toStringAsFixed(1)} (${booking.barberShop.reviewsCount})',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF6B7280),
@@ -195,90 +195,98 @@ class ActiveBookingTabContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Divider(color: Color(0xFFE5E7EB), height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  _buildActionButton(
-                    Icons.place,
-                    'Maps',
-                    () {
-                      ExternalLauncher.openMaps(
-                        context,
-                        address: booking.barberShop.address,
-                        latitude: booking.barberShop.latitude,
-                        longitude: booking.barberShop.longitude,
-                      );
-                    },
-                    Colors.green,
-                    const Color(0xFF6B7280),
-                  ),
-                  const SizedBox(width: 24),
-                  _buildActionButton(
-                    Icons.chat,
-                    'WhatsApp',
-                    () {
-                      final date = booking.selectedDate;
-                      final dateLabel = date != null
-                          ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}'
-                          : '';
-                      ExternalLauncher.openWhatsApp(
-                        context,
-                        phoneNumber: booking.barberShop.phoneNumber,
-                        message:
-                            'Olá! Tenho um agendamento na ${booking.barberShop.name} ($dateLabel às ${booking.selectedTime ?? ''}).',
-                      );
-                    },
-                    const Color(0xFF25D366),
-                    const Color(0xFF6B7280),
-                  ),
-                ],
+              _buildActionButton(
+                Icons.place,
+                'Maps',
+                () {
+                  ExternalLauncher.openMaps(
+                    context,
+                    address: booking.barberShop.address,
+                    latitude: booking.barberShop.latitude,
+                    longitude: booking.barberShop.longitude,
+                  );
+                },
+                Colors.green,
+                const Color(0xFF6B7280),
               ),
-              Row(
-                children: [
-                  OutlinedButton(
+              const SizedBox(width: 20),
+              _buildActionButton(
+                Icons.chat,
+                'WhatsApp',
+                () {
+                  final date = booking.selectedDate;
+                  final dateLabel = date != null
+                      ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}'
+                      : '';
+                  ExternalLauncher.openWhatsApp(
+                    context,
+                    phoneNumber: booking.barberShop.phoneNumber,
+                    message:
+                        'Olá! Tenho um agendamento na ${booking.barberShop.name} ($dateLabel às ${booking.selectedTime ?? ''}).',
+                  );
+                },
+                const Color(0xFF25D366),
+                const Color(0xFF6B7280),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: OutlinedButton(
                     onPressed: onReschedule,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.darkNavy,
                       side: const BorderSide(color: AppColors.darkNavy),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      minimumSize: Size.zero,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 42),
                     ),
-                    child: const Text(
-                      'Remarcar',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Remarcar',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: ElevatedButton(
                     onPressed: onCancel,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.darkNavy,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      minimumSize: Size.zero,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 42),
                       elevation: 0,
                     ),
-                    child: const Text(
-                      'Cancelar',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Cancelar',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           ),

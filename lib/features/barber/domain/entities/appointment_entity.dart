@@ -61,7 +61,9 @@ class AppointmentEntity extends Equatable {
   }
 
   bool isEligibleForReview(DateTime now) {
-    if (status == BookingStatus.cancelled) return false;
+    if (status == BookingStatus.cancelled || status == BookingStatus.noShow) {
+      return false;
+    }
     if (reviewed || reviewDismissed) return false;
     if (status == BookingStatus.completed) return true;
     return !now.isBefore(scheduledEndDateTime);
@@ -74,6 +76,7 @@ class AppointmentEntity extends Equatable {
       BookingStatus.inProgress => BookingStatus.completed,
       BookingStatus.completed => null,
       BookingStatus.cancelled => null,
+      BookingStatus.noShow => null,
     };
   }
 
@@ -84,6 +87,7 @@ class AppointmentEntity extends Equatable {
       BookingStatus.inProgress => 'Concluir',
       BookingStatus.completed => null,
       BookingStatus.cancelled => null,
+      BookingStatus.noShow => null,
     };
   }
 

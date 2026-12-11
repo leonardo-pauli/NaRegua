@@ -55,7 +55,8 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
       );
       if (!mounted) return;
       Navigator.pop(context, true);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Failed to submit post-service review: $e');
       if (!mounted) return;
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
