@@ -92,6 +92,18 @@ class ReviewService {
           if (rawReviews is! List) return const <BarberReview>[];
           return rawReviews.whereType<Map>().map((item) {
             final m = Map<String, dynamic>.from(item);
+            final rawReplies = m['replies'];
+            final replies = rawReplies is List
+                ? rawReplies
+                    .whereType<Map>()
+                    .map(
+                      (r) => BarberReviewReply.fromMap(
+                        Map<String, dynamic>.from(r),
+                      ),
+                    )
+                    .where((r) => r.text.isNotEmpty)
+                    .toList()
+                : const <BarberReviewReply>[];
             return BarberReview(
               id: m['id'] as String? ?? '',
               authorName: (m['authorName'] as String? ?? 'Cliente').trim(),
@@ -101,6 +113,7 @@ class ReviewService {
               barberReply: (m['barberReply'] as String?)?.trim(),
               barberReplyAt: m['barberReplyAt'] as String?,
               createdAt: m['createdAt'] as String?,
+              replies: replies,
             );
           }).toList();
         });
@@ -132,6 +145,62 @@ class ReviewService {
             m['barberReply'] = trimmedReply;
             m['barberReplyAt'] = DateTime.now().toIso8601String();
           }
+        }
+        return m;
+      }).toList();
+
+      transaction.update(shopRef, {
+        'reviews': updatedReviews,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  Future<void> addCommentReply({
+    required String barberShopId,
+    required String reviewId,
+    required String authorId,
+    required String authorName,
+    String authorImageUrl = '',
+    required String text,
+    required bool isShopOwner,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final shopRef = _db.collection('barbers').doc(barberShopId);
+
+    await _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(shopRef);
+      if (!snapshot.exists) return;
+
+      final data = snapshot.data() ?? const <String, dynamic>{};
+      final rawReviews = data['reviews'];
+      if (rawReviews is! List) return;
+
+      final newReply = <String, dynamic>{
+        'id': 'rep_${DateTime.now().microsecondsSinceEpoch}',
+        'authorId': authorId,
+        'authorName': authorName.trim().isNotEmpty
+            ? authorName.trim()
+            : 'Usuário',
+        'authorImageUrl': authorImageUrl.trim(),
+        'text': trimmed,
+        'isShopOwner': isShopOwner,
+        'createdAt': DateTime.now().toIso8601String(),
+      };
+
+      final updatedReviews = rawReviews.whereType<Map>().map((item) {
+        final m = Map<String, dynamic>.from(item);
+        if (m['id'] == reviewId) {
+          final existing = <Map<String, dynamic>>[];
+          final rawReplies = m['replies'];
+          if (rawReplies is List) {
+            for (final r in rawReplies.whereType<Map>()) {
+              existing.add(Map<String, dynamic>.from(r));
+            }
+          }
+          m['replies'] = [...existing, newReply].take(30).toList();
         }
         return m;
       }).toList();

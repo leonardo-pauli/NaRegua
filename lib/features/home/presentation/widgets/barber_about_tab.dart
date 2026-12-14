@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/widgets/barber_review_tab.dart';
 
 class BarberAboutTab extends StatelessWidget {
   final BarberShop barberShop;
@@ -158,6 +159,10 @@ class BarberAboutTab extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 20),
+        Divider(color: Colors.grey[200], height: 1),
+        const SizedBox(height: 24),
+        BarberReviewTab(barberShop: barberShop),
       ],
     );
   }

@@ -84,6 +84,18 @@ class BarberShopModel {
     if (rawReviews is List) {
       for (final item in rawReviews.whereType<Map>()) {
         final m = Map<String, dynamic>.from(item);
+        final rawReplies = m['replies'];
+        final replies = rawReplies is List
+            ? rawReplies
+                .whereType<Map>()
+                .map(
+                  (r) => BarberReviewReply.fromMap(
+                    Map<String, dynamic>.from(r),
+                  ),
+                )
+                .where((r) => r.text.isNotEmpty)
+                .toList()
+            : const <BarberReviewReply>[];
         reviews.add(
           BarberReview(
             id: m['id'] as String? ?? '',
@@ -94,6 +106,7 @@ class BarberShopModel {
             barberReply: (m['barberReply'] as String?)?.trim(),
             barberReplyAt: m['barberReplyAt'] as String?,
             createdAt: m['createdAt'] as String?,
+            replies: replies,
           ),
         );
       }

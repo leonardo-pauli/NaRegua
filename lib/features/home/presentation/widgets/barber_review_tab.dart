@@ -1,149 +1,315 @@
-import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:barber_flow/features/booking/data/services/review_service.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_review.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+typedef CommentReplySubmitter = Future<void> Function({
+  required String barberShopId,
+  required String reviewId,
+  required String authorId,
+  required String authorName,
+  required String authorImageUrl,
+  required String text,
+  required bool isShopOwner,
+});
 
 class BarberReviewTab extends StatelessWidget {
   final BarberShop barberShop;
+  final CommentReplySubmitter? onSubmitReply;
 
-  const BarberReviewTab({super.key, required this.barberShop});
+  const BarberReviewTab({
+    super.key,
+    required this.barberShop,
+    this.onSubmitReply,
+  });
+
+  UserEntity? _resolveCurrentUser(BuildContext context) {
+    try {
+      final state = context.read<AuthBloc>().state;
+      if (state is AuthSuccess) return state.user;
+    } catch (_) {
+      // AuthBloc may not be provided in isolated widget tests.
+    }
+    return null;
+  }
+
+  Future<void> _handleReplyTap(
+    BuildContext context,
+    BarberReview review,
+  ) async {
+    final user = _resolveCurrentUser(context);
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Faça login para responder aos comentários.'),
+          action: SnackBarAction(
+            label: 'Entrar',
+            textColor: AppColors.primaryOrange,
+            onPressed: () {
+              Navigator.pushNamed(context, AppRouter.login);
+            },
+          ),
+        ),
+      );
+      return;
+    }
+
+    final replyText = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _CommentReplySheet(authorName: review.authorName),
+    );
+
+    if (replyText == null || replyText.trim().isEmpty || !context.mounted) {
+      return;
+    }
+
+    final isShopOwner = user.uid == barberShop.id;
+    try {
+      final submit = onSubmitReply ?? ReviewService.instance.addCommentReply;
+      await submit(
+        barberShopId: barberShop.id,
+        reviewId: review.id,
+        authorId: user.uid,
+        authorName: isShopOwner ? barberShop.name : user.displayName,
+        authorImageUrl: isShopOwner ? barberShop.imageUrl : (user.photoUrl ?? ''),
+        text: replyText.trim(),
+        isShopOwner: isShopOwner,
+      );
+
+      if (!context.mounted) return;
+      try {
+        await context.read<HomeBarbersCubit>().refresh();
+      } catch (_) {}
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Resposta enviada!')),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Não foi possível enviar sua resposta. Tente novamente.',
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  double get _effectiveRating {
+    if (barberShop.reviews.isEmpty) {
+      return barberShop.reviewsCount > 0 ? barberShop.rating : 0.0;
+    }
+    final total = barberShop.reviews.fold<double>(
+      0.0,
+      (sum, item) => sum + item.rating,
+    );
+    return total / barberShop.reviews.length;
+  }
+
+  int get _effectiveCount =>
+      barberShop.reviews.isNotEmpty
+          ? barberShop.reviews.length
+          : barberShop.reviewsCount;
 
   @override
   Widget build(BuildContext context) {
+    final avgRating = _effectiveRating;
+    final count = _effectiveCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Text(
+          'Avaliações',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.darkNavy,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.inputFill,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Text(
+                count > 0 ? avgRating.toStringAsFixed(1) : '0.0',
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _StarRatingRow(rating: avgRating, size: 18),
+                  const SizedBox(height: 3),
+                  Text(
+                    count == 0
+                        ? 'Nenhuma avaliação ainda'
+                        : '$count ${count == 1 ? 'avaliação' : 'avaliações'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
         if (barberShop.reviews.isEmpty)
           Center(
             child: Padding(
-              padding: const EdgeInsets.all(32.0),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'Nenhuma avaliação ainda.',
-                style: TextStyle(color: Colors.grey[400]),
+                'Seja o primeiro a avaliar após seu atendimento.',
+                style: TextStyle(color: Colors.grey[500], fontSize: 13),
               ),
             ),
           )
         else
           ...barberShop.reviews.map(
             (review) => Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: _buildReviewItem(
-                review.authorName,
-                review.rating,
-                review.comment,
-                review.authorImageUrl,
-                barberReply: review.barberReply,
-              ),
+              padding: const EdgeInsets.only(bottom: 22),
+              child: _buildReviewItem(context, review),
             ),
           ),
       ],
     );
   }
 
-  Widget _buildReviewItem(
-    String name,
-    double rating,
-    String review,
-    String imageUrl, {
-    String? barberReply,
-  }) {
-    final hasReply = (barberReply ?? '').trim().isNotEmpty;
+  Widget _buildReviewItem(BuildContext context, BarberReview review) {
+    final imageProvider = AppImageHelper.imageProvider(review.authorImageUrl);
+    final replies = review.allReplies;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
-          radius: 24,
+          radius: 20,
           backgroundColor: AppColors.scaffoldBg,
-          backgroundImage: AppImageHelper.imageProvider(imageUrl),
+          backgroundImage: imageProvider,
           onBackgroundImageError:
-              AppImageHelper.imageProvider(imageUrl) != null
-                  ? (exception, stackTrace) {}
-                  : null,
-          child: AppImageHelper.imageProvider(imageUrl) == null
-              ? const Icon(Icons.person, color: AppColors.textLightGray)
+              imageProvider != null ? (exception, stackTrace) {} : null,
+          child: imageProvider == null
+              ? const Icon(Icons.person, size: 20, color: AppColors.textLightGray)
               : null,
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Expanded(
+                    child: Text(
+                      review.authorName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkNavy,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                  _StarRatingRow(rating: review.rating, size: 14),
+                  const SizedBox(width: 4),
                   Text(
-                    name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
-                      fontSize: 16,
+                    review.rating.toStringAsFixed(1),
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  ...List.generate(5, (index) {
-                    return Icon(
-                      index < rating.floor() ? Icons.star : Icons.star_border,
-                      size: 14,
-                      color: Colors.amber,
-                    );
-                  }),
-                  const SizedBox(width: 6),
-                  Text(
-                    '(${rating.toStringAsFixed(1)})',
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (review.trim().isNotEmpty)
+              if (review.comment.trim().isNotEmpty) ...[
+                const SizedBox(height: 6),
                 Text(
-                  review,
+                  review.comment,
                   style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 13,
+                    color: Colors.grey[700],
+                    fontSize: 13.5,
                     height: 1.4,
                   ),
                 ),
-              if (hasReply) ...[
-                const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => _handleReplyTap(context, review),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 4,
+                    horizontal: 2,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.reply_rounded,
+                        size: 14,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Responder',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (replies.isNotEmpty) ...[
+                const SizedBox(height: 8),
                 Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.only(left: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.inputFill,
-                    borderRadius: BorderRadius.circular(12),
                     border: Border(
                       left: BorderSide(
-                        color: AppColors.primaryOrange,
-                        width: 3,
+                        color: Colors.grey.shade300,
+                        width: 1.5,
                       ),
                     ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Resposta da barbearia',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        barberReply!.trim(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textDark,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
+                    children: replies
+                        .map((reply) => _NestedReplyItem(reply: reply))
+                        .toList(),
                   ),
                 ),
               ],
@@ -151,6 +317,218 @@ class BarberReviewTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StarRatingRow extends StatelessWidget {
+  final double rating;
+  final double size;
+
+  const _StarRatingRow({required this.rating, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        final starNumber = index + 1;
+        final IconData icon;
+        if (rating >= starNumber - 0.25) {
+          icon = Icons.star_rounded;
+        } else if (rating >= starNumber - 0.75) {
+          icon = Icons.star_half_rounded;
+        } else {
+          icon = Icons.star_border_rounded;
+        }
+        return Icon(icon, size: size, color: Colors.amber);
+      }),
+    );
+  }
+}
+
+class _NestedReplyItem extends StatelessWidget {
+  final BarberReviewReply reply;
+
+  const _NestedReplyItem({required this.reply});
+
+  @override
+  Widget build(BuildContext context) {
+    final avatarProvider = AppImageHelper.imageProvider(reply.authorImageUrl);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(
+              Icons.subdirectory_arrow_right_rounded,
+              size: 13,
+              color: Colors.grey[500],
+            ),
+          ),
+          const SizedBox(width: 4),
+          CircleAvatar(
+            radius: 11,
+            backgroundColor: reply.isShopOwner
+                ? AppColors.darkNavy.withValues(alpha: 0.1)
+                : AppColors.scaffoldBg,
+            backgroundImage: avatarProvider,
+            onBackgroundImageError:
+                avatarProvider != null ? (_, _) {} : null,
+            child: avatarProvider == null
+                ? Icon(
+                    reply.isShopOwner
+                        ? Icons.storefront_rounded
+                        : Icons.person,
+                    size: 12,
+                    color: reply.isShopOwner
+                        ? AppColors.darkNavy
+                        : AppColors.textLightGray,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        reply.authorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+                    ),
+                    if (reply.isShopOwner) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryOrange.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'Barbearia',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryOrange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  reply.text,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[700],
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CommentReplySheet extends StatefulWidget {
+  final String authorName;
+
+  const _CommentReplySheet({required this.authorName});
+
+  @override
+  State<_CommentReplySheet> createState() => _CommentReplySheetState();
+}
+
+class _CommentReplySheetState extends State<_CommentReplySheet> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Responder a ${widget.authorName}',
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                maxLines: 3,
+                maxLength: 240,
+                decoration: InputDecoration(
+                  hintText: 'Escreva sua resposta...',
+                  filled: true,
+                  fillColor: AppColors.inputFill,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              CustomButton(
+                text: 'Enviar resposta',
+                onPressed: () {
+                  final text = _controller.text.trim();
+                  if (text.isEmpty) return;
+                  Navigator.pop(context, text);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

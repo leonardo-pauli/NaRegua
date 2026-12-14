@@ -139,7 +139,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Resposta da barbearia'), findsOneWidget);
+      expect(find.text('Barbearia'), findsWidgets);
+      expect(find.byIcon(Icons.subdirectory_arrow_right_rounded), findsOneWidget);
       expect(
         find.text('Valeu Lucas, te esperamos na próxima!'),
         findsOneWidget,

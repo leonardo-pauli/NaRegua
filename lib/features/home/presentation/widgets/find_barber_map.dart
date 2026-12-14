@@ -13,7 +13,7 @@ class FindBarberMap extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Encontrar barbeiro próximo',
+          'Barbearias na região',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -34,10 +34,7 @@ class FindBarberMap extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFFECEAF6),
-                    Color(0xFFE0DCF0),
-                  ],
+                  colors: [Color(0xFFECEAF6), Color(0xFFE0DCF0)],
                 ),
               ),
               child: Stack(
