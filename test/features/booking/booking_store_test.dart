@@ -1,6 +1,6 @@
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import '../../helpers/test_barber_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -8,13 +8,6 @@ import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
 
 class BarberShopModel {
-  static const String defaultCoverImage =
-      'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=600&auto=format&fit=crop';
-  static const String defaultServiceImage =
-      'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=300&auto=format&fit=crop';
-  static const String defaultAvatarImage =
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop';
-
   static BarberShop fromFirestoreMap(
     Map<String, dynamic> map, {
     required String documentId,
@@ -68,7 +61,7 @@ class BarberShopModel {
             name: m['name'] as String? ?? 'Barbeiro',
             role: m['role'] as String? ?? 'Barbeiro',
             rating: (m['rating'] as num?)?.toDouble() ?? 5.0,
-            imageUrl: memberImg.isNotEmpty ? memberImg : defaultAvatarImage,
+            imageUrl: memberImg,
           ),
         );
       }

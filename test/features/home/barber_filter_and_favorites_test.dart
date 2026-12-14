@@ -1,5 +1,5 @@
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import '../../helpers/test_barber_fixtures.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 

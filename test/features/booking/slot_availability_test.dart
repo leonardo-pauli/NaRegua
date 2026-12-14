@@ -2,7 +2,7 @@ import 'package:barber_flow/features/barber/domain/entities/appointment_entity.d
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:barber_flow/features/booking/presentation/pages/date_time_selection_page.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import '../../helpers/test_barber_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

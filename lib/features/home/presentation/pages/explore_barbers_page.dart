@@ -135,6 +135,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       ),
       body: BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
         builder: (context, state) {
+          final loadedShops = state is HomeBarbersLoaded
+              ? state.shops
+              : const <BarberShop>[];
+
           return AppRefreshIndicator(
             onRefresh: () => context.read<HomeBarbersCubit>().refresh(),
             child: SingleChildScrollView(
@@ -144,8 +148,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 16),
-                  const ExploreFeaturedCarousel(),
-                  const SizedBox(height: 24),
+                  if (loadedShops.isNotEmpty) ...[
+                    ExploreFeaturedCarousel(shops: loadedShops),
+                    const SizedBox(height: 24),
+                  ],
                   _buildSearchBar(context, primaryColor),
                   const SizedBox(height: 20),
                   _buildCategories(),

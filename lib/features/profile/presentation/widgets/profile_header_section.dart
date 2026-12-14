@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -149,17 +150,29 @@ class ProfileHeaderSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              const Row(
+              Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.location_on_outlined,
                     color: AppColors.white,
                     size: 18,
                   ),
-                  SizedBox(width: 12),
-                  Text(
-                    'São Paulo, SP',
-                    style: TextStyle(color: AppColors.white, fontSize: 14),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ValueListenableBuilder<String>(
+                      valueListenable: LocationService.instance.displayLocation,
+                      builder: (context, location, _) {
+                        return Text(
+                          location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 14,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),

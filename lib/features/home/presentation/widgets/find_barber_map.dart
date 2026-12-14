@@ -1,12 +1,12 @@
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class FindBarberMap extends StatelessWidget {
   const FindBarberMap({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF322C5C);
+    const primaryColor = AppColors.darkNavy;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -24,77 +24,145 @@ class FindBarberMap extends StatelessWidget {
           onTap: () {
             Navigator.pushNamed(context, '/explore_barbers');
           },
-          child: Container(
-            height: 180,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              image: const DecorationImage(
-                image: CachedNetworkImageProvider(
-                  'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=400&auto=format&fit=crop',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              height: 180,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFECEAF6),
+                    Color(0xFFE0DCF0),
+                  ],
                 ),
-                fit: BoxFit.cover,
               ),
-            ),
-            child: Stack(
-              children: [
-                // Adicionando um Pin no centro para parecer um mapa real
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.location_on, color: primaryColor, size: 48),
-                      // Uma leve sombra sob o pino
-                      Container(
-                        width: 12,
-                        height: 4,
-                        decoration: const BoxDecoration(
-                          color: Colors.black26,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(painter: _StylizedMapGridPainter()),
                   ),
-                ),
-                Positioned(
-                  bottom: 16,
-                  right: 16,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/explore_barbers');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      minimumSize: Size.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: Row(
+                  Center(
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Buscar agora',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: primaryColor.withValues(alpha: 0.14),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.location_on_rounded,
+                            color: primaryColor,
+                            size: 38,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.search, color: Colors.white, size: 18),
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 14,
+                          height: 4,
+                          decoration: const BoxDecoration(
+                            color: Colors.black26,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    bottom: 16,
+                    right: 16,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/explore_barbers');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColor,
+                        minimumSize: Size.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Buscar agora',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Icon(Icons.search, color: Colors.white, size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ],
     );
   }
+}
+
+class _StylizedMapGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final roadPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.65)
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+
+    final minorRoadPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.4)
+      ..strokeWidth = 2.5;
+
+    // Stylized avenues
+    canvas.drawLine(
+      Offset(0, size.height * 0.35),
+      Offset(size.width, size.height * 0.25),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height * 0.72),
+      Offset(size.width, size.height * 0.62),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.28, 0),
+      Offset(size.width * 0.36, size.height),
+      roadPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.68, 0),
+      Offset(size.width * 0.60, size.height),
+      roadPaint,
+    );
+
+    // Minor streets
+    canvas.drawLine(
+      Offset(0, size.height * 0.52),
+      Offset(size.width, size.height * 0.48),
+      minorRoadPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.48, 0),
+      Offset(size.width * 0.52, size.height),
+      minorRoadPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

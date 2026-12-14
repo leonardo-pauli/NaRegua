@@ -27,7 +27,6 @@ import 'package:barber_flow/features/profile/presentation/pages/security_page.da
 import 'package:barber_flow/features/profile/presentation/pages/help_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/about_page.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/pages/service_selection_page.dart';
 import 'package:barber_flow/features/booking/presentation/pages/barber_selection_page.dart';
@@ -141,9 +140,18 @@ class AppRouter {
         );
       case barberDetail:
         final barberShop = settings.arguments as BarberShop?;
+        if (barberShop == null) {
+          return MaterialPageRoute(
+            builder: (_) => Scaffold(
+              appBar: AppBar(title: const Text('Barbearia')),
+              body: const Center(
+                child: Text('Barbearia não encontrada.'),
+              ),
+            ),
+          );
+        }
         return MaterialPageRoute(
-          builder: (_) =>
-              BarberDetailPage(barberShop: barberShop ?? mockBarberShop),
+          builder: (_) => BarberDetailPage(barberShop: barberShop),
         );
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfilePage());

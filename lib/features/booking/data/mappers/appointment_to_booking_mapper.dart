@@ -1,6 +1,5 @@
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
-import 'package:barber_flow/features/home/data/models/barber_shop_model.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
@@ -24,7 +23,7 @@ class AppointmentToBookingMapper {
               ? appointment.barberShopName
               : 'Barbearia',
           subtitle: 'Barbearia',
-          imageUrl: BarberShopModel.defaultCoverImage,
+          imageUrl: '',
           address: 'Consulte detalhes na barbearia',
           distance: 'Próximo',
           rating: 5.0,
@@ -58,7 +57,7 @@ class AppointmentToBookingMapper {
       durationMinutes: appointment.totalDurationMinutes > 0
           ? appointment.totalDurationMinutes
           : 30,
-      imageUrl: BarberShopModel.defaultServiceImage,
+      imageUrl: '',
     );
 
     final isAnyBarber =

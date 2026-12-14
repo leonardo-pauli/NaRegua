@@ -1,7 +1,7 @@
-import 'barber_shop.dart';
-import 'barber_service.dart';
-import 'team_member.dart';
-import 'barber_review.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
+import 'package:barber_flow/features/home/domain/entities/team_member.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_review.dart';
 
 final List<BarberShop> mockBarberShops = [
   BarberShop(

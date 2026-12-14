@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:barber_flow/core/services/location_service.dart';
-import 'package:barber_flow/features/home/domain/entities/mock_barber_data.dart';
+import '../../helpers/test_barber_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
