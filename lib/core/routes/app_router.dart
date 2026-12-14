@@ -18,6 +18,7 @@ import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.
 import 'package:barber_flow/features/barber/presentation/pages/manage_time_blocks_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
+import 'package:barber_flow/features/home/presentation/pages/barbers_map_page.dart';
 import 'package:barber_flow/features/onboarding/presentation/pages/barber_tour_page.dart';
 import 'package:barber_flow/features/onboarding/presentation/pages/client_onboarding_page.dart';
 import 'package:barber_flow/features/onboarding/presentation/pages/splash_page.dart';
@@ -52,6 +53,7 @@ class AppRouter {
   static const String phoneLogin = '/phone_login';
   static const String home = '/home';
   static const String exploreBarbers = '/explore_barbers';
+  static const String barbersMap = '/barbers_map';
   static const String barberDetail = '/barber_detail';
   static const String profile = '/profile';
   static const String bookingService = '/booking_service';
@@ -137,6 +139,11 @@ class AppRouter {
             initialCriteria:
                 args?.initialCriteria ?? const ExploreBarbersArgs().initialCriteria,
           ),
+        );
+      case barbersMap:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const BarbersMapPage(),
         );
       case barberDetail:
         final barberShop = settings.arguments as BarberShop?;

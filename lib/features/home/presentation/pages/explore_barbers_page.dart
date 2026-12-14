@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -132,6 +133,15 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
           ),
         ),
         centerTitle: false,
+        actions: [
+          IconButton(
+            tooltip: 'Ver no mapa',
+            icon: const Icon(Icons.map_outlined, color: AppColors.darkNavy),
+            onPressed: () {
+              Navigator.pushNamed(context, AppRouter.barbersMap);
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
         builder: (context, state) {

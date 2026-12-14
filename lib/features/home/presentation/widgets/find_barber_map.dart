@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +23,7 @@ class FindBarberMap extends StatelessWidget {
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, '/explore_barbers');
+            Navigator.pushNamed(context, AppRouter.barbersMap);
           },
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
@@ -77,7 +78,7 @@ class FindBarberMap extends StatelessWidget {
                     right: 16,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pushNamed(context, '/explore_barbers');
+                        Navigator.pushNamed(context, AppRouter.barbersMap);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
@@ -94,14 +95,18 @@ class FindBarberMap extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Buscar agora',
+                            'Abrir mapa',
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(width: 8),
-                          Icon(Icons.search, color: Colors.white, size: 18),
+                          Icon(
+                            Icons.map_outlined,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                         ],
                       ),
                     ),
