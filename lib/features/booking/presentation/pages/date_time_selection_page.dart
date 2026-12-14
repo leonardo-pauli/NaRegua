@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
@@ -10,6 +12,8 @@ import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appoint
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 
 class DateTimeSelectionPage extends StatefulWidget {
   final BookingEntity booking;
@@ -56,13 +60,35 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     _subscribeToAppointments();
   }
 
-  void _subscribeToAppointments() {
+  BarberShop _resolveShop([BuildContext? ctx]) {
+    final targetContext = ctx ?? (mounted ? context : null);
+    if (targetContext != null) {
+      try {
+        final state = ctx != null
+            ? ctx.watch<HomeBarbersCubit>().state
+            : targetContext.read<HomeBarbersCubit>().state;
+        if (state is HomeBarbersLoaded) {
+          for (final shop in state.shops) {
+            if (shop.id == widget.booking.barberShop.id) return shop;
+          }
+        }
+      } catch (_) {
+        // HomeBarbersCubit may not be provided in isolated widget tests.
+      }
+    }
+    return widget.booking.barberShop;
+  }
+
+  Future<void> _subscribeToAppointments() {
+    _appointmentsSub?.cancel();
     final stream = widget.appointmentsStream ??
         (sl.isRegistered<WatchBarberAppointments>()
             ? sl<WatchBarberAppointments>()(widget.booking.barberShop.id)
             : null);
 
-    if (stream == null) return;
+    if (stream == null) return Future<void>.value();
+
+    final completer = Completer<void>();
 
     _appointmentsSub = stream.listen(
       (appointments) {
@@ -70,13 +96,35 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         setState(() {
           _shopAppointments = appointments;
           if (_selectedTime != null &&
-              _unavailableSlots.contains(_selectedTime)) {
+              _unavailableSlotsFor(_resolveShop()).contains(_selectedTime)) {
             _selectedTime = null;
           }
         });
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
       },
-      onError: (_) {},
+      onError: (_) {
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
     );
+
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
+  }
+
+  Future<void> _onRefresh() async {
+    final tasks = <Future<void>>[_subscribeToAppointments()];
+    try {
+      tasks.add(context.read<HomeBarbersCubit>().refresh());
+    } catch (_) {
+      // Isolated test fallback.
+    }
+    await Future.wait(tasks);
   }
 
   @override
@@ -85,23 +133,21 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     super.dispose();
   }
 
-  List<String> get _daySlots =>
-      widget.booking.barberShop.slotsForDate(_selectedDate);
+  List<String> _daySlotsFor(BarberShop shop) =>
+      shop.slotsForDate(_selectedDate);
 
-  Set<String> get _unavailableSlots {
+  Set<String> _unavailableSlotsFor(BarberShop shop) {
     return SlotAvailability.getUnavailableSlots(
-      allSlots: _daySlots,
+      allSlots: _daySlotsFor(shop),
       selectedDate: _selectedDate,
       requestedDurationMinutes: widget.booking.totalDurationMinutes,
       appointments: _shopAppointments,
-      timeBlocks: widget.booking.barberShop.timeBlocks,
-      isSoloBarber: widget.booking.barberShop.isSoloBarber,
+      timeBlocks: shop.timeBlocks,
+      isSoloBarber: shop.isSoloBarber,
       selectedProfessionalName: widget.booking.anyBarber
           ? null
           : widget.booking.selectedBarber?.name,
-      teamMemberNames: widget.booking.barberShop.team
-          .map((m) => m.name)
-          .toList(),
+      teamMemberNames: shop.team.map((m) => m.name).toList(),
       ignoreAppointmentId: widget.isRescheduling ? widget.booking.id : null,
     );
   }
@@ -154,9 +200,10 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final availableTimes = _daySlots;
-    final isClosedDay = !widget.booking.barberShop.isOpenOnDate(_selectedDate);
-    final unavailableSlots = _unavailableSlots;
+    final shop = _resolveShop(context);
+    final availableTimes = _daySlotsFor(shop);
+    final isClosedDay = !shop.isOpenOnDate(_selectedDate);
+    final unavailableSlots = _unavailableSlotsFor(shop);
     final effectiveSelectedTime =
         (_selectedTime != null && !unavailableSlots.contains(_selectedTime))
             ? _selectedTime
@@ -164,8 +211,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     final hasAnyAvailable = availableTimes.any(
       (t) => !unavailableSlots.contains(t),
     );
-    final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
-    final currentStep = widget.booking.barberShop.isSoloBarber ? 2 : 3;
+    final totalSteps = shop.isSoloBarber ? 3 : 4;
+    final currentStep = shop.isSoloBarber ? 2 : 3;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -204,8 +251,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
       body: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+            child: AppRefreshIndicator(
+              onRefresh: _onRefresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -334,6 +384,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     }).toList(),
                   ),
                 ],
+              ),
               ),
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
@@ -7,6 +9,7 @@ import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 import 'package:barber_flow/features/booking/presentation/widgets/active_booking_tab_content.dart';
 import 'package:barber_flow/features/booking/presentation/widgets/empty_bookings_view.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 
 class MyBookingsPage extends StatefulWidget {
   final bool showBackButton;
@@ -121,6 +124,16 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     );
   }
 
+  Future<void> _onRefresh(BuildContext context) async {
+    final tasks = <Future<void>>[bookingStore.refresh()];
+    try {
+      tasks.add(context.read<HomeBarbersCubit>().refresh());
+    } catch (_) {
+      // HomeBarbersCubit may not be provided in isolated widget tests.
+    }
+    await Future.wait(tasks);
+  }
+
   @override
   Widget build(BuildContext context) {
     final canPop = widget.showBackButton && Navigator.canPop(context);
@@ -220,51 +233,78 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                 return TabBarView(
                   controller: _tabController,
                   children: [
-                    if (activeBookings.isEmpty)
-                      EmptyBookingsView(
-                        icon: Icons.calendar_today_outlined,
-                        title: 'Nenhum agendamento ativo',
-                        subtitle: 'Você ainda não tem horários marcados.',
-                        actionText: 'Agendar Agora',
-                        onActionPressed: () {
-                          Navigator.pushNamed(context, '/explore_barbers');
-                        },
-                      )
-                    else
-                      ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                        itemCount: activeBookings.length,
-                        separatorBuilder: (_, _) => const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Divider(),
-                        ),
-                        itemBuilder: (context, index) {
-                          final booking = activeBookings[index];
-                          return ActiveBookingTabContent(
-                            booking: booking,
-                            onCancel: () => _onCancel(context, booking),
-                            onReschedule: () => _onReschedule(context, booking),
-                          );
-                        },
-                      ),
-                    if (historyBookings.isEmpty)
-                      const EmptyBookingsView(
-                        icon: Icons.history,
-                        title: 'Nenhum histórico',
-                        subtitle: 'Você não tem agendamentos passados.',
-                      )
-                    else
-                      ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                        itemCount: historyBookings.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          return _buildHistoryCard(
-                            context,
-                            historyBookings[index],
-                          );
-                        },
-                      ),
+                    AppRefreshIndicator(
+                      onRefresh: () => _onRefresh(context),
+                      child: activeBookings.isEmpty
+                          ? ScrollableRefreshEmpty(
+                              child: EmptyBookingsView(
+                                icon: Icons.calendar_today_outlined,
+                                title: 'Nenhum agendamento ativo',
+                                subtitle:
+                                    'Você ainda não tem horários marcados.',
+                                actionText: 'Agendar Agora',
+                                onActionPressed: () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/explore_barbers',
+                                  );
+                                },
+                              ),
+                            )
+                          : ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                8,
+                                24,
+                                32,
+                              ),
+                              itemCount: activeBookings.length,
+                              separatorBuilder: (_, _) => const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 24),
+                                child: Divider(),
+                              ),
+                              itemBuilder: (context, index) {
+                                final booking = activeBookings[index];
+                                return ActiveBookingTabContent(
+                                  booking: booking,
+                                  onCancel: () => _onCancel(context, booking),
+                                  onReschedule: () =>
+                                      _onReschedule(context, booking),
+                                );
+                              },
+                            ),
+                    ),
+                    AppRefreshIndicator(
+                      onRefresh: () => _onRefresh(context),
+                      child: historyBookings.isEmpty
+                          ? const ScrollableRefreshEmpty(
+                              child: EmptyBookingsView(
+                                icon: Icons.history,
+                                title: 'Nenhum histórico',
+                                subtitle:
+                                    'Você não tem agendamentos passados.',
+                              ),
+                            )
+                          : ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                8,
+                                24,
+                                32,
+                              ),
+                              itemCount: historyBookings.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 16),
+                              itemBuilder: (context, index) {
+                                return _buildHistoryCard(
+                                  context,
+                                  historyBookings[index],
+                                );
+                              },
+                            ),
+                    ),
                   ],
                 );
               },

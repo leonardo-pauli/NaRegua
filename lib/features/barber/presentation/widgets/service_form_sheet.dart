@@ -185,6 +185,9 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                   label: 'Foto do serviço (opcional)',
                   folder: 'services',
                   controller: _imageUrlController,
+                  isCircular: true,
+                  enableSquareCrop: true,
+                  cropTitle: 'Enquadrar foto do serviço',
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(

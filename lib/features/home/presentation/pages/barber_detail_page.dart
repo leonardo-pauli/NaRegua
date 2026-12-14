@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_about_tab.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_detail_header.dart';
@@ -23,8 +26,35 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   String? _selectedTimeSlot;
   DateTime _selectedDate = DateTime.now();
 
+  BarberShop _resolveShop(BuildContext context) {
+    try {
+      final state = context.watch<HomeBarbersCubit>().state;
+      if (state is HomeBarbersLoaded) {
+        for (final shop in state.shops) {
+          if (shop.id == widget.barberShop.id) return shop;
+        }
+      }
+    } catch (_) {
+      // HomeBarbersCubit may not be provided in isolated widget tests.
+    }
+    return widget.barberShop;
+  }
+
+  Future<void> _onRefresh() async {
+    try {
+      await context.read<HomeBarbersCubit>().refresh();
+    } catch (_) {
+      // Isolated test fallback.
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final currentShop = _resolveShop(context);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -46,18 +76,22 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       ),
       body: Stack(
         children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(left: 24, right: 24, bottom: 100),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                BarberDetailHeader(barberShop: widget.barberShop),
-                const SizedBox(height: 24),
-                _buildTabs(),
-                const SizedBox(height: 24),
-                _buildTabContent(),
-              ],
+          AppRefreshIndicator(
+            onRefresh: _onRefresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(left: 24, right: 24, bottom: 100),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  BarberDetailHeader(barberShop: currentShop),
+                  const SizedBox(height: 24),
+                  _buildTabs(),
+                  const SizedBox(height: 24),
+                  _buildTabContent(currentShop),
+                ],
+              ),
             ),
           ),
           Positioned(
@@ -80,7 +114,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 text: 'Agendar Agora',
                 onPressed: () {
                   final booking = BookingEntity(
-                    barberShop: widget.barberShop,
+                    barberShop: currentShop,
                     selectedDate: _selectedTimeSlot != null
                         ? _selectedDate
                         : null,
@@ -200,13 +234,13 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
     );
   }
 
-  Widget _buildTabContent() {
+  Widget _buildTabContent(BarberShop shop) {
     switch (_selectedTabIndex) {
       case 1:
-        return BarberServicesTab(barberShop: widget.barberShop);
+        return BarberServicesTab(barberShop: shop);
       case 2:
         return BarberScheduleTab(
-          barberShop: widget.barberShop,
+          barberShop: shop,
           selectedDate: _selectedDate,
           selectedTimeSlot: _selectedTimeSlot,
           onDateChanged: (date) {
@@ -222,10 +256,10 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
           },
         );
       case 3:
-        return BarberReviewTab(barberShop: widget.barberShop);
+        return BarberReviewTab(barberShop: shop);
       case 0:
       default:
-        return BarberAboutTab(barberShop: widget.barberShop);
+        return BarberAboutTab(barberShop: shop);
     }
   }
 }

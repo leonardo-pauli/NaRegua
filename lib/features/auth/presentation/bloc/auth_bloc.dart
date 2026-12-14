@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:barber_flow/core/usecases/usecase.dart';
 import 'package:barber_flow/features/auth/domain/usecases/get_current_user.dart';
 import 'package:barber_flow/features/auth/domain/usecases/reset_password.dart';
@@ -54,7 +56,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ResetPasswordEvent>(_onResetPassword);
     on<UpdatePasswordEvent>(_onUpdatePassword);
     on<CheckAuthStatusEvent>(_onCheckAuthStatus);
+    on<RefreshAuthUserEvent>(_onRefreshAuthUser);
     on<SignOutEvent>(_onSignOut);
+  }
+
+  Future<void> refreshUser() {
+    final completer = Completer<void>();
+    add(RefreshAuthUserEvent(completer: completer));
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
   }
 
   Future<void> _onSignInWithEmail(
@@ -155,6 +167,29 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           ? emit(AuthSuccess(user))
           : emit(const AuthUnauthenticated()),
     );
+  }
+
+  Future<void> _onRefreshAuthUser(
+    RefreshAuthUserEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      final result = await _getCurrentUser(const NoParams());
+      result.fold(
+        (_) {},
+        (user) {
+          if (user != null) {
+            emit(AuthSuccess(user));
+          } else {
+            emit(const AuthUnauthenticated());
+          }
+        },
+      );
+    } finally {
+      if (event.completer != null && !event.completer!.isCompleted) {
+        event.completer!.complete();
+      }
+    }
   }
 
   Future<void> _onSignOut(SignOutEvent event, Emitter<AuthState> emit) async {

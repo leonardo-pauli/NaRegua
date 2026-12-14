@@ -18,6 +18,9 @@ import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.
 import 'package:barber_flow/features/barber/presentation/pages/manage_time_blocks_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
+import 'package:barber_flow/features/onboarding/presentation/pages/barber_tour_page.dart';
+import 'package:barber_flow/features/onboarding/presentation/pages/client_onboarding_page.dart';
+import 'package:barber_flow/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/account_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/security_page.dart';
@@ -41,6 +44,8 @@ class AppRouter {
 
   // Route names
   static const String splash = '/';
+  static const String clientOnboarding = '/client_onboarding';
+  static const String barberTour = '/barber_tour';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot_password';
@@ -71,6 +76,27 @@ class AppRouter {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case splash:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const SplashPage(),
+        );
+      case clientOnboarding:
+        final isReplay = settings.arguments as bool? ?? false;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => ClientOnboardingPage(isReplay: isReplay),
+        );
+      case barberTour:
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => BarberTourPage(
+            userId: args?['userId'] as String? ?? '',
+            shopName: args?['shopName'] as String? ?? 'Minha Barbearia',
+            isReplay: args?['isReplay'] as bool? ?? true,
+          ),
+        );
       case login:
         final promptMessage = settings.arguments as String?;
         return MaterialPageRoute(

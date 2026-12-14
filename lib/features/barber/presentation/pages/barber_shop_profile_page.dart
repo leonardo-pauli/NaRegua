@@ -1,3 +1,5 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -6,7 +8,7 @@ import 'package:barber_flow/features/barber/domain/entities/barber_profile_entit
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,8 +30,11 @@ class BarberShopProfilePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      body: AppRefreshIndicator(
+        onRefresh: () => context.read<BarberShopBloc>().refresh(profile.ownerId),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -150,8 +155,35 @@ class BarberShopProfilePage extends StatelessWidget {
                 );
               },
             ),
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  AppRouter.barberTour,
+                  arguments: {
+                    'userId': profile.ownerId,
+                    'shopName': profile.name,
+                    'isReplay': true,
+                  },
+                );
+              },
+              icon: const Icon(
+                Icons.menu_book_outlined,
+                size: 18,
+                color: AppColors.darkNavy,
+              ),
+              label: const Text(
+                'Rever guia do barbeiro',
+                style: TextStyle(
+                  color: AppColors.darkNavy,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
           ],
+        ),
         ),
       ),
     );
@@ -168,7 +200,7 @@ class BarberShopProfilePage extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (hasImage)
-              CachedNetworkImage(
+              AppNetworkImage(
                 imageUrl: profile.imageUrl,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => _defaultCoverPlaceholder(),

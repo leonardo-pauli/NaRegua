@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -28,6 +29,12 @@ class BarberAgendaPage extends StatefulWidget {
 
 class _BarberAgendaPageState extends State<BarberAgendaPage> {
   bool _showHistory = false;
+
+  Future<void> _onRefresh(BuildContext context) {
+    return context.read<BarberAgendaBloc>().refresh(
+      barberShopId: widget.barberShopId,
+    );
+  }
 
   Future<void> _openManualAppointmentSheet(BuildContext context) async {
     final agendaState = context.read<BarberAgendaBloc>().state;
@@ -134,36 +141,41 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
         },
         builder: (context, state) {
           if (state is BarberAgendaError) {
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    size: 52,
-                    color: AppColors.primaryOrange,
+            return AppRefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: ScrollableRefreshEmpty(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 52,
+                        color: AppColors.primaryOrange,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        state.message,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      CustomButton(
+                        text: 'Tentar novamente',
+                        onPressed: () {
+                          context.read<BarberAgendaBloc>().add(
+                            WatchBarberAgendaEvent(widget.barberShopId),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: AppColors.darkNavy,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  CustomButton(
-                    text: 'Tentar novamente',
-                    onPressed: () {
-                      context.read<BarberAgendaBloc>().add(
-                        WatchBarberAgendaEvent(widget.barberShopId),
-                      );
-                    },
-                  ),
-                ],
+                ),
               ),
             );
           }
@@ -241,14 +253,19 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                 ),
               ),
               Expanded(
-                child: items.isEmpty
-                    ? _buildEmptyState(state.dateFilter)
-                    : _buildList(
-                        context,
-                        items,
-                        state.allAppointments,
-                        state.updatingAppointmentId,
-                      ),
+                child: AppRefreshIndicator(
+                  onRefresh: () => _onRefresh(context),
+                  child: items.isEmpty
+                      ? ScrollableRefreshEmpty(
+                          child: _buildEmptyState(state.dateFilter),
+                        )
+                      : _buildList(
+                          context,
+                          items,
+                          state.allAppointments,
+                          state.updatingAppointmentId,
+                        ),
+                ),
               ),
             ],
           );
@@ -264,6 +281,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
     String? updatingId,
   ) {
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 88),
       itemCount: items.length,
       itemBuilder: (context, index) {

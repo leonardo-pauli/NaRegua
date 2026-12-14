@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 
 class RecommendedBarbershop extends StatelessWidget {
@@ -37,21 +38,24 @@ class RecommendedBarbershop extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: CachedNetworkImage(
-                        imageUrl: shop.imageUrl,
-                        height: 180,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, _, _) => Container(
-                          height: 180,
-                          color: primaryColor,
-                          child: const Icon(
-                            Icons.content_cut_rounded,
-                            color: Colors.white54,
-                            size: 40,
-                          ),
-                        ),
-                      ),
+                      child: shop.imageUrl.trim().isNotEmpty
+                          ? AppNetworkImage(
+                              imageUrl: shop.imageUrl,
+                              height: 180,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, _, _) =>
+                                  const ShopCoverPlaceholder(
+                                    height: 180,
+                                    width: double.infinity,
+                                    iconSize: 48,
+                                  ),
+                            )
+                          : const ShopCoverPlaceholder(
+                              height: 180,
+                              width: double.infinity,
+                              iconSize: 48,
+                            ),
                     ),
                     Positioned(
                       bottom: 0,

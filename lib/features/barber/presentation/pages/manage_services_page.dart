@@ -1,3 +1,5 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -6,7 +8,6 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.d
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/service_form_sheet.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -115,24 +116,30 @@ class ManageServicesPage extends StatelessWidget {
             child: Column(
               children: [
                 Expanded(
-                  child: services.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(20),
-                          itemCount: services.length,
-                          itemBuilder: (context, index) {
-                            final item = services[index];
-                            return _ServiceCard(
-                              key: ValueKey(item.id),
-                              service: item,
-                              disabled: state.isSaving,
-                              onEdit: () =>
-                                  _openForm(context, profile, service: item),
-                              onDelete: () =>
-                                  _confirmDelete(context, profile, item),
-                            );
-                          },
-                        ),
+                  child: AppRefreshIndicator(
+                    onRefresh: () => context.read<BarberShopBloc>().refresh(
+                      profile.ownerId,
+                    ),
+                    child: services.isEmpty
+                        ? ScrollableRefreshEmpty(child: _buildEmptyState())
+                        : ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(20),
+                            itemCount: services.length,
+                            itemBuilder: (context, index) {
+                              final item = services[index];
+                              return _ServiceCard(
+                                key: ValueKey(item.id),
+                                service: item,
+                                disabled: state.isSaving,
+                                onEdit: () =>
+                                    _openForm(context, profile, service: item),
+                                onDelete: () =>
+                                    _confirmDelete(context, profile, item),
+                              );
+                            },
+                          ),
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -221,12 +228,12 @@ class _ServiceCard extends StatelessWidget {
           CircleAvatar(
             radius: 22,
             backgroundColor: AppColors.primaryOrange.withValues(alpha: 0.14),
-            backgroundImage: service.imageUrl.trim().isNotEmpty
-                ? CachedNetworkImageProvider(service.imageUrl.trim())
-                : null,
+            backgroundImage: AppImageHelper.imageProvider(service.imageUrl),
             onBackgroundImageError:
-                service.imageUrl.trim().isNotEmpty ? (_, _) {} : null,
-            child: service.imageUrl.trim().isEmpty
+                AppImageHelper.imageProvider(service.imageUrl) != null
+                    ? (_, _) {}
+                    : null,
+            child: AppImageHelper.imageProvider(service.imageUrl) == null
                 ? const Icon(
                     Icons.content_cut_rounded,
                     color: AppColors.primaryOrange,

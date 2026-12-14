@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:barber_flow/features/barber/domain/usecases/get_my_barber_shop.dart';
 import 'package:barber_flow/features/barber/domain/usecases/save_barber_shop.dart';
 import 'package:barber_flow/features/barber/domain/usecases/toggle_shop_open_status.dart';
@@ -18,9 +20,19 @@ class BarberShopBloc extends Bloc<BarberShopEvent, BarberShopState> {
     this._toggleShopOpenStatus,
   ) : super(const BarberShopInitial()) {
     on<LoadMyBarberShopEvent>(_onLoadMyBarberShop);
+    on<RefreshMyBarberShopEvent>(_onRefreshMyBarberShop);
     on<SaveBarberShopEvent>(_onSaveBarberShop);
     on<ToggleShopOpenStatusEvent>(_onToggleShopOpenStatus);
     on<ResetBarberShopEvent>(_onReset);
+  }
+
+  Future<void> refresh(String ownerId) {
+    final completer = Completer<void>();
+    add(RefreshMyBarberShopEvent(ownerId, completer: completer));
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
   }
 
   Future<void> _onLoadMyBarberShop(
@@ -41,6 +53,36 @@ class BarberShopBloc extends Bloc<BarberShopEvent, BarberShopState> {
         }
       },
     );
+  }
+
+  Future<void> _onRefreshMyBarberShop(
+    RefreshMyBarberShopEvent event,
+    Emitter<BarberShopState> emit,
+  ) async {
+    try {
+      final result = await _getMyBarberShop(event.ownerId);
+      result.fold(
+        (failure) {
+          final current = state;
+          if (current is BarberShopLoaded) {
+            emit(current.copyWith(actionError: failure.message));
+          } else {
+            emit(BarberShopError(failure.message));
+          }
+        },
+        (profile) {
+          if (profile == null || !profile.onboardingCompleted) {
+            emit(const BarberShopNeedsOnboarding());
+          } else {
+            emit(BarberShopLoaded(profile));
+          }
+        },
+      );
+    } finally {
+      if (event.completer != null && !event.completer!.isCompleted) {
+        event.completer!.complete();
+      }
+    }
   }
 
   Future<void> _onSaveBarberShop(

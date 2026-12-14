@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -9,11 +11,16 @@ import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/profile/presentation/widgets/account_profile_header.dart';
 import 'package:barber_flow/features/profile/presentation/widgets/phone_verification_modal.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
+typedef ProfilePhotoUploader = Future<String?> Function(ImageSource source);
+
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key});
+  final ProfilePhotoUploader? onUploadPhoto;
+
+  const AccountPage({super.key, this.onUploadPhoto});
 
   @override
   State<AccountPage> createState() => _AccountPageState();
@@ -34,6 +41,8 @@ class _AccountPageState extends State<AccountPage> {
   String _initialPhone = '';
   String _initialName = '';
   bool _isInitialized = false;
+  bool _isUploadingPhoto = false;
+  bool _pendingPhotoUpdateMessage = false;
 
   @override
   void didChangeDependencies() {
@@ -93,6 +102,106 @@ class _AccountPageState extends State<AccountPage> {
       return '+55$digits';
     }
     return '';
+  }
+
+  Future<void> _showPhotoSourceSheet() async {
+    if (_isUploadingPhoto) return;
+
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Alterar foto de perfil',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppColors.primaryOrange,
+                ),
+                title: const Text('Escolher da galeria'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: AppColors.primaryOrange,
+                ),
+                title: const Text('Tirar foto com a câmera'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+    await _pickAndUploadProfilePhoto(source);
+  }
+
+  Future<void> _pickAndUploadProfilePhoto(ImageSource source) async {
+    setState(() => _isUploadingPhoto = true);
+    try {
+      final uploader = widget.onUploadPhoto ??
+          (ImageSource s) => ImageUploadService().pickCropAndEncode(
+                context,
+                source: s,
+                title: 'Enquadrar foto de perfil',
+                showCircleGuide: true,
+                outputSize: 320,
+              );
+
+      final uploadedUrl = await uploader(source);
+      if (!mounted) return;
+
+      if (uploadedUrl != null && uploadedUrl.trim().isNotEmpty) {
+        _pendingPhotoUpdateMessage = true;
+        context.read<AuthBloc>().add(
+          UpdateProfileEvent(photoUrl: uploadedUrl.trim()),
+        );
+      }
+    } on ImageUploadException catch (e) {
+      _showSnackBar(e.message);
+    } catch (_) {
+      _showSnackBar('Não foi possível atualizar a foto de perfil.');
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingPhoto = false);
+      }
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    await context.read<AuthBloc>().refreshUser();
+    if (!mounted) return;
+    final state = context.read<AuthBloc>().state;
+    if (state is AuthSuccess) {
+      _populateUserData(state.user);
+    }
   }
 
   Future<void> _onSavePressed() async {
@@ -159,8 +268,13 @@ class _AccountPageState extends State<AccountPage> {
       listener: (context, state) {
         if (state is AuthProfileUpdated) {
           _populateUserData(state.user);
-          _showSnackBar('Dados atualizados com sucesso!', isError: false);
+          final message = _pendingPhotoUpdateMessage
+              ? 'Foto de perfil atualizada com sucesso!'
+              : 'Dados atualizados com sucesso!';
+          _pendingPhotoUpdateMessage = false;
+          _showSnackBar(message, isError: false);
         } else if (state is AuthError) {
+          _pendingPhotoUpdateMessage = false;
           _showSnackBar(state.message);
         }
       },
@@ -192,18 +306,25 @@ class _AccountPageState extends State<AccountPage> {
             ),
           ),
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24.0,
-                vertical: 16.0,
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AccountProfileHeader(user: user),
-                    const SizedBox(height: 32),
+            child: AppRefreshIndicator(
+              onRefresh: _onRefresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 16.0,
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AccountProfileHeader(
+                        user: user,
+                        onChangePhoto: _showPhotoSourceSheet,
+                        isUploadingPhoto: _isUploadingPhoto || isLoading,
+                      ),
+                      const SizedBox(height: 32),
                     CustomTextField(
                       label: 'Nome Completo',
                       controller: _nameController,
@@ -224,12 +345,16 @@ class _AccountPageState extends State<AccountPage> {
                     const SizedBox(height: 20),
                     _buildPhoneField(),
                     const SizedBox(height: 36),
-                    CustomButton(
-                      text: isLoading ? 'Salvando...' : 'Salvar Alterações',
-                      onPressed: isLoading ? null : _onSavePressed,
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      CustomButton(
+                        text: isLoading ? 'Salvando...' : 'Salvar Alterações',
+                        onPressed:
+                            isLoading || _isUploadingPhoto
+                                ? null
+                                : _onSavePressed,
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 sealed class AuthEvent {
   const AuthEvent();
 }
@@ -43,6 +45,12 @@ class UpdatePasswordEvent extends AuthEvent {
 
 class CheckAuthStatusEvent extends AuthEvent {
   const CheckAuthStatusEvent();
+}
+
+class RefreshAuthUserEvent extends AuthEvent {
+  final Completer<void>? completer;
+
+  const RefreshAuthUserEvent({this.completer});
 }
 
 class SignOutEvent extends AuthEvent {

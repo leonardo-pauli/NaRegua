@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
@@ -111,7 +111,7 @@ class ActiveBookingTabContent extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: booking.barberShop.imageUrl.isNotEmpty
-                    ? CachedNetworkImage(
+                    ? AppNetworkImage(
                         imageUrl: booking.barberShop.imageUrl,
                         width: 64,
                         height: 64,
@@ -351,7 +351,7 @@ class ActiveBookingTabContent extends StatelessWidget {
             children: [
               ClipOval(
                 child: image.isNotEmpty
-                    ? CachedNetworkImage(
+                    ? AppNetworkImage(
                         imageUrl: image,
                         width: 48,
                         height: 48,

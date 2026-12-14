@@ -60,7 +60,7 @@ class App extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
             onGenerateRoute: AppRouter.onGenerateRoute,
-            initialRoute: AppRouter.home,
+            initialRoute: AppRouter.splash,
           ),
         ),
       ),

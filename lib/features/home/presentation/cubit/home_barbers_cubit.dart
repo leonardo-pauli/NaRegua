@@ -61,8 +61,22 @@ class HomeBarbersCubit extends Cubit<HomeBarbersState> {
   }
 
   void startWatching() {
+    _subscribe(showLoading: true);
+  }
+
+  /// Re-subscribes to barbershops without flashing a full-screen loading state
+  /// when shops are already displayed, returning once fresh data arrives.
+  Future<void> refresh() {
+    return _subscribe(showLoading: state is! HomeBarbersLoaded);
+  }
+
+  Future<void> _subscribe({required bool showLoading}) {
     _subscription?.cancel();
-    emit(const HomeBarbersLoading());
+    if (showLoading) {
+      emit(const HomeBarbersLoading());
+    }
+
+    final completer = Completer<void>();
 
     _subscription = _watchPublishedBarbers().listen(
       (shops) {
@@ -75,10 +89,23 @@ class HomeBarbersCubit extends Cubit<HomeBarbersState> {
             ),
           ),
         );
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
       },
-      onError: (Object error) => emit(
-        HomeBarbersError('Não foi possível carregar as barbearias: $error'),
-      ),
+      onError: (Object error) {
+        emit(
+          HomeBarbersError('Não foi possível carregar as barbearias: $error'),
+        );
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+    );
+
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
     );
   }
 

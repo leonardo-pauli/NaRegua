@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -134,57 +135,61 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       ),
       body: BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
         builder: (context, state) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                const ExploreFeaturedCarousel(),
-                const SizedBox(height: 24),
-                _buildSearchBar(context, primaryColor),
-                const SizedBox(height: 20),
-                _buildCategories(),
-                const SizedBox(height: 20),
-                if (state is HomeBarbersLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primaryOrange,
+          return AppRefreshIndicator(
+            onRefresh: () => context.read<HomeBarbersCubit>().refresh(),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  const ExploreFeaturedCarousel(),
+                  const SizedBox(height: 24),
+                  _buildSearchBar(context, primaryColor),
+                  const SizedBox(height: 20),
+                  _buildCategories(),
+                  const SizedBox(height: 20),
+                  if (state is HomeBarbersLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primaryOrange,
+                        ),
+                      ),
+                    )
+                  else if (state is HomeBarbersError)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Column(
+                          children: [
+                            Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.darkNavy),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: () {
+                                context.read<HomeBarbersCubit>().startWatching();
+                              },
+                              child: const Text('Tentar novamente'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    _buildBarbersList(
+                      _filterShops(
+                        state is HomeBarbersLoaded ? state.shops : const [],
                       ),
                     ),
-                  )
-                else if (state is HomeBarbersError)
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 40),
-                      child: Column(
-                        children: [
-                          Text(
-                            state.message,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppColors.darkNavy),
-                          ),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: () {
-                              context.read<HomeBarbersCubit>().startWatching();
-                            },
-                            child: const Text('Tentar novamente'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  _buildBarbersList(
-                    _filterShops(
-                      state is HomeBarbersLoaded ? state.shops : const [],
-                    ),
-                  ),
-                const SizedBox(height: 32),
-              ],
+                  const SizedBox(height: 32),
+                ],
+              ),
             ),
           );
         },

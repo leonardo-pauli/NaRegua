@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -18,9 +18,8 @@ class ProfileHeaderSection extends StatelessWidget {
         final userName = (!isGuest && user.displayName.isNotEmpty)
             ? user.displayName
             : 'Visitante';
-        final photoUrl =
-            (!isGuest && user.photoUrl != null && user.photoUrl!.isNotEmpty)
-            ? user.photoUrl!
+        final photoProvider = !isGuest
+            ? AppImageHelper.imageProvider(user.photoUrl)
             : null;
         final role = isGuest
             ? 'Modo Visitante'
@@ -51,14 +50,14 @@ class ProfileHeaderSection extends StatelessWidget {
                         color: AppColors.white.withValues(alpha: 0.5),
                         width: 3,
                       ),
-                      image: photoUrl != null
+                      image: photoProvider != null
                           ? DecorationImage(
-                              image: CachedNetworkImageProvider(photoUrl),
+                              image: photoProvider,
                               fit: BoxFit.cover,
                             )
                           : null,
                     ),
-                    child: photoUrl == null
+                    child: photoProvider == null
                         ? const Icon(
                             Icons.person,
                             color: AppColors.white,

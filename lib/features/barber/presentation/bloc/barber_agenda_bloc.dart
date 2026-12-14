@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
@@ -16,6 +18,9 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
   final CreateAppointment _createAppointment;
   final RescheduleAppointment _rescheduleAppointment;
 
+  StreamSubscription<List<AppointmentEntity>>? _appointmentsSub;
+  String? _activeShopId;
+
   BarberAgendaBloc(
     this._watchBarberAppointments,
     this._updateAppointmentStatus,
@@ -23,10 +28,56 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
     this._rescheduleAppointment,
   ) : super(const BarberAgendaInitial()) {
     on<WatchBarberAgendaEvent>(_onWatchAgenda);
+    on<RefreshBarberAgendaEvent>(_onRefreshAgenda);
+    on<AgendaAppointmentsUpdatedEvent>(_onAppointmentsUpdated);
+    on<AgendaStreamErrorEvent>(_onStreamError);
     on<ChangeAgendaDateFilterEvent>(_onChangeFilter);
     on<UpdateAppointmentStatusEvent>(_onUpdateStatus);
     on<CreateManualAppointmentEvent>(_onCreateManualAppointment);
     on<RescheduleAppointmentEvent>(_onRescheduleAppointment);
+  }
+
+  Future<void> refresh({String? barberShopId}) {
+    final completer = Completer<void>();
+    add(
+      RefreshBarberAgendaEvent(
+        barberShopId: barberShopId,
+        completer: completer,
+      ),
+    );
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
+  }
+
+  void _subscribeToShop(
+    String barberShopId, {
+    Completer<void>? completer,
+  }) {
+    _activeShopId = barberShopId;
+    _appointmentsSub?.cancel();
+
+    void finish() {
+      if (completer != null && !completer.isCompleted) {
+        completer.complete();
+      }
+    }
+
+    _appointmentsSub = _watchBarberAppointments(barberShopId).listen(
+      (appointments) {
+        if (!isClosed) {
+          add(AgendaAppointmentsUpdatedEvent(appointments));
+        }
+        finish();
+      },
+      onError: (Object error) {
+        if (!isClosed) {
+          add(AgendaStreamErrorEvent(error));
+        }
+        finish();
+      },
+    );
   }
 
   Future<void> _onWatchAgenda(
@@ -34,31 +85,66 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
     Emitter<BarberAgendaState> emit,
   ) async {
     emit(const BarberAgendaLoading());
+    _subscribeToShop(event.barberShopId);
+  }
 
-    await emit.forEach<List<AppointmentEntity>>(
-      _watchBarberAppointments(event.barberShopId),
-      onData: (appointments) {
-        final current = state;
-        final currentFilter = current is BarberAgendaLoaded
-            ? current.dateFilter
-            : AgendaDateFilter.today;
-        final updatingId = current is BarberAgendaLoaded
-            ? current.updatingAppointmentId
-            : null;
-        final isCreating =
-            current is BarberAgendaLoaded ? current.isCreating : false;
+  Future<void> _onRefreshAgenda(
+    RefreshBarberAgendaEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) async {
+    final shopId = event.barberShopId ?? _activeShopId;
+    if (shopId == null || shopId.isEmpty) {
+      if (event.completer != null && !event.completer!.isCompleted) {
+        event.completer!.complete();
+      }
+      return;
+    }
 
-        return BarberAgendaLoaded(
-          allAppointments: appointments,
-          dateFilter: currentFilter,
-          updatingAppointmentId: updatingId,
-          isCreating: isCreating,
-        );
-      },
-      onError: (error, _) => BarberAgendaError(
-        'Não foi possível carregar a agenda: $error',
+    if (state is! BarberAgendaLoaded) {
+      emit(const BarberAgendaLoading());
+    }
+    _subscribeToShop(shopId, completer: event.completer);
+  }
+
+  void _onAppointmentsUpdated(
+    AgendaAppointmentsUpdatedEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) {
+    final current = state;
+    final currentFilter = current is BarberAgendaLoaded
+        ? current.dateFilter
+        : AgendaDateFilter.today;
+    final updatingId = current is BarberAgendaLoaded
+        ? current.updatingAppointmentId
+        : null;
+    final isCreating =
+        current is BarberAgendaLoaded ? current.isCreating : false;
+
+    emit(
+      BarberAgendaLoaded(
+        allAppointments: event.appointments,
+        dateFilter: currentFilter,
+        updatingAppointmentId: updatingId,
+        isCreating: isCreating,
       ),
     );
+  }
+
+  void _onStreamError(
+    AgendaStreamErrorEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) {
+    emit(
+      BarberAgendaError(
+        'Não foi possível carregar a agenda: ${event.error}',
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _appointmentsSub?.cancel();
+    return super.close();
   }
 
   void _onChangeFilter(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
@@ -31,7 +31,7 @@ class BarberDetailHeader extends StatelessWidget {
       child: Stack(
         children: [
           barberShop.imageUrl.isNotEmpty
-              ? CachedNetworkImage(
+              ? AppNetworkImage(
                   imageUrl: barberShop.imageUrl,
                   height: 220,
                   width: double.infinity,

@@ -1,6 +1,6 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -15,6 +15,8 @@ class ImageUploadField extends StatefulWidget {
   final String folder;
   final TextEditingController controller;
   final bool isCircular;
+  final bool enableSquareCrop;
+  final String? cropTitle;
   final ImageUploadHandler? onUpload;
 
   const ImageUploadField({
@@ -24,6 +26,8 @@ class ImageUploadField extends StatefulWidget {
     required this.folder,
     required this.controller,
     this.isCircular = false,
+    this.enableSquareCrop = false,
+    this.cropTitle,
     this.onUpload,
   });
 
@@ -57,6 +61,14 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
     try {
       final url = widget.onUpload != null
           ? await widget.onUpload!(source, widget.folder)
+          : widget.enableSquareCrop
+          ? await ImageUploadService().pickCropAndEncode(
+              context,
+              source: source,
+              title: widget.cropTitle ?? 'Enquadrar foto',
+              showCircleGuide: widget.isCircular,
+              outputSize: 360,
+            )
           : await ImageUploadService().pickAndUpload(
               source: source,
               folder: widget.folder,
@@ -251,7 +263,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
 
   Widget _buildPreview(String imageUrl, bool hasImage) {
     final child = hasImage
-        ? CachedNetworkImage(
+        ? AppNetworkImage(
             imageUrl: imageUrl,
             fit: BoxFit.cover,
             errorWidget: (_, _, _) => const Icon(

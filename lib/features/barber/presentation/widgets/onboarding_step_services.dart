@@ -1,7 +1,7 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/service_form_sheet.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class _ServicePreset {
@@ -281,19 +281,21 @@ class OnboardingStepServices extends StatelessWidget {
                       radius: 22,
                       backgroundColor:
                           AppColors.primaryOrange.withValues(alpha: 0.12),
-                      backgroundImage: service.imageUrl.trim().isNotEmpty
-                          ? CachedNetworkImageProvider(service.imageUrl.trim())
-                          : null,
-                      onBackgroundImageError: service.imageUrl.trim().isNotEmpty
-                          ? (_, _) {}
-                          : null,
-                      child: service.imageUrl.trim().isEmpty
-                          ? const Icon(
-                              Icons.content_cut_rounded,
-                              color: AppColors.primaryOrange,
-                              size: 20,
-                            )
-                          : null,
+                      backgroundImage: AppImageHelper.imageProvider(
+                        service.imageUrl,
+                      ),
+                      onBackgroundImageError:
+                          AppImageHelper.imageProvider(service.imageUrl) != null
+                              ? (_, _) {}
+                              : null,
+                      child:
+                          AppImageHelper.imageProvider(service.imageUrl) == null
+                              ? const Icon(
+                                  Icons.content_cut_rounded,
+                                  color: AppColors.primaryOrange,
+                                  size: 20,
+                                )
+                              : null,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

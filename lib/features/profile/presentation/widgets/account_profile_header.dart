@@ -1,67 +1,112 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
 
 class AccountProfileHeader extends StatelessWidget {
   final UserEntity? user;
+  final VoidCallback? onChangePhoto;
+  final bool isUploadingPhoto;
 
-  const AccountProfileHeader({super.key, required this.user});
+  const AccountProfileHeader({
+    super.key,
+    required this.user,
+    this.onChangePhoto,
+    this.isUploadingPhoto = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final hasPhoto = user?.photoUrl != null && user!.photoUrl!.isNotEmpty;
+    final imageProvider = AppImageHelper.imageProvider(user?.photoUrl);
+    final hasPhoto = imageProvider != null;
 
     return Column(
       children: [
         Center(
-          child: Stack(
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: AppColors.scaffoldBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primaryOrange.withAlpha(50),
-                    width: 3,
+          child: Semantics(
+            button: true,
+            label: 'Alterar foto de perfil',
+            child: GestureDetector(
+              onTap: isUploadingPhoto ? null : onChangePhoto,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: AppColors.scaffoldBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.primaryOrange.withAlpha(50),
+                        width: 3,
+                      ),
+                      image: hasPhoto
+                          ? DecorationImage(
+                              image: imageProvider,
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: !hasPhoto
+                        ? const Icon(
+                            Icons.person,
+                            size: 48,
+                            color: AppColors.textLightGray,
+                          )
+                        : null,
                   ),
-                  image: hasPhoto
-                      ? DecorationImage(
-                          image: CachedNetworkImageProvider(user!.photoUrl!),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: !hasPhoto
-                    ? const Icon(
-                        Icons.person,
-                        size: 48,
-                        color: AppColors.textLightGray,
-                      )
-                    : null,
+                  if (isUploadingPhoto)
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: SizedBox(
+                          width: 26,
+                          height: 26,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryOrange,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.white, width: 2),
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: AppColors.white,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryOrange,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.camera_alt,
-                    color: AppColors.white,
-                    size: 16,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        if (onChangePhoto != null)
+          Text(
+            isUploadingPhoto ? 'Enviando foto...' : 'Toque para alterar a foto',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textGray,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        const SizedBox(height: 10),
         Center(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),

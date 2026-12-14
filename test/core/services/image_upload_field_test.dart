@@ -1,10 +1,27 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/image_upload_field.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
 void main() {
+  test('ImageUploadService encodes JPEG bytes as data URI and AppImageHelper decodes it', () {
+    final rawBytes = <int>[255, 216, 255, 224, 0, 16, 74, 70, 73, 70];
+    final dataUri = ImageUploadService.encodeJpegDataUri(rawBytes);
+
+    expect(dataUri.startsWith('data:image/jpeg;base64,'), isTrue);
+    expect(AppImageHelper.isDataUri(dataUri), isTrue);
+    expect(AppImageHelper.decodeDataUri(dataUri), rawBytes);
+    expect(AppImageHelper.imageProvider(dataUri), isA<MemoryImage>());
+    expect(
+      AppImageHelper.imageProvider('https://example.com/photo.jpg'),
+      isA<CachedNetworkImageProvider>(),
+    );
+    expect(AppImageHelper.imageProvider(''), isNull);
+  });
+
   test('ImageUploadService.buildStoragePath generates clean owner-scoped paths', () {
     final path = ImageUploadService.buildStoragePath(
       ownerId: 'owner-123',

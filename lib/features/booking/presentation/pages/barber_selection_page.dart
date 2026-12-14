@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/domain/entities/team_member.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 
 class BarberSelectionPage extends StatefulWidget {
   final BookingEntity booking;
@@ -37,9 +41,31 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
     );
   }
 
+  BarberShop _resolveShop(BuildContext context) {
+    try {
+      final state = context.watch<HomeBarbersCubit>().state;
+      if (state is HomeBarbersLoaded) {
+        for (final shop in state.shops) {
+          if (shop.id == widget.booking.barberShop.id) return shop;
+        }
+      }
+    } catch (_) {
+      // HomeBarbersCubit may not be provided in isolated widget tests.
+    }
+    return widget.booking.barberShop;
+  }
+
+  Future<void> _onRefresh() async {
+    try {
+      await context.read<HomeBarbersCubit>().refresh();
+    } catch (_) {
+      // Isolated test fallback.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final team = widget.booking.barberShop.team;
+    final team = _resolveShop(context).team;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -148,8 +174,11 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(24),
+            child: AppRefreshIndicator(
+              onRefresh: _onRefresh,
+              child: GridView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 childAspectRatio: 0.8,
@@ -190,11 +219,18 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                           CircleAvatar(
                             radius: 36,
                             backgroundColor: AppColors.scaffoldBg,
-                            backgroundImage: member.imageUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(member.imageUrl)
-                                : null,
-                            onBackgroundImageError: (_, _) => {},
-                            child: member.imageUrl.isEmpty
+                            backgroundImage: AppImageHelper.imageProvider(
+                              member.imageUrl,
+                            ),
+                            onBackgroundImageError:
+                                AppImageHelper.imageProvider(member.imageUrl) !=
+                                        null
+                                    ? (_, _) {}
+                                    : null,
+                            child: AppImageHelper.imageProvider(
+                                      member.imageUrl,
+                                    ) ==
+                                    null
                                 ? const Icon(
                                     Icons.person,
                                     size: 36,
@@ -251,6 +287,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                   ),
                 );
               },
+              ),
             ),
           ),
           Container(

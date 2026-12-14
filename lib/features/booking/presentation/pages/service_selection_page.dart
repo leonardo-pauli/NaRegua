@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 
 class ServiceSelectionPage extends StatefulWidget {
   final BookingEntity booking;
@@ -71,10 +75,33 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
     }
   }
 
+  BarberShop _resolveShop(BuildContext context) {
+    try {
+      final state = context.watch<HomeBarbersCubit>().state;
+      if (state is HomeBarbersLoaded) {
+        for (final shop in state.shops) {
+          if (shop.id == widget.booking.barberShop.id) return shop;
+        }
+      }
+    } catch (_) {
+      // HomeBarbersCubit may not be provided in isolated widget tests.
+    }
+    return widget.booking.barberShop;
+  }
+
+  Future<void> _onRefresh() async {
+    try {
+      await context.read<HomeBarbersCubit>().refresh();
+    } catch (_) {
+      // Isolated test fallback.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final services = widget.booking.barberShop.services;
-    final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
+    final shop = _resolveShop(context);
+    final services = shop.services;
+    final totalSteps = shop.isSoloBarber ? 3 : 4;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -110,9 +137,12 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(24),
-              itemCount: services.length,
+            child: AppRefreshIndicator(
+              onRefresh: _onRefresh,
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                itemCount: services.length,
               itemBuilder: (context, index) {
                 final service = services[index];
                 final isSelected = _selectedServices.any(
@@ -144,15 +174,20 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                             CircleAvatar(
                               radius: 28,
                               backgroundColor: AppColors.scaffoldBg,
-                              backgroundImage: service.imageUrl.isNotEmpty
-                                  ? CachedNetworkImageProvider(
-                                      service.imageUrl,
-                                    )
-                                  : null,
-                              onBackgroundImageError: service.imageUrl.isNotEmpty
-                                  ? (_, _) {}
-                                  : null,
-                              child: service.imageUrl.isEmpty
+                              backgroundImage: AppImageHelper.imageProvider(
+                                service.imageUrl,
+                              ),
+                              onBackgroundImageError:
+                                  AppImageHelper.imageProvider(
+                                            service.imageUrl,
+                                          ) !=
+                                          null
+                                      ? (_, _) {}
+                                      : null,
+                              child: AppImageHelper.imageProvider(
+                                        service.imageUrl,
+                                      ) ==
+                                      null
                                   ? const Icon(
                                       Icons.content_cut_rounded,
                                       color: AppColors.primaryOrange,
@@ -231,6 +266,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                   ),
                 );
               },
+              ),
             ),
           ),
           Container(

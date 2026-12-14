@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -7,10 +8,23 @@ import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
+import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:barber_flow/features/profile/presentation/widgets/profile_header_section.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+
+  Future<void> _onRefresh(BuildContext context) async {
+    final authBloc = context.read<AuthBloc>();
+    await authBloc.refreshUser();
+    final state = authBloc.state;
+    if (state is AuthSuccess) {
+      await Future.wait([
+        favoritesStore.syncWithUser(state.user.uid),
+        NotificationService.instance.syncUserSession(state.user.uid),
+      ]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +101,11 @@ class ProfilePage extends StatelessWidget {
             final isAuthenticated = state is AuthSuccess;
             final isBarber = isAuthenticated && state.user.role == 'barber';
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+            return AppRefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -172,6 +189,29 @@ class ProfilePage extends StatelessWidget {
                     const Divider(height: 1),
                   ],
                   _buildSettingTile(
+                    title: 'Rever guia do app',
+                    onTap: () {
+                      if (isBarber) {
+                        Navigator.pushNamed(
+                          context,
+                          AppRouter.barberTour,
+                          arguments: {
+                            'userId': state.user.uid,
+                            'shopName': state.user.displayName,
+                            'isReplay': true,
+                          },
+                        );
+                      } else {
+                        Navigator.pushNamed(
+                          context,
+                          AppRouter.clientOnboarding,
+                          arguments: true,
+                        );
+                      }
+                    },
+                  ),
+                  const Divider(height: 1),
+                  _buildSettingTile(
                     title: 'Ajuda',
                     onTap: () => Navigator.pushNamed(context, '/help'),
                   ),
@@ -225,6 +265,7 @@ class ProfilePage extends StatelessWidget {
                   ],
                   const SizedBox(height: 24),
                 ],
+              ),
               ),
             );
           },

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class HomeHeader extends StatefulWidget {
   const HomeHeader({super.key});
@@ -115,10 +115,8 @@ class _HomeHeaderState extends State<HomeHeader> {
       builder: (context, state) {
         final userName =
             state is AuthSuccess ? state.user.displayName : 'Olá, visitante';
-        final photoUrl = (state is AuthSuccess &&
-                state.user.photoUrl != null &&
-                state.user.photoUrl!.isNotEmpty)
-            ? state.user.photoUrl!
+        final photoProvider = state is AuthSuccess
+            ? AppImageHelper.imageProvider(state.user.photoUrl)
             : null;
 
         return Row(
@@ -200,12 +198,10 @@ class _HomeHeaderState extends State<HomeHeader> {
                 child: CircleAvatar(
                   radius: 24,
                   backgroundColor: const Color(0xFFF3F4F6),
-                  backgroundImage: photoUrl != null
-                      ? CachedNetworkImageProvider(photoUrl)
-                      : null,
+                  backgroundImage: photoProvider,
                   onBackgroundImageError:
-                      photoUrl != null ? (_, _) {} : null,
-                  child: photoUrl == null
+                      photoProvider != null ? (_, _) {} : null,
+                  child: photoProvider == null
                       ? const Icon(
                           Icons.person,
                           color: primaryColor,

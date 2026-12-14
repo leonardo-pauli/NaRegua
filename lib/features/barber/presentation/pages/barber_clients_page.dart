@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
@@ -38,6 +39,22 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onRefresh(BuildContext context) async {
+    final tasks = <Future<void>>[
+      context.read<BarberAgendaBloc>().refresh(),
+    ];
+    try {
+      final shopBloc = context.read<BarberShopBloc>();
+      final shopState = shopBloc.state;
+      if (shopState is BarberShopLoaded) {
+        tasks.add(shopBloc.refresh(shopState.profile.ownerId));
+      }
+    } catch (_) {
+      // Isolated test fallback.
+    }
+    await Future.wait(tasks);
   }
 
   void _saveClientNote(
@@ -114,13 +131,16 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
           return BlocBuilder<BarberAgendaBloc, BarberAgendaState>(
             builder: (context, agendaState) {
               if (agendaState is BarberAgendaError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      agendaState.message,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textGray),
+                return AppRefreshIndicator(
+                  onRefresh: () => _onRefresh(context),
+                  child: ScrollableRefreshEmpty(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        agendaState.message,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.textGray),
+                      ),
                     ),
                   ),
                 );
@@ -249,70 +269,74 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                     ),
                   ),
                   Expanded(
-                    child: filteredClients.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(32),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.people_outline_rounded,
-                                    size: 48,
-                                    color: AppColors.textGray,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    allClients.isEmpty
-                                        ? 'Nenhum cliente registrado ainda'
-                                        : 'Nenhum cliente encontrado para "$_query"',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.darkNavy,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    allClients.isEmpty
-                                        ? 'Os clientes aparecerão aqui automaticamente conforme fizerem agendamentos.'
-                                        : 'Tente buscar por outro nome ou limpe o filtro.',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 13,
+                    child: AppRefreshIndicator(
+                      onRefresh: () => _onRefresh(context),
+                      child: filteredClients.isEmpty
+                          ? ScrollableRefreshEmpty(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.people_outline_rounded,
+                                      size: 48,
                                       color: AppColors.textGray,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                            itemCount: filteredClients.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              final client = filteredClients[index];
-                              return _ClientCard(
-                                client: client,
-                                onTap: () => _openClientDetails(
-                                  context,
-                                  client,
-                                  shopName,
-                                ),
-                                onWhatsApp: client.phone.isEmpty
-                                    ? null
-                                    : () => ExternalLauncher.openWhatsApp(
-                                        context,
-                                        phoneNumber: client.phone,
-                                        message:
-                                            'Olá ${client.name}! Aqui é da $shopName.',
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      allClients.isEmpty
+                                          ? 'Nenhum cliente registrado ainda'
+                                          : 'Nenhum cliente encontrado para "$_query"',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.darkNavy,
                                       ),
-                              );
-                            },
-                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      allClients.isEmpty
+                                          ? 'Os clientes aparecerão aqui automaticamente conforme fizerem agendamentos.'
+                                          : 'Tente buscar por outro nome ou limpe o filtro.',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppColors.textGray,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                              itemCount: filteredClients.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, index) {
+                                final client = filteredClients[index];
+                                return _ClientCard(
+                                  client: client,
+                                  onTap: () => _openClientDetails(
+                                    context,
+                                    client,
+                                    shopName,
+                                  ),
+                                  onWhatsApp: client.phone.isEmpty
+                                      ? null
+                                      : () => ExternalLauncher.openWhatsApp(
+                                            context,
+                                            phoneNumber: client.phone,
+                                            message:
+                                                'Olá ${client.name}! Aqui é da $shopName.',
+                                          ),
+                                );
+                              },
+                            ),
+                    ),
                   ),
                 ],
               );

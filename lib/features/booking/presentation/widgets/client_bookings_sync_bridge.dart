@@ -42,14 +42,46 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    bookingStore.attachRefreshHandler(_refreshClientBookings);
   }
 
   @override
   void dispose() {
+    bookingStore.attachRefreshHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     _nextReviewTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
+  }
+
+  Future<void> _refreshClientBookings() {
+    final uid = _activeClientId;
+    if (uid == null || !sl.isRegistered<WatchClientAppointments>()) {
+      return Future<void>.value();
+    }
+
+    final completer = Completer<void>();
+    _subscription?.cancel();
+    _subscription = sl<WatchClientAppointments>()(uid).listen(
+      (appointments) {
+        _latestAppointments = appointments;
+        _publishToStore();
+        _evaluatePostServiceReviews();
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+      onError: (_) {
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+    );
+
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
   }
 
   @override

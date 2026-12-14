@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -21,6 +22,16 @@ class BarberDashboardPage extends StatelessWidget {
   final BarberProfileEntity profile;
 
   const BarberDashboardPage({super.key, required this.profile});
+
+  Future<void> _onRefresh(
+    BuildContext context,
+    BarberProfileEntity currentProfile,
+  ) async {
+    await Future.wait([
+      context.read<BarberShopBloc>().refresh(currentProfile.ownerId),
+      context.read<BarberAgendaBloc>().refresh(barberShopId: currentProfile.id),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +56,12 @@ class BarberDashboardPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: const Color(0xFFF8F9FB),
-          body: CustomScrollView(
-            slivers: [
+          body: AppRefreshIndicator(
+            onRefresh: () => _onRefresh(context, currentProfile),
+            edgeOffset: MediaQuery.of(context).padding.top,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.fromLTRB(
@@ -223,6 +238,7 @@ class BarberDashboardPage extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
         );
       },

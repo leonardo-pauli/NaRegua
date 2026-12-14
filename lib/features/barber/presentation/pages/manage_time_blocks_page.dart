@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
@@ -137,42 +138,50 @@ class ManageTimeBlocksPage extends StatelessWidget {
       });
 
     if (blocks.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.event_available_rounded,
-                size: 56,
-                color: Colors.grey.shade400,
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Nenhuma folga ou bloqueio cadastrado',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+      return AppRefreshIndicator(
+        onRefresh: () => context.read<BarberShopBloc>().refresh(
+          profile.ownerId,
+        ),
+        child: ScrollableRefreshEmpty(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.event_available_rounded,
+                  size: 56,
+                  color: Colors.grey.shade400,
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Bloqueie feriados, folgas ou faixas de horário pontuais sem alterar sua grade semanal.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textGray),
-              ),
-            ],
+                const SizedBox(height: 14),
+                const Text(
+                  'Nenhuma folga ou bloqueio cadastrado',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkNavy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Bloqueie feriados, folgas ou faixas de horário pontuais sem alterar sua grade semanal.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: AppColors.textGray),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     final now = DateTime.now();
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+    return AppRefreshIndicator(
+      onRefresh: () => context.read<BarberShopBloc>().refresh(profile.ownerId),
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
       itemCount: blocks.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
@@ -263,6 +272,7 @@ class ManageTimeBlocksPage extends StatelessWidget {
           ),
         );
       },
+      ),
     );
   }
 }

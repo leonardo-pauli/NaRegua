@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -108,34 +109,54 @@ class ManageTeamPage extends StatelessWidget {
           ),
           body: SafeArea(
             child: profile.isSoloBarber
-                ? _buildSoloModeNotice(context, profile, state.isSaving)
+                ? AppRefreshIndicator(
+                    onRefresh: () => context.read<BarberShopBloc>().refresh(
+                      profile.ownerId,
+                    ),
+                    child: ScrollableRefreshEmpty(
+                      child: _buildSoloModeNotice(
+                        context,
+                        profile,
+                        state.isSaving,
+                      ),
+                    ),
+                  )
                 : Column(
                     children: [
                       Expanded(
-                        child: profile.team.isEmpty
-                            ? _buildEmptyState()
-                            : ListView.builder(
-                                padding: const EdgeInsets.all(20),
-                                itemCount: profile.team.length,
-                                itemBuilder: (context, index) {
-                                  final member = profile.team[index];
-                                  return _TeamMemberCard(
-                                    key: ValueKey(member.id),
-                                    member: member,
-                                    disabled: state.isSaving,
-                                    onEdit: () => _openForm(
-                                      context,
-                                      profile,
+                        child: AppRefreshIndicator(
+                          onRefresh: () => context
+                              .read<BarberShopBloc>()
+                              .refresh(profile.ownerId),
+                          child: profile.team.isEmpty
+                              ? ScrollableRefreshEmpty(
+                                  child: _buildEmptyState(),
+                                )
+                              : ListView.builder(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.all(20),
+                                  itemCount: profile.team.length,
+                                  itemBuilder: (context, index) {
+                                    final member = profile.team[index];
+                                    return _TeamMemberCard(
+                                      key: ValueKey(member.id),
                                       member: member,
-                                    ),
-                                    onDelete: () => _confirmDelete(
-                                      context,
-                                      profile,
-                                      member,
-                                    ),
-                                  );
-                                },
-                              ),
+                                      disabled: state.isSaving,
+                                      onEdit: () => _openForm(
+                                        context,
+                                        profile,
+                                        member: member,
+                                      ),
+                                      onDelete: () => _confirmDelete(
+                                        context,
+                                        profile,
+                                        member,
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
                       ),
                       Container(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),

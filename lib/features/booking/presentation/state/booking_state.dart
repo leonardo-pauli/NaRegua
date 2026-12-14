@@ -4,6 +4,19 @@ import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart
 class BookingStore extends ValueNotifier<List<BookingEntity>> {
   BookingStore() : super(const []);
 
+  Future<void> Function()? _onRefresh;
+
+  void attachRefreshHandler(Future<void> Function()? handler) {
+    _onRefresh = handler;
+  }
+
+  Future<void> refresh() async {
+    final handler = _onRefresh;
+    if (handler != null) {
+      await handler();
+    }
+  }
+
   List<BookingEntity> get activeBookings =>
       value.where((booking) => booking.isActive).toList();
 

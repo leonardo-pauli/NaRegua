@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
@@ -23,6 +25,25 @@ class WatchBarberAgendaEvent extends BarberAgendaEvent {
   final String barberShopId;
 
   const WatchBarberAgendaEvent(this.barberShopId);
+}
+
+class RefreshBarberAgendaEvent extends BarberAgendaEvent {
+  final String? barberShopId;
+  final Completer<void>? completer;
+
+  const RefreshBarberAgendaEvent({this.barberShopId, this.completer});
+}
+
+class AgendaAppointmentsUpdatedEvent extends BarberAgendaEvent {
+  final List<AppointmentEntity> appointments;
+
+  const AgendaAppointmentsUpdatedEvent(this.appointments);
+}
+
+class AgendaStreamErrorEvent extends BarberAgendaEvent {
+  final Object error;
+
+  const AgendaStreamErrorEvent(this.error);
 }
 
 class ChangeAgendaDateFilterEvent extends BarberAgendaEvent {

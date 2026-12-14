@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
 import 'package:barber_flow/features/booking/data/services/review_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_review.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 typedef BarberReviewsStreamBuilder = Stream<List<BarberReview>> Function(
   String barberShopId,
@@ -14,7 +19,7 @@ typedef ReplyToReviewCallback = Future<void> Function({
   required String reply,
 });
 
-class BarberReviewsPage extends StatelessWidget {
+class BarberReviewsPage extends StatefulWidget {
   final BarberProfileEntity profile;
   final BarberReviewsStreamBuilder? reviewsStreamBuilder;
   final ReplyToReviewCallback? onReply;
@@ -25,6 +30,67 @@ class BarberReviewsPage extends StatelessWidget {
     this.reviewsStreamBuilder,
     this.onReply,
   });
+
+  @override
+  State<BarberReviewsPage> createState() => _BarberReviewsPageState();
+}
+
+class _BarberReviewsPageState extends State<BarberReviewsPage> {
+  StreamSubscription<List<BarberReview>>? _reviewsSub;
+  List<BarberReview>? _reviews;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscribeReviews();
+  }
+
+  @override
+  void dispose() {
+    _reviewsSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _subscribeReviews() {
+    _reviewsSub?.cancel();
+    final stream = (widget.reviewsStreamBuilder ??
+            ReviewService.instance.watchShopReviews)(widget.profile.id);
+    final completer = Completer<void>();
+
+    _reviewsSub = stream.listen(
+      (reviews) {
+        if (mounted) {
+          setState(() => _reviews = reviews);
+        }
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+      onError: (_) {
+        if (mounted && _reviews == null) {
+          setState(() => _reviews = const <BarberReview>[]);
+        }
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+    );
+
+    return completer.future.timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
+  }
+
+  Future<void> _onRefresh() async {
+    final tasks = <Future<void>>[_subscribeReviews()];
+    try {
+      tasks.add(context.read<BarberShopBloc>().refresh(widget.profile.ownerId));
+    } catch (_) {
+      // BarberShopBloc may not be provided in isolated widget tests.
+    }
+    await Future.wait(tasks);
+  }
 
   Future<void> _openReplySheet(
     BuildContext context,
@@ -43,9 +109,9 @@ class BarberReviewsPage extends StatelessWidget {
     if (replyText == null || !context.mounted) return;
 
     try {
-      final submit = onReply ?? ReviewService.instance.replyToReview;
+      final submit = widget.onReply ?? ReviewService.instance.replyToReview;
       await submit(
-        barberShopId: profile.id,
+        barberShopId: widget.profile.id,
         reviewId: review.id,
         reply: replyText,
       );
@@ -70,8 +136,7 @@ class BarberReviewsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stream = (reviewsStreamBuilder ??
-            ReviewService.instance.watchShopReviews)(profile.id);
+    final reviews = _reviews;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
@@ -83,25 +148,25 @@ class BarberReviewsPage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: StreamBuilder<List<BarberReview>>(
-        stream: stream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting &&
-              !snapshot.hasData) {
-            return const Center(
+      body: reviews == null
+          ? const Center(
               child: CircularProgressIndicator(color: AppColors.primaryOrange),
-            );
-          }
+            )
+          : _buildContent(context, reviews),
+    );
+  }
 
-          final reviews = snapshot.data ?? const <BarberReview>[];
-          final averageRating = reviews.isEmpty
-              ? profile.rating
-              : reviews.fold<double>(0.0, (s, r) => s + r.rating) /
-                  reviews.length;
+  Widget _buildContent(BuildContext context, List<BarberReview> reviews) {
+    final averageRating = reviews.isEmpty
+        ? widget.profile.rating
+        : reviews.fold<double>(0.0, (s, r) => s + r.rating) / reviews.length;
 
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
+    return AppRefreshIndicator(
+      onRefresh: _onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        children: [
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -313,10 +378,8 @@ class BarberReviewsPage extends StatelessWidget {
                   ),
                 ),
             ],
-          );
-        },
-      ),
-    );
+          ),
+        );
   }
 }
 

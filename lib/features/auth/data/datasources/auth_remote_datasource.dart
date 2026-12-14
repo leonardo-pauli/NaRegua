@@ -392,8 +392,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         updateData['name'] = name.trim();
       }
       if (photoUrl != null && photoUrl.trim().isNotEmpty) {
-        await currentUser.updatePhotoURL(photoUrl.trim());
-        updateData['photoUrl'] = photoUrl.trim();
+        final trimmedPhoto = photoUrl.trim();
+        // Firebase Auth enforces a short URL limit; only sync HTTP(S) URLs
+        // there while Firestore stores both remote URLs and Base64 data URIs.
+        if (trimmedPhoto.startsWith('http://') ||
+            trimmedPhoto.startsWith('https://')) {
+          await currentUser.updatePhotoURL(trimmedPhoto);
+        }
+        updateData['photoUrl'] = trimmedPhoto;
       }
 
       if (updateData.isNotEmpty) {

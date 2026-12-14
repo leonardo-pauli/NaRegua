@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
@@ -32,6 +33,22 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     return const [];
   }
 
+  Future<void> _onRefresh(BuildContext context) async {
+    final tasks = <Future<void>>[
+      context.read<BarberAgendaBloc>().refresh(),
+    ];
+    try {
+      final shopBloc = context.read<BarberShopBloc>();
+      final shopState = shopBloc.state;
+      if (shopState is BarberShopLoaded) {
+        tasks.add(shopBloc.refresh(shopState.profile.ownerId));
+      }
+    } catch (_) {
+      // BarberShopBloc may not be provided in isolated widget tests.
+    }
+    await Future.wait(tasks);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,13 +64,16 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
       body: BlocBuilder<BarberAgendaBloc, BarberAgendaState>(
         builder: (context, state) {
           if (state is BarberAgendaError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  state.message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.darkNavy),
+            return AppRefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: ScrollableRefreshEmpty(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    state.message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.darkNavy),
+                  ),
                 ),
               ),
             );
@@ -75,47 +95,51 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
           final showTeamCommissions =
               team.isNotEmpty && summary.professionalCommissions.isNotEmpty;
 
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              _buildPeriodSelector(),
-              if (team.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                _buildProfessionalSelector(team),
-              ],
-              const SizedBox(height: 16),
-              _buildHeroRevenueCard(summary),
-              const SizedBox(height: 16),
-              _buildKpiRow(summary),
-              const SizedBox(height: 20),
-              _buildSevenDayChart(summary.lastSevenDays),
-              const SizedBox(height: 20),
-              _buildPaymentBreakdownCard(summary),
-              if (showTeamCommissions) ...[
+          return AppRefreshIndicator(
+            onRefresh: () => _onRefresh(context),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              children: [
+                _buildPeriodSelector(),
+                if (team.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  _buildProfessionalSelector(team),
+                ],
+                const SizedBox(height: 16),
+                _buildHeroRevenueCard(summary),
+                const SizedBox(height: 16),
+                _buildKpiRow(summary),
                 const SizedBox(height: 20),
-                _buildCommissionsCard(summary),
-              ],
-              const SizedBox(height: 20),
-              const Text(
-                'Extrato de Atendimentos Concluídos',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (summary.completedAppointments.isEmpty)
-                _buildEmptyStatement()
-              else
-                ...summary.completedAppointments.map(
-                  (appt) => _StatementTile(
-                    key: ValueKey(appt.id),
-                    appointment: appt,
+                _buildSevenDayChart(summary.lastSevenDays),
+                const SizedBox(height: 20),
+                _buildPaymentBreakdownCard(summary),
+                if (showTeamCommissions) ...[
+                  const SizedBox(height: 20),
+                  _buildCommissionsCard(summary),
+                ],
+                const SizedBox(height: 20),
+                const Text(
+                  'Extrato de Atendimentos Concluídos',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkNavy,
                   ),
                 ),
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 12),
+                if (summary.completedAppointments.isEmpty)
+                  _buildEmptyStatement()
+                else
+                  ...summary.completedAppointments.map(
+                    (appt) => _StatementTile(
+                      key: ValueKey(appt.id),
+                      appointment: appt,
+                    ),
+                  ),
+                const SizedBox(height: 16),
+              ],
+            ),
           );
         },
       ),
