@@ -49,7 +49,7 @@ class BarberShopModel {
             description: m['description'] as String? ?? '',
             price: (m['price'] as num?)?.toDouble() ?? 0.0,
             durationMinutes: (m['durationMinutes'] as num?)?.toInt() ?? 30,
-            imageUrl: svcImg.isNotEmpty ? svcImg : defaultServiceImage,
+            imageUrl: svcImg,
           ),
         );
       }
@@ -108,6 +108,14 @@ class BarberShopModel {
 
     final parsedWorkingHours = _parseWorkingHours(map['workingHours']);
     final timeSlots = _generateTimeSlots(map['workingHours']);
+    final manualOverride = map['manualStatusOverride'] as String?;
+    final manualOverrideDate = map['manualStatusDate'] as String?;
+    final effectiveIsOpen = DayWorkingHours.resolveEffectiveOpenStatus(
+      schedule: parsedWorkingHours,
+      fallbackIsOpen: map['isOpen'] as bool? ?? true,
+      manualOverride: manualOverride,
+      manualOverrideDate: manualOverrideDate,
+    );
 
     return BarberShop(
       id: (map['id'] as String?) ?? documentId,
@@ -115,7 +123,7 @@ class BarberShopModel {
       subtitle: (map['subtitle'] as String? ?? '').trim().isNotEmpty
           ? (map['subtitle'] as String).trim()
           : (categories.isNotEmpty ? categories.join(' & ') : 'Barbearia'),
-      imageUrl: resolvedImage.isNotEmpty ? resolvedImage : defaultCoverImage,
+      imageUrl: resolvedImage,
       address: addressParts.isNotEmpty
           ? addressParts.join(', ')
           : 'Endereço não informado',
@@ -126,7 +134,7 @@ class BarberShopModel {
       longitude: (map['longitude'] as num?)?.toDouble(),
       rating: (map['rating'] as num?)?.toDouble() ?? 5.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
-      isOpen: map['isOpen'] as bool? ?? true,
+      isOpen: effectiveIsOpen,
       categories: categories.isEmpty ? const ['Corte'] : categories,
       aboutText: (map['aboutText'] as String? ?? '').trim().isNotEmpty
           ? (map['aboutText'] as String).trim()
@@ -144,6 +152,8 @@ class BarberShopModel {
           (map['cancellationPolicyHours'] as num?)?.toInt() ?? 2,
       pixKey: (map['pixKey'] as String? ?? '').trim(),
       pixHolderName: (map['pixHolderName'] as String? ?? '').trim(),
+      manualStatusOverride: manualOverride,
+      manualStatusDate: manualOverrideDate,
     );
   }
 

@@ -67,7 +67,7 @@ void main() {
         '13:00',
         '13:30',
       ]);
-      expect(shop.imageUrl, BarberShopModel.defaultCoverImage);
+      expect(shop.imageUrl, isEmpty);
     });
 
     test('slotsForDate respects weekday hours, lunch break, and closed days', () {

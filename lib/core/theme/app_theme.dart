@@ -22,7 +22,6 @@ class AppTheme {
         foregroundColor: AppColors.textDark,
         elevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: AppColors.textDark),
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(

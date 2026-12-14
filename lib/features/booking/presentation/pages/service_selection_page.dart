@@ -149,10 +149,12 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                                       service.imageUrl,
                                     )
                                   : null,
-                              onBackgroundImageError: (_, _) => {},
+                              onBackgroundImageError: service.imageUrl.isNotEmpty
+                                  ? (_, _) {}
+                                  : null,
                               child: service.imageUrl.isEmpty
                                   ? const Icon(
-                                      Icons.cut,
+                                      Icons.content_cut_rounded,
                                       color: AppColors.primaryOrange,
                                     )
                                   : null,

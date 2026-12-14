@@ -72,6 +72,67 @@ class DayWorkingHours extends Equatable {
     };
   }
 
+  static String dateKeyFor(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  static bool isOpenAt(
+    Map<String, DayWorkingHours> schedule,
+    DateTime now,
+  ) {
+    final day = schedule[keyForWeekday(now.weekday)];
+    if (day == null || !day.isOpen) return false;
+
+    final openMinutes = _parseMinutes(day.openTime);
+    final closeMinutes = _parseMinutes(day.closeTime);
+    if (openMinutes == null || closeMinutes == null) return false;
+
+    final currentMinutes = now.hour * 60 + now.minute;
+    if (currentMinutes < openMinutes || currentMinutes >= closeMinutes) {
+      return false;
+    }
+
+    if (day.hasBreak) {
+      final bStart = _parseMinutes(day.breakStart);
+      final bEnd = _parseMinutes(day.breakEnd);
+      if (bStart != null &&
+          bEnd != null &&
+          currentMinutes >= bStart &&
+          currentMinutes < bEnd) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  static bool resolveEffectiveOpenStatus({
+    required Map<String, DayWorkingHours> schedule,
+    required bool fallbackIsOpen,
+    String? manualOverride,
+    String? manualOverrideDate,
+    DateTime? now,
+  }) {
+    final ref = now ?? DateTime.now();
+    final todayKey = dateKeyFor(ref);
+
+    if (manualOverride != null &&
+        manualOverride.isNotEmpty &&
+        manualOverrideDate == todayKey) {
+      if (manualOverride == 'open') return true;
+      if (manualOverride == 'closed') return false;
+    }
+
+    if (schedule.isNotEmpty) {
+      return isOpenAt(schedule, ref);
+    }
+
+    return fallbackIsOpen;
+  }
+
   bool get isValidTimeRange {
     if (!isOpen) return true;
     final openMinutes = _parseMinutes(openTime);

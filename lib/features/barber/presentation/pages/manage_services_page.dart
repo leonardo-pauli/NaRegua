@@ -6,6 +6,7 @@ import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.d
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_state.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/service_form_sheet.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -217,18 +218,21 @@ class _ServiceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.primaryOrange.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.content_cut_rounded,
-              color: AppColors.primaryOrange,
-              size: 22,
-            ),
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.primaryOrange.withValues(alpha: 0.14),
+            backgroundImage: service.imageUrl.trim().isNotEmpty
+                ? CachedNetworkImageProvider(service.imageUrl.trim())
+                : null,
+            onBackgroundImageError:
+                service.imageUrl.trim().isNotEmpty ? (_, _) {} : null,
+            child: service.imageUrl.trim().isEmpty
+                ? const Icon(
+                    Icons.content_cut_rounded,
+                    color: AppColors.primaryOrange,
+                    size: 22,
+                  )
+                : null,
           ),
           const SizedBox(width: 12),
           Expanded(

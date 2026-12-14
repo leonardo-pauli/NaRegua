@@ -64,9 +64,13 @@ class BarberServicesTab extends StatelessWidget {
           backgroundImage: imageUrl.isNotEmpty
               ? CachedNetworkImageProvider(imageUrl)
               : null,
-          onBackgroundImageError: (exception, stackTrace) => {},
+          onBackgroundImageError:
+              imageUrl.isNotEmpty ? (exception, stackTrace) {} : null,
           child: imageUrl.isEmpty
-              ? const Icon(Icons.cut, color: AppColors.primaryOrange)
+              ? const Icon(
+                  Icons.content_cut_rounded,
+                  color: AppColors.primaryOrange,
+                )
               : null,
         ),
         const SizedBox(width: 16),

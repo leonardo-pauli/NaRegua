@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -183,18 +185,35 @@ class _HomeHeaderState extends State<HomeHeader> {
               ),
             ),
             const SizedBox(width: 12),
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: const Color(0xFFF3F4F6),
-              backgroundImage:
-                  photoUrl != null ? CachedNetworkImageProvider(photoUrl) : null,
-              child: photoUrl == null
-                  ? const Icon(
-                      Icons.person,
-                      color: primaryColor,
-                      size: 26,
-                    )
-                  : null,
+            Semantics(
+              button: true,
+              label: 'Abrir perfil',
+              child: InkWell(
+                onTap: () {
+                  try {
+                    context.read<NavigationCubit>().updateIndex(2);
+                  } catch (_) {
+                    Navigator.pushNamed(context, AppRouter.profile);
+                  }
+                },
+                customBorder: const CircleBorder(),
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: const Color(0xFFF3F4F6),
+                  backgroundImage: photoUrl != null
+                      ? CachedNetworkImageProvider(photoUrl)
+                      : null,
+                  onBackgroundImageError:
+                      photoUrl != null ? (_, _) {} : null,
+                  child: photoUrl == null
+                      ? const Icon(
+                          Icons.person,
+                          color: primaryColor,
+                          size: 26,
+                        )
+                      : null,
+                ),
+              ),
             ),
           ],
         );

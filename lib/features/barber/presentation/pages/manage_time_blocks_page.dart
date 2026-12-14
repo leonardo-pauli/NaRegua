@@ -94,7 +94,7 @@ class ManageTimeBlocksPage extends StatelessWidget {
             backgroundColor: AppColors.darkNavy,
             foregroundColor: AppColors.white,
             title: const Text(
-              'Folgas e Bloqueios',
+              'Folgas',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

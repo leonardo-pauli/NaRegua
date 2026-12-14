@@ -250,7 +250,9 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
           ),
           const SizedBox(height: 18),
           ImageUploadField(
-            label: 'Foto de capa (opcional)',
+            label: 'Foto de capa da barbearia (opcional)',
+            helperText:
+                'Use uma foto em paisagem (deitada/horizontal) para não ficar cortada.',
             folder: 'cover',
             controller: widget.imageUrlController,
           ),

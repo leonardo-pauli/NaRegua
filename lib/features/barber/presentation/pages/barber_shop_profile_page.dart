@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -211,13 +212,13 @@ class BarberShopProfilePage extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: profile.isOpen
+                      color: profile.isCurrentlyOpen()
                           ? Colors.green.shade600
                           : Colors.red.shade600,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      profile.isOpen ? 'Aberta' : 'Fechada',
+                      profile.isCurrentlyOpen() ? 'Aberta' : 'Fechada',
                       style: const TextStyle(
                         color: AppColors.white,
                         fontSize: 12,
@@ -235,13 +236,7 @@ class BarberShopProfilePage extends StatelessWidget {
   }
 
   Widget _defaultCoverPlaceholder() {
-    return const Center(
-      child: Icon(
-        Icons.content_cut_rounded,
-        size: 48,
-        color: Colors.white24,
-      ),
-    );
+    return const ShopCoverPlaceholder(iconSize: 48);
   }
 
   Widget _buildManagementSection(BuildContext context) {
@@ -287,10 +282,10 @@ class BarberShopProfilePage extends StatelessWidget {
             Expanded(
               child: _QuickManageCard(
                 icon: Icons.event_busy_outlined,
-                title: 'Bloqueios',
+                title: 'Folgas',
                 subtitle: upcomingBlocksCount == 0
-                    ? 'Nenhum futuro'
-                    : '$upcomingBlocksCount ${upcomingBlocksCount == 1 ? 'ativo' : 'ativos'}',
+                    ? 'Nenhuma futura'
+                    : '$upcomingBlocksCount ${upcomingBlocksCount == 1 ? 'folga' : 'folgas'}',
                 onTap: () {
                   Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
                 },

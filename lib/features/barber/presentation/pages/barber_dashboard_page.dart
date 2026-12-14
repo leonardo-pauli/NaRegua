@@ -3,6 +3,7 @@ import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
@@ -25,10 +26,22 @@ class BarberDashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<BarberShopBloc, BarberShopState>(
       builder: (context, shopState) {
-        final isToggling =
-            shopState is BarberShopLoaded ? shopState.isTogglingStatus : false;
+        final isToggling = shopState is BarberShopLoaded
+            ? (shopState.isTogglingStatus || shopState.isSaving)
+            : false;
         final currentProfile =
             shopState is BarberShopLoaded ? shopState.profile : profile;
+        final now = DateTime.now();
+        final effectiveOpen = currentProfile.isCurrentlyOpen(now);
+        final hasManualOverride = currentProfile.hasActiveManualOverride(now);
+        final withinSchedule = currentProfile.isWithinWorkingHours(now);
+        final statusSubtitle = hasManualOverride
+            ? (effectiveOpen
+                  ? 'Aberta manualmente fora do horário hoje'
+                  : 'Fechada manualmente hoje')
+            : (withinSchedule
+                  ? 'Aberta automaticamente pelo horário (${currentProfile.todayHoursLabel})'
+                  : 'Fechada (fora do horário) • Ative para abrir agora');
 
         return Scaffold(
           backgroundColor: const Color(0xFFF8F9FB),
@@ -140,13 +153,42 @@ class BarberDashboardPage extends StatelessWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     ShopStatusCard(
-                      isOpen: currentProfile.isOpen,
+                      isOpen: effectiveOpen,
                       isLoading: isToggling,
+                      isManualOverride: hasManualOverride,
+                      statusSubtitle: statusSubtitle,
                       onToggle: (value) {
+                        final todayKey = DayWorkingHours.dateKeyFor(now);
+                        final matchesSchedule = value == withinSchedule;
                         context.read<BarberShopBloc>().add(
-                          ToggleShopOpenStatusEvent(
-                            ownerId: currentProfile.ownerId,
-                            isOpen: value,
+                          SaveBarberShopEvent(
+                            currentProfile.copyWith(
+                              isOpen: value,
+                              manualStatusOverride: matchesSchedule
+                                  ? null
+                                  : (value ? 'open' : 'closed'),
+                              manualStatusDate: matchesSchedule
+                                  ? null
+                                  : todayKey,
+                              clearManualOverride: matchesSchedule,
+                            ),
+                            successMessage: value
+                                ? (withinSchedule
+                                      ? 'Barbearia aberta!'
+                                      : 'Barbearia aberta fora do horário!')
+                                : 'Barbearia fechada manualmente hoje.',
+                          ),
+                        );
+                      },
+                      onResetToAutomatic: () {
+                        context.read<BarberShopBloc>().add(
+                          SaveBarberShopEvent(
+                            currentProfile.copyWith(
+                              isOpen: withinSchedule,
+                              clearManualOverride: true,
+                            ),
+                            successMessage:
+                                'Horário automático reativado!',
                           ),
                         );
                       },

@@ -11,6 +11,7 @@ typedef ImageUploadHandler = Future<String?> Function(
 
 class ImageUploadField extends StatefulWidget {
   final String label;
+  final String? helperText;
   final String folder;
   final TextEditingController controller;
   final bool isCircular;
@@ -19,6 +20,7 @@ class ImageUploadField extends StatefulWidget {
   const ImageUploadField({
     super.key,
     required this.label,
+    this.helperText,
     required this.folder,
     required this.controller,
     this.isCircular = false,
@@ -153,6 +155,28 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
             color: AppColors.textDark,
           ),
         ),
+        if ((widget.helperText ?? '').trim().isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const Icon(
+                Icons.crop_landscape_rounded,
+                size: 15,
+                color: AppColors.primaryOrange,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  widget.helperText!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textGray,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 8),
         Row(
           children: [

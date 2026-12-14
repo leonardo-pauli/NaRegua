@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 
@@ -36,18 +37,25 @@ class BarberCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Container(
+            child: SizedBox(
               width: 80,
               height: 80,
-              color: Colors.grey[300],
               child: imageUrl.isNotEmpty
                   ? CachedNetworkImage(
                       imageUrl: imageUrl,
                       fit: BoxFit.cover,
                       errorWidget: (context, url, error) =>
-                          const Icon(Icons.store, color: Colors.white, size: 40),
+                          const ShopCoverPlaceholder(
+                            width: 80,
+                            height: 80,
+                            iconSize: 32,
+                          ),
                     )
-                  : const Icon(Icons.store, color: Colors.white, size: 40),
+                  : const ShopCoverPlaceholder(
+                      width: 80,
+                      height: 80,
+                      iconSize: 32,
+                    ),
             ),
           ),
           const SizedBox(width: 16),
@@ -102,11 +110,11 @@ class BarberCard extends StatelessWidget {
                     if (barberShop != null) ...[
                       const SizedBox(width: 10),
                       Text(
-                        barberShop!.isOpen ? 'Aberto' : 'Fechado',
+                        barberShop!.isCurrentlyOpen() ? 'Aberto' : 'Fechado',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: barberShop!.isOpen
+                          color: barberShop!.isCurrentlyOpen()
                               ? const Color(0xFF10B981)
                               : Colors.red[400],
                         ),

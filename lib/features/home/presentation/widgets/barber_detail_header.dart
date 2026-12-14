@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -36,23 +37,17 @@ class BarberDetailHeader extends StatelessWidget {
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorWidget: (context, url, error) {
-                    return Container(
+                    return const ShopCoverPlaceholder(
                       height: 220,
                       width: double.infinity,
-                      color: Colors.grey[200],
-                      child: const Icon(Icons.broken_image, color: Colors.grey),
+                      iconSize: 56,
                     );
                   },
                 )
-              : Container(
+              : const ShopCoverPlaceholder(
                   height: 220,
                   width: double.infinity,
-                  color: Colors.grey[200],
-                  child: const Icon(
-                    Icons.storefront,
-                    size: 64,
-                    color: AppColors.primaryOrange,
-                  ),
+                  iconSize: 56,
                 ),
           Positioned(
             top: 16,
@@ -60,11 +55,13 @@ class BarberDetailHeader extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: barberShop.isOpen ? const Color(0xFF10B981) : Colors.red,
+                color: barberShop.isCurrentlyOpen()
+                    ? const Color(0xFF10B981)
+                    : Colors.red,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                barberShop.isOpen ? 'Aberto' : 'Fechado',
+                barberShop.isCurrentlyOpen() ? 'Aberto' : 'Fechado',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

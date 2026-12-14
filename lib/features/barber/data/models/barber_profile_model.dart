@@ -35,6 +35,8 @@ class BarberProfileModel extends BarberProfileEntity {
     super.cancellationPolicyHours,
     super.pixKey,
     super.pixHolderName,
+    super.manualStatusOverride,
+    super.manualStatusDate,
     super.rating,
     super.reviewsCount,
   });
@@ -66,6 +68,8 @@ class BarberProfileModel extends BarberProfileEntity {
       cancellationPolicyHours: entity.cancellationPolicyHours,
       pixKey: entity.pixKey,
       pixHolderName: entity.pixHolderName,
+      manualStatusOverride: entity.manualStatusOverride,
+      manualStatusDate: entity.manualStatusDate,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -184,6 +188,8 @@ class BarberProfileModel extends BarberProfileEntity {
           (map['cancellationPolicyHours'] as num?)?.toInt() ?? 2,
       pixKey: map['pixKey'] as String? ?? '',
       pixHolderName: map['pixHolderName'] as String? ?? '',
+      manualStatusOverride: map['manualStatusOverride'] as String?,
+      manualStatusDate: map['manualStatusDate'] as String?,
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -229,6 +235,8 @@ class BarberProfileModel extends BarberProfileEntity {
       'cancellationPolicyHours': cancellationPolicyHours,
       'pixKey': pixKey.trim(),
       'pixHolderName': pixHolderName.trim(),
+      'manualStatusOverride': manualStatusOverride,
+      'manualStatusDate': manualStatusDate,
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,
       'rating': rating,

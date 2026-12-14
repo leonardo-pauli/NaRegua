@@ -32,6 +32,8 @@ class BarberShop {
   final int cancellationPolicyHours;
   final String pixKey;
   final String pixHolderName;
+  final String? manualStatusOverride;
+  final String? manualStatusDate;
 
   const BarberShop({
     required this.id,
@@ -61,9 +63,20 @@ class BarberShop {
     this.cancellationPolicyHours = 2,
     this.pixKey = '',
     this.pixHolderName = '',
+    this.manualStatusOverride,
+    this.manualStatusDate,
   });
 
   bool get hasPixKey => pixKey.trim().isNotEmpty;
+
+  bool isCurrentlyOpen([DateTime? now]) =>
+      DayWorkingHours.resolveEffectiveOpenStatus(
+        schedule: workingHours,
+        fallbackIsOpen: isOpen,
+        manualOverride: manualStatusOverride,
+        manualOverrideDate: manualStatusDate,
+        now: now,
+      );
 
   bool isOpenOnDate(DateTime date) {
     if (workingHours.isEmpty) return availableTimeSlots.isNotEmpty;
@@ -103,6 +116,8 @@ class BarberShop {
       cancellationPolicyHours: cancellationPolicyHours,
       pixKey: pixKey,
       pixHolderName: pixHolderName,
+      manualStatusOverride: manualStatusOverride,
+      manualStatusDate: manualStatusDate,
     );
   }
 

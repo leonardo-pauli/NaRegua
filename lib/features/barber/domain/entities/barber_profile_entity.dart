@@ -30,6 +30,8 @@ class BarberProfileEntity extends Equatable {
   final int cancellationPolicyHours;
   final String pixKey;
   final String pixHolderName;
+  final String? manualStatusOverride;
+  final String? manualStatusDate;
   final double rating;
   final int reviewsCount;
 
@@ -59,9 +61,30 @@ class BarberProfileEntity extends Equatable {
     this.cancellationPolicyHours = 2,
     this.pixKey = '',
     this.pixHolderName = '',
+    this.manualStatusOverride,
+    this.manualStatusDate,
     this.rating = 0.0,
     this.reviewsCount = 0,
   });
+
+  bool isWithinWorkingHours([DateTime? now]) =>
+      DayWorkingHours.isOpenAt(workingHours, now ?? DateTime.now());
+
+  bool hasActiveManualOverride([DateTime? now]) {
+    final ref = now ?? DateTime.now();
+    return (manualStatusOverride == 'open' ||
+            manualStatusOverride == 'closed') &&
+        manualStatusDate == DayWorkingHours.dateKeyFor(ref);
+  }
+
+  bool isCurrentlyOpen([DateTime? now]) =>
+      DayWorkingHours.resolveEffectiveOpenStatus(
+        schedule: workingHours,
+        fallbackIsOpen: isOpen,
+        manualOverride: manualStatusOverride,
+        manualOverrideDate: manualStatusDate,
+        now: now,
+      );
 
   String get fullAddress {
     final parts = [
@@ -132,6 +155,9 @@ class BarberProfileEntity extends Equatable {
     int? cancellationPolicyHours,
     String? pixKey,
     String? pixHolderName,
+    String? manualStatusOverride,
+    String? manualStatusDate,
+    bool clearManualOverride = false,
     double? rating,
     int? reviewsCount,
   }) {
@@ -162,6 +188,12 @@ class BarberProfileEntity extends Equatable {
           cancellationPolicyHours ?? this.cancellationPolicyHours,
       pixKey: pixKey ?? this.pixKey,
       pixHolderName: pixHolderName ?? this.pixHolderName,
+      manualStatusOverride: clearManualOverride
+          ? null
+          : (manualStatusOverride ?? this.manualStatusOverride),
+      manualStatusDate: clearManualOverride
+          ? null
+          : (manualStatusDate ?? this.manualStatusDate),
       rating: rating ?? this.rating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
     );
@@ -194,6 +226,8 @@ class BarberProfileEntity extends Equatable {
     cancellationPolicyHours,
     pixKey,
     pixHolderName,
+    manualStatusOverride,
+    manualStatusDate,
     rating,
     reviewsCount,
   ];

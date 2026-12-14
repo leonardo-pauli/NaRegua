@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/service_form_sheet.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class _ServicePreset {
@@ -8,12 +9,14 @@ class _ServicePreset {
   final double price;
   final int durationMinutes;
   final String description;
+  final String imageUrl;
 
   const _ServicePreset({
     required this.name,
     required this.price,
     required this.durationMinutes,
     this.description = '',
+    required this.imageUrl,
   });
 }
 
@@ -33,30 +36,40 @@ class OnboardingStepServices extends StatelessWidget {
       price: 40,
       durationMinutes: 30,
       description: 'Corte social ou clássico com finalização',
+      imageUrl:
+          'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=400&auto=format&fit=crop',
     ),
     _ServicePreset(
       name: 'Corte Degradê',
       price: 45,
       durationMinutes: 45,
       description: 'Degradê navalhado ou na máquina',
+      imageUrl:
+          'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=400&auto=format&fit=crop',
     ),
     _ServicePreset(
       name: 'Barba',
       price: 30,
       durationMinutes: 30,
       description: 'Alinhamento e finalização com toalha quente',
+      imageUrl:
+          'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=400&auto=format&fit=crop',
     ),
     _ServicePreset(
       name: 'Corte + Barba',
       price: 65,
       durationMinutes: 60,
       description: 'Combo completo de corte e barba',
+      imageUrl:
+          'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=400&auto=format&fit=crop',
     ),
     _ServicePreset(
       name: 'Sobrancelha',
       price: 15,
       durationMinutes: 15,
       description: 'Design e acabamento na navalha',
+      imageUrl:
+          'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=400&auto=format&fit=crop',
     ),
   ];
 
@@ -73,6 +86,7 @@ class OnboardingStepServices extends StatelessWidget {
       description: preset.description,
       price: preset.price,
       durationMinutes: preset.durationMinutes,
+      imageUrl: preset.imageUrl,
       isActive: true,
     );
     onChanged([...services, created]);
@@ -263,18 +277,23 @@ class OnboardingStepServices extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryOrange.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.content_cut_rounded,
-                        color: AppColors.primaryOrange,
-                        size: 20,
-                      ),
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor:
+                          AppColors.primaryOrange.withValues(alpha: 0.12),
+                      backgroundImage: service.imageUrl.trim().isNotEmpty
+                          ? CachedNetworkImageProvider(service.imageUrl.trim())
+                          : null,
+                      onBackgroundImageError: service.imageUrl.trim().isNotEmpty
+                          ? (_, _) {}
+                          : null,
+                      child: service.imageUrl.trim().isEmpty
+                          ? const Icon(
+                              Icons.content_cut_rounded,
+                              color: AppColors.primaryOrange,
+                              size: 20,
+                            )
+                          : null,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
