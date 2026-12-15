@@ -200,7 +200,7 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
       final submitted = await showModalBottomSheet<bool>(
         context: navContext,
         isScrollControlled: true,
-        backgroundColor: AppColors.white,
+        backgroundColor: navContext.palette.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),

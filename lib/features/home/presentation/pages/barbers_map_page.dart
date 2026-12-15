@@ -165,6 +165,7 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final allShops = _resolveShops(context);
     _ensureMissingCoordsGeocoded(allShops);
 
@@ -222,7 +223,7 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECEAF6),
+      backgroundColor: palette.scaffold,
       body: Stack(
         children: [
           FlutterMap(
@@ -273,11 +274,12 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                             height: 46,
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             decoration: BoxDecoration(
-                              color: AppColors.white,
+                              color: palette.surface,
                               borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: palette.border),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
+                                  color: Colors.black.withValues(alpha: 0.14),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
@@ -285,9 +287,9 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.map_outlined,
-                                  color: AppColors.primaryOrange,
+                                  color: palette.brandOrange,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -298,10 +300,10 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                                         : '${pinnedShops.length} ${pinnedShops.length == 1 ? 'barbearia' : 'barbearias'} no mapa',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.darkNavy,
+                                      color: palette.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -327,8 +329,8 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                       children: [
                         Material(
                           color: _onlyOpenNow
-                              ? AppColors.darkNavy
-                              : AppColors.white,
+                              ? AppColors.primaryOrange
+                              : palette.surface,
                           borderRadius: BorderRadius.circular(20),
                           elevation: 3,
                           child: InkWell(
@@ -348,7 +350,7 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                                     size: 15,
                                     color: _onlyOpenNow
                                         ? AppColors.white
-                                        : AppColors.darkNavy,
+                                        : palette.textPrimary,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
@@ -358,7 +360,7 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                                       fontWeight: FontWeight.w600,
                                       color: _onlyOpenNow
                                           ? AppColors.white
-                                          : AppColors.darkNavy,
+                                          : palette.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -411,12 +413,12 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.82),
+                color: palette.surface.withValues(alpha: 0.88),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Text(
+              child: Text(
                 '© OpenStreetMap',
-                style: TextStyle(fontSize: 10, color: AppColors.textGray),
+                style: TextStyle(fontSize: 10, color: palette.textSecondary),
               ),
             ),
           ),
@@ -559,23 +561,25 @@ class _UserLocationDot extends StatelessWidget {
 
 class _FloatingCircleButton extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final String tooltip;
   final VoidCallback onTap;
 
   const _FloatingCircleButton({
     required this.icon,
-    this.iconColor = AppColors.darkNavy,
+    this.iconColor,
     required this.tooltip,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.white,
+        color: palette.surface,
         shape: const CircleBorder(),
         elevation: 4,
         child: InkWell(
@@ -584,7 +588,11 @@ class _FloatingCircleButton extends StatelessWidget {
           child: SizedBox(
             width: 44,
             height: 44,
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(
+              icon,
+              color: iconColor ?? palette.textPrimary,
+              size: 22,
+            ),
           ),
         ),
       ),
@@ -607,16 +615,18 @@ class _SelectedShopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final isOpen = shop.isCurrentlyOpen();
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -661,10 +671,10 @@ class _SelectedShopCard extends StatelessWidget {
                             shop.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.darkNavy,
+                              color: palette.textPrimary,
                             ),
                           ),
                         ),
@@ -676,8 +686,8 @@ class _SelectedShopCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: isOpen
-                                ? const Color(0xFF10B981).withValues(alpha: 0.14)
-                                : Colors.red.withValues(alpha: 0.12),
+                                ? const Color(0xFF10B981).withValues(alpha: 0.16)
+                                : Colors.red.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -686,8 +696,8 @@ class _SelectedShopCard extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               color: isOpen
-                                  ? const Color(0xFF059669)
-                                  : Colors.red.shade700,
+                                  ? const Color(0xFF10B981)
+                                  : Colors.red.shade400,
                             ),
                           ),
                         ),
@@ -698,9 +708,9 @@ class _SelectedShopCard extends StatelessWidget {
                       shop.address,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textGray,
+                        color: palette.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -714,19 +724,19 @@ class _SelectedShopCard extends StatelessWidget {
                         const SizedBox(width: 3),
                         Text(
                           shop.rating.toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                         if (shop.distance.trim().isNotEmpty) ...[
                           const SizedBox(width: 8),
                           Text(
                             '• ${shop.distance}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                             ),
                           ),
                         ],
@@ -751,8 +761,8 @@ class _SelectedShopCard extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.darkNavy,
-                      side: const BorderSide(color: AppColors.darkNavy),
+                      foregroundColor: palette.brandPurple,
+                      side: BorderSide(color: palette.brandPurple),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -767,7 +777,7 @@ class _SelectedShopCard extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onOpenDetails,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
+                      backgroundColor: AppColors.primaryOrange,
                       foregroundColor: AppColors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -799,14 +809,17 @@ class _EmptyMapNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.withValues(alpha: 0.14),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -814,9 +827,9 @@ class _EmptyMapNotice extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.location_searching_rounded,
-            color: AppColors.primaryOrange,
+            color: palette.brandOrange,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -824,10 +837,10 @@ class _EmptyMapNotice extends StatelessWidget {
               onlyOpenNow
                   ? 'Nenhuma barbearia aberta localizada no mapa agora.'
                   : 'Nenhuma barbearia com localização disponível no mapa.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
           ),

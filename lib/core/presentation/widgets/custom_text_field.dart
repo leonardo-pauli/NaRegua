@@ -37,15 +37,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textDark,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -55,9 +57,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
           keyboardType: widget.keyboardType,
           inputFormatters: widget.inputFormatters,
           validator: widget.validator,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: AppColors.textDark,
+            color: palette.textPrimary,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
@@ -77,7 +79,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       _obscureText
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: AppColors.textGray,
+                      color: palette.textSecondary,
                       size: 22,
                     ),
                     onPressed: () =>

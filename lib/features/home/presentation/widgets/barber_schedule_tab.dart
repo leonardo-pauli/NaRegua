@@ -21,6 +21,8 @@ class BarberScheduleTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = context.isDarkMode;
     final dateString =
         "${selectedDate.day} de ${_getMonthName(selectedDate.month)} ${selectedDate.year}";
     final daySlots = barberShop.slotsForDate(selectedDate);
@@ -50,11 +52,18 @@ class BarberScheduleTab extends StatelessWidget {
                 builder: (context, child) {
                   return Theme(
                     data: Theme.of(context).copyWith(
-                      colorScheme: const ColorScheme.light(
-                        primary: AppColors.darkNavy,
-                        onPrimary: Colors.white,
-                        onSurface: AppColors.darkNavy,
-                      ),
+                      colorScheme: isDark
+                          ? const ColorScheme.dark(
+                              primary: AppColors.primaryOrange,
+                              onPrimary: Colors.white,
+                              surface: AppColors.darkSurface,
+                              onSurface: AppColors.darkTextPrimary,
+                            )
+                          : const ColorScheme.light(
+                              primary: AppColors.darkNavy,
+                              onPrimary: Colors.white,
+                              onSurface: AppColors.darkNavy,
+                            ),
                     ),
                     child: child!,
                   );
@@ -64,32 +73,38 @@ class BarberScheduleTab extends StatelessWidget {
                 onDateChanged(picked);
               }
             },
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
               padding: const EdgeInsets.symmetric(
-                vertical: 8.0,
-                horizontal: 4.0,
+                vertical: 10.0,
+                horizontal: 12.0,
+              ),
+              decoration: BoxDecoration(
+                color: palette.surfaceElevated,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: palette.border),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_month,
-                    color: AppColors.darkNavy,
+                    color: palette.brandOrange,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     dateString,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down,
-                    color: AppColors.darkNavy,
+                    color: palette.textSecondary,
                   ),
                 ],
               ),
@@ -97,12 +112,12 @@ class BarberScheduleTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const Text(
+        Text(
           'Horários Disponíveis',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -114,7 +129,7 @@ class BarberScheduleTab extends StatelessWidget {
                 isClosedDay
                     ? 'A barbearia está fechada nesta data.'
                     : 'Nenhum horário disponível para esta data.',
-                style: TextStyle(color: Colors.grey[500]),
+                style: TextStyle(color: palette.textSecondary),
               ),
             ),
           )
@@ -127,25 +142,26 @@ class BarberScheduleTab extends StatelessWidget {
               final isSelected = !isUnavailable && selectedTimeSlot == time;
               return Material(
                 color: isUnavailable
-                    ? Colors.grey[100]
+                    ? palette.surfaceElevated
                     : isSelected
-                    ? AppColors.darkNavy
-                    : Colors.white,
+                    ? AppColors.primaryOrange
+                    : palette.surface,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   onTap: isUnavailable ? null : () => onTimeSlotChanged(time),
                   borderRadius: BorderRadius.circular(12),
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
                     width: 85,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isUnavailable
-                            ? Colors.grey[200]!
+                            ? palette.border.withValues(alpha: 0.6)
                             : isSelected
-                            ? AppColors.darkNavy
-                            : Colors.grey[300]!,
+                            ? AppColors.primaryOrange
+                            : palette.border,
                       ),
                     ),
                     alignment: Alignment.center,
@@ -153,13 +169,13 @@ class BarberScheduleTab extends StatelessWidget {
                       time,
                       style: TextStyle(
                         color: isUnavailable
-                            ? Colors.grey[400]
+                            ? palette.textMuted
                             : isSelected
                             ? Colors.white
-                            : AppColors.darkNavy,
+                            : palette.textPrimary,
                         fontWeight: isSelected
                             ? FontWeight.bold
-                            : FontWeight.w500,
+                            : FontWeight.w600,
                         decoration: isUnavailable
                             ? TextDecoration.lineThrough
                             : null,

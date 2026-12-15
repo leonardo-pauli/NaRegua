@@ -130,11 +130,13 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
   }
 
   Widget _buildFormCard(double screenHeight, bool isLoading) {
+    final palette = context.palette;
+
     return Container(
       constraints: BoxConstraints(minHeight: screenHeight * 0.65),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
         ),
@@ -164,12 +166,12 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Número de Celular',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -179,6 +181,8 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
                     disableLengthCheck:
                         true, // Desabilita para não conflitar com a máscara visual
                     keyboardType: TextInputType.phone,
+                    style: TextStyle(color: palette.textPrimary),
+                    dropdownTextStyle: TextStyle(color: palette.textPrimary),
                     inputFormatters: [_phoneMaskFormatter],
                     decoration: const InputDecoration(
                       hintText: '11 99999-9999',

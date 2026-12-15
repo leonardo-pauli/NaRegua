@@ -85,6 +85,7 @@ class AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final statusColor = _statusColor(appointment.status);
     final nextStatus = appointment.nextStatus;
     final nextLabel = appointment.nextActionLabel;
@@ -93,12 +94,12 @@ class AppointmentCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: palette.cardShadow,
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -115,7 +116,7 @@ class AppointmentCard extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.darkNavy,
+                  gradient: AppColors.purpleHeaderGradient,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -141,8 +142,8 @@ class AppointmentCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 appointment.formattedDate,
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: palette.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -154,7 +155,7 @@ class AppointmentCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
+                  color: statusColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -178,19 +179,19 @@ class AppointmentCard extends StatelessWidget {
                   children: [
                     Text(
                       appointment.clientName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                       ),
                     ),
                     if (appointment.clientPhone.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         appointment.clientPhone,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -216,9 +217,9 @@ class AppointmentCard extends StatelessWidget {
               if (appointment.isActive && onReschedule != null)
                 IconButton(
                   onPressed: isUpdating ? null : onReschedule,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_calendar_rounded,
-                    color: AppColors.darkNavy,
+                    color: palette.brandPurple,
                   ),
                   tooltip: 'Remarcar horário',
                 ),
@@ -238,10 +239,10 @@ class AppointmentCard extends StatelessWidget {
                   appointment.servicesSummary.isEmpty
                       ? 'Serviço agendado'
                       : appointment.servicesSummary,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
+                    color: palette.textPrimary,
                   ),
                 ),
               ),
@@ -252,16 +253,16 @@ class AppointmentCard extends StatelessWidget {
             children: [
               Text(
                 appointment.formattedPrice,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.brandOrange,
                 ),
               ),
               const SizedBox(width: 10),
               Text(
                 '• ${appointment.formattedDuration}',
-                style: const TextStyle(fontSize: 13, color: AppColors.textGray),
+                style: TextStyle(fontSize: 13, color: palette.textSecondary),
               ),
               if (appointment.professionalName.isNotEmpty) ...[
                 const SizedBox(width: 10),
@@ -270,9 +271,9 @@ class AppointmentCard extends StatelessWidget {
                     '• ${appointment.professionalName}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textGray,
+                      color: palette.textSecondary,
                     ),
                   ),
                 ),
@@ -285,12 +286,12 @@ class AppointmentCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.inputFill,
+                color: palette.surfaceElevated,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 'Obs: ${appointment.notes}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textDark),
+                style: TextStyle(fontSize: 12, color: palette.textPrimary),
               ),
             ),
           ],
@@ -306,7 +307,7 @@ class AppointmentCard extends StatelessWidget {
                           ? null
                           : () => onStatusChange(nextStatus),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.darkNavy,
+                        backgroundColor: AppColors.primaryOrange,
                         foregroundColor: AppColors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -340,8 +341,10 @@ class AppointmentCard extends StatelessWidget {
                           ? null
                           : () => _confirmCancel(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red.shade700,
-                        side: BorderSide(color: Colors.red.shade300),
+                        foregroundColor: Colors.red.shade400,
+                        side: BorderSide(
+                          color: Colors.red.shade400.withValues(alpha: 0.6),
+                        ),
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         shape: RoundedRectangleBorder(
@@ -368,14 +371,14 @@ class AppointmentCard extends StatelessWidget {
                   icon: Icon(
                     Icons.person_off_outlined,
                     size: 16,
-                    color: Colors.brown.shade700,
+                    color: Colors.amber.shade700,
                   ),
                   label: Text(
                     'Não compareceu (No-show)',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.brown.shade700,
+                      color: Colors.amber.shade700,
                     ),
                   ),
                   style: TextButton.styleFrom(

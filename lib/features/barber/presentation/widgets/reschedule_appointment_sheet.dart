@@ -176,6 +176,7 @@ class _RescheduleAppointmentSheetState
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -185,7 +186,7 @@ class _RescheduleAppointmentSheetState
     final hasConflict = conflict != null || block != null;
 
     return Material(
-      color: AppColors.white,
+      color: palette.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -202,7 +203,7 @@ class _RescheduleAppointmentSheetState
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: palette.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -211,34 +212,34 @@ class _RescheduleAppointmentSheetState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Remarcar Atendimento',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                       ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close, color: AppColors.textGray),
+                      icon: Icon(Icons.close, color: palette.textSecondary),
                     ),
                   ],
                 ),
                 Text(
                   '${widget.appointment.clientName} • ${widget.appointment.servicesSummary}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'Nova data',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -249,11 +250,12 @@ class _RescheduleAppointmentSheetState
                     ChoiceChip(
                       label: const Text('Hoje'),
                       selected: _isSameDay(_selectedDate, today),
-                      selectedColor: AppColors.darkNavy,
+                      selectedColor: AppColors.primaryOrange,
+                      backgroundColor: palette.surfaceElevated,
                       labelStyle: TextStyle(
                         color: _isSameDay(_selectedDate, today)
                             ? AppColors.white
-                            : AppColors.textDark,
+                            : palette.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                       onSelected: (_) => setState(() => _selectedDate = today),
@@ -261,23 +263,28 @@ class _RescheduleAppointmentSheetState
                     ChoiceChip(
                       label: const Text('Amanhã'),
                       selected: _isSameDay(_selectedDate, tomorrow),
-                      selectedColor: AppColors.darkNavy,
+                      selectedColor: AppColors.primaryOrange,
+                      backgroundColor: palette.surfaceElevated,
                       labelStyle: TextStyle(
                         color: _isSameDay(_selectedDate, tomorrow)
                             ? AppColors.white
-                            : AppColors.textDark,
+                            : palette.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                       onSelected: (_) =>
                           setState(() => _selectedDate = tomorrow),
                     ),
                     ActionChip(
-                      avatar: const Icon(
+                      avatar: Icon(
                         Icons.calendar_today,
                         size: 16,
-                        color: AppColors.darkNavy,
+                        color: palette.brandOrange,
                       ),
-                      label: Text(_formatDate(_selectedDate)),
+                      label: Text(
+                        _formatDate(_selectedDate),
+                        style: TextStyle(color: palette.textPrimary),
+                      ),
+                      backgroundColor: palette.surfaceElevated,
                       onPressed: _pickDate,
                     ),
                   ],
@@ -290,17 +297,17 @@ class _RescheduleAppointmentSheetState
                     height: 52,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.inputFill,
+                      color: palette.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.inputBorder),
+                      border: Border.all(color: palette.border),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Novo horário',
                           style: TextStyle(
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             fontSize: 14,
                           ),
                         ),
@@ -308,8 +315,8 @@ class _RescheduleAppointmentSheetState
                           children: [
                             Text(
                               _formatTime(_selectedTime),
-                              style: const TextStyle(
-                                color: AppColors.darkNavy,
+                              style: TextStyle(
+                                color: palette.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
@@ -331,15 +338,17 @@ class _RescheduleAppointmentSheetState
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade50,
+                      color: Colors.red.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.red.shade200),
+                      border: Border.all(
+                        color: Colors.red.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.event_busy_rounded,
-                          color: Colors.red.shade700,
+                          color: Colors.red.shade400,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -349,7 +358,7 @@ class _RescheduleAppointmentSheetState
                                 ? 'Conflito com ${conflict.clientName} (${conflict.scheduledTime} • ${conflict.formattedDuration}).'
                                 : 'Horário bloqueado (${block!.formattedPeriod}${block.reason.isNotEmpty ? ' • ${block.reason}' : ''}).',
                             style: TextStyle(
-                              color: Colors.red.shade800,
+                              color: Colors.red.shade300,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),

@@ -16,10 +16,11 @@ class AppRefreshIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: AppColors.primaryOrange,
-      backgroundColor: AppColors.white,
+      color: palette.brandOrange,
+      backgroundColor: palette.surface,
       edgeOffset: edgeOffset,
       child: child,
     );

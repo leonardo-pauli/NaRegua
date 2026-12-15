@@ -99,7 +99,7 @@ class OnboardingStepServices extends StatelessWidget {
     final result = await showModalBottomSheet<ShopServiceEntity>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -126,31 +126,32 @@ class OnboardingStepServices extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final activeCount = services.where((s) => s.isActive).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Serviços iniciais',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Cadastre pelo menos 1 serviço ativo para que os clientes já possam agendar com você.',
-          style: TextStyle(fontSize: 14, color: AppColors.textGray),
+          style: TextStyle(fontSize: 14, color: palette.textSecondary),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Sugestões rápidas (toque para adicionar)',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
@@ -163,20 +164,23 @@ class OnboardingStepServices extends StatelessWidget {
               avatar: Icon(
                 added ? Icons.check_circle : Icons.add_circle_outline,
                 size: 18,
-                color: added ? Colors.green.shade700 : AppColors.primaryOrange,
+                color: added ? AppColors.success : palette.brandOrange,
               ),
               label: Text(
                 '${preset.name} • ${_formatPrice(preset.price)}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: added ? Colors.green.shade800 : AppColors.darkNavy,
+                  color: added ? AppColors.success : palette.textPrimary,
                 ),
               ),
-              backgroundColor:
-                  added ? Colors.green.shade50 : AppColors.inputFill,
+              backgroundColor: added
+                  ? AppColors.success.withValues(alpha: 0.14)
+                  : palette.surfaceElevated,
               side: BorderSide(
-                color: added ? Colors.green.shade200 : Colors.grey.shade300,
+                color: added
+                    ? AppColors.success.withValues(alpha: 0.4)
+                    : palette.border,
               ),
               onPressed: added ? null : () => _addPreset(preset),
             );
@@ -194,8 +198,8 @@ class OnboardingStepServices extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.darkNavy,
-              side: const BorderSide(color: AppColors.darkNavy),
+              foregroundColor: palette.brandPurple,
+              side: BorderSide(color: palette.brandPurple),
               minimumSize: const Size(double.infinity, 48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -207,12 +211,12 @@ class OnboardingStepServices extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Seus serviços',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             Text(
@@ -221,8 +225,8 @@ class OnboardingStepServices extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: activeCount > 0
-                    ? Colors.green.shade700
-                    : AppColors.textGray,
+                    ? AppColors.success
+                    : palette.textSecondary,
               ),
             ),
           ],
@@ -233,30 +237,30 @@ class OnboardingStepServices extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.inputFill,
+              color: palette.surfaceElevated,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: palette.border),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.content_cut_rounded,
                   size: 32,
-                  color: AppColors.textGray,
+                  color: palette.textMuted,
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   'Nenhum serviço adicionado ainda',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Escolha uma sugestão acima ou crie um serviço personalizado. Você poderá editar valores depois.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppColors.textGray),
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
                 ),
               ],
             ),
@@ -271,16 +275,16 @@ class OnboardingStepServices extends StatelessWidget {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: palette.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: palette.border),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
                       radius: 22,
                       backgroundColor:
-                          AppColors.primaryOrange.withValues(alpha: 0.12),
+                          AppColors.primaryOrange.withValues(alpha: 0.14),
                       backgroundImage: AppImageHelper.imageProvider(
                         service.imageUrl,
                       ),
@@ -307,10 +311,10 @@ class OnboardingStepServices extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   service.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 15,
-                                    color: AppColors.darkNavy,
+                                    color: palette.textPrimary,
                                   ),
                                 ),
                               ),
@@ -322,15 +326,15 @@ class OnboardingStepServices extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.grey.shade200,
+                                    color: palette.surfaceElevated,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Inativo',
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textGray,
+                                      color: palette.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -340,9 +344,9 @@ class OnboardingStepServices extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             '${_formatPrice(service.price)} • ${service.durationMinutes} min',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                             ),
                           ),
                         ],
@@ -354,10 +358,10 @@ class OnboardingStepServices extends StatelessWidget {
                         context,
                         initialService: service,
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.edit_outlined,
                         size: 20,
-                        color: AppColors.darkNavy,
+                        color: palette.brandPurple,
                       ),
                     ),
                     IconButton(
@@ -366,7 +370,7 @@ class OnboardingStepServices extends StatelessWidget {
                       icon: Icon(
                         Icons.delete_outline,
                         size: 20,
-                        color: Colors.red.shade600,
+                        color: Colors.red.shade400,
                       ),
                     ),
                   ],

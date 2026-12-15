@@ -73,6 +73,7 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final isEditing = widget.initialService != null;
 
     return Padding(
@@ -93,7 +94,7 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: palette.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -101,10 +102,10 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                 const SizedBox(height: 16),
                 Text(
                   isEditing ? 'Editar Serviço' : 'Novo Serviço',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -146,12 +147,12 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Duração estimada',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -163,12 +164,12 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                     return ChoiceChip(
                       label: Text('$minutes min'),
                       selected: selected,
-                      selectedColor: AppColors.darkNavy,
+                      selectedColor: AppColors.primaryOrange,
                       labelStyle: TextStyle(
-                        color: selected ? AppColors.white : AppColors.textDark,
+                        color: selected ? AppColors.white : palette.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
-                      backgroundColor: AppColors.inputFill,
+                      backgroundColor: palette.surfaceElevated,
                       onSelected: (_) =>
                           setState(() => _durationMinutes = minutes),
                     );
@@ -192,17 +193,17 @@ class _ServiceFormSheetState extends State<ServiceFormSheet> {
                 const SizedBox(height: 12),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text(
+                  title: Text(
                     'Serviço ativo para agendamento',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.darkNavy,
+                      color: palette.textPrimary,
                     ),
                   ),
                   value: _isActive,
                   activeThumbColor: AppColors.white,
-                  activeTrackColor: AppColors.darkNavy,
+                  activeTrackColor: AppColors.primaryOrange,
                   onChanged: (val) => setState(() => _isActive = val),
                 ),
                 const SizedBox(height: 16),

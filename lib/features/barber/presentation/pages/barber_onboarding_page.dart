@@ -185,18 +185,19 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
         }
       },
       builder: (context, state) {
+        final palette = context.palette;
         final isSaving = state is BarberShopNeedsOnboarding && state.isSaving;
 
         return Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
-            backgroundColor: AppColors.white,
+            backgroundColor: palette.scaffold,
             elevation: 0,
             automaticallyImplyLeading: false,
             title: Text(
               'Passo ${_currentStep + 1} de 4',
-              style: const TextStyle(
-                color: AppColors.darkNavy,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -206,10 +207,10 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                 onPressed: isSaving
                     ? null
                     : () => context.read<AuthBloc>().add(const SignOutEvent()),
-                child: const Text(
+                child: Text(
                   'Sair',
                   style: TextStyle(
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -226,7 +227,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                     child: LinearProgressIndicator(
                       value: (_currentStep + 1) / 4,
                       minHeight: 6,
-                      backgroundColor: AppColors.inputFill,
+                      backgroundColor: palette.surfaceElevated,
                       valueColor: const AlwaysStoppedAnimation<Color>(
                         AppColors.primaryOrange,
                       ),
@@ -240,7 +241,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                     child: _buildCurrentStep(),
                   ),
                 ),
-                _buildBottomBar(isSaving),
+                _buildBottomBar(palette, isSaving),
               ],
             ),
           ),
@@ -306,12 +307,12 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
     }
   }
 
-  Widget _buildBottomBar(bool isSaving) {
+  Widget _buildBottomBar(AppPalette palette, bool isSaving) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        color: palette.surface,
+        border: Border(top: BorderSide(color: palette.border)),
       ),
       child: Row(
         children: [
@@ -323,8 +324,8 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
                     ? null
                     : () => setState(() => _currentStep -= 1),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.darkNavy,
-                  side: const BorderSide(color: AppColors.darkNavy),
+                  foregroundColor: palette.brandPurple,
+                  side: BorderSide(color: palette.brandPurple),
                   minimumSize: const Size(0, 52),
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   shape: RoundedRectangleBorder(

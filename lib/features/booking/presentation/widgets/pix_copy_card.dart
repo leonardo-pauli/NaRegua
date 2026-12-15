@@ -55,25 +55,34 @@ class _PixCopyCardState extends State<PixCopyCard> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = context.isDarkMode;
     final payload = _payload;
     if (payload.isEmpty) return const SizedBox.shrink();
 
     final hasWhatsApp = (widget.barbershopPhone ?? '').trim().isNotEmpty;
+    final tealAccent = isDark ? Colors.tealAccent.shade200 : Colors.teal.shade800;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.teal.shade50,
+        color: isDark
+            ? Colors.teal.withValues(alpha: 0.14)
+            : Colors.teal.shade50,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.teal.shade200),
+        border: Border.all(
+          color: isDark
+              ? Colors.teal.withValues(alpha: 0.35)
+              : Colors.teal.shade200,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.pix_rounded, size: 20, color: Colors.teal.shade800),
+              Icon(Icons.pix_rounded, size: 20, color: tealAccent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -81,7 +90,7 @@ class _PixCopyCardState extends State<PixCopyCard> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Colors.teal.shade900,
+                    color: isDark ? Colors.tealAccent.shade100 : Colors.teal.shade900,
                   ),
                 ),
               ),
@@ -90,24 +99,24 @@ class _PixCopyCardState extends State<PixCopyCard> {
           const SizedBox(height: 6),
           Text(
             'Chave: ${widget.pixKey}',
-            style: TextStyle(fontSize: 12, color: Colors.teal.shade800),
+            style: TextStyle(fontSize: 12, color: tealAccent),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.teal.shade100),
+              border: Border.all(color: palette.border),
             ),
             child: Text(
               payload,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontFamily: 'monospace',
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
           ),
@@ -145,17 +154,17 @@ class _PixCopyCardState extends State<PixCopyCard> {
                       'Olá! Segue o comprovante do Pix referente ao meu agendamento.',
                 );
               },
-              icon: Icon(
+              icon: const Icon(
                 Icons.chat_rounded,
                 size: 16,
-                color: Colors.green.shade800,
+                color: Color(0xFF25D366),
               ),
               label: Text(
                 'Enviar comprovante no WhatsApp',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Colors.green.shade800,
+                  color: isDark ? const Color(0xFF4ADE80) : Colors.green.shade800,
                 ),
               ),
             ),

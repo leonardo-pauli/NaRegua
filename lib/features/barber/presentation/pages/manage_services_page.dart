@@ -22,7 +22,7 @@ class ManageServicesPage extends StatelessWidget {
     final result = await showModalBottomSheet<ShopServiceEntity>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -99,11 +99,12 @@ class ManageServicesPage extends StatelessWidget {
           );
         }
 
+        final palette = context.palette;
         final profile = state.profile;
         final services = profile.services;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FB),
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
             backgroundColor: AppColors.darkNavy,
             foregroundColor: AppColors.white,
@@ -121,7 +122,9 @@ class ManageServicesPage extends StatelessWidget {
                       profile.ownerId,
                     ),
                     child: services.isEmpty
-                        ? ScrollableRefreshEmpty(child: _buildEmptyState())
+                        ? ScrollableRefreshEmpty(
+                            child: _buildEmptyState(palette),
+                          )
                         : ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.all(20),
@@ -144,9 +147,9 @@ class ManageServicesPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: palette.surface,
                     border: Border(
-                      top: BorderSide(color: Colors.grey.shade200),
+                      top: BorderSide(color: palette.border),
                     ),
                   ),
                   child: CustomButton(
@@ -164,7 +167,7 @@ class ManageServicesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppPalette palette) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -174,22 +177,22 @@ class ManageServicesPage extends StatelessWidget {
             Icon(
               Icons.content_cut_rounded,
               size: 54,
-              color: Colors.grey.shade400,
+              color: palette.textMuted,
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Nenhum serviço cadastrado',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Adicione cortes, barba, sobrancelha e combos com preço e duração para seus clientes agendarem.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textGray),
+              style: TextStyle(fontSize: 13, color: palette.textSecondary),
             ),
           ],
         ),
@@ -214,13 +217,15 @@ class _ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,10 +256,10 @@ class _ServiceCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         service.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ),
@@ -265,14 +270,14 @@ class _ServiceCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
+                          color: palette.surfaceElevated,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Pausado',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -283,9 +288,9 @@ class _ServiceCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     service.description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textGray,
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],
@@ -294,18 +299,18 @@ class _ServiceCard extends StatelessWidget {
                   children: [
                     Text(
                       service.formattedPrice,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.brandOrange,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Text(
                       '• ${service.formattedDuration}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textGray,
+                        color: palette.textSecondary,
                       ),
                     ),
                   ],
@@ -315,12 +320,12 @@ class _ServiceCard extends StatelessWidget {
           ),
           IconButton(
             onPressed: disabled ? null : onEdit,
-            icon: const Icon(Icons.edit_outlined, color: AppColors.darkNavy),
+            icon: Icon(Icons.edit_outlined, color: palette.brandPurple),
             tooltip: 'Editar',
           ),
           IconButton(
             onPressed: disabled ? null : onDelete,
-            icon: Icon(Icons.delete_outline, color: Colors.red.shade700),
+            icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
             tooltip: 'Excluir',
           ),
         ],

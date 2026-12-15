@@ -10,15 +10,16 @@ class BarberServicesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Nossos Serviços',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -28,15 +29,16 @@ class BarberServicesTab extends StatelessWidget {
               padding: const EdgeInsets.all(32.0),
               child: Text(
                 'Nenhum serviço cadastrado',
-                style: TextStyle(color: Colors.grey[400]),
+                style: TextStyle(color: palette.textMuted),
               ),
             ),
           )
         else
           ...barberShop.services.map(
             (service) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: 14),
               child: _buildServiceItem(
+                context,
                 service.name,
                 service.description,
                 service.price,
@@ -50,73 +52,85 @@ class BarberServicesTab extends StatelessWidget {
   }
 
   Widget _buildServiceItem(
+    BuildContext context,
     String name,
     String description,
     double price,
     String duration,
     String imageUrl,
   ) {
+    final palette = context.palette;
     final imageProvider = AppImageHelper.imageProvider(imageUrl);
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 24,
-          backgroundColor: AppColors.scaffoldBg,
-          backgroundImage: imageProvider,
-          onBackgroundImageError:
-              imageProvider != null ? (exception, stackTrace) {} : null,
-          child: imageProvider == null
-              ? const Icon(
-                  Icons.content_cut_rounded,
-                  color: AppColors.primaryOrange,
-                )
-              : null,
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: AppColors.darkNavy,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: palette.surfaceElevated,
+            backgroundImage: imageProvider,
+            onBackgroundImageError:
+                imageProvider != null ? (exception, stackTrace) {} : null,
+            child: imageProvider == null
+                ? Icon(
+                    Icons.content_cut_rounded,
+                    color: palette.brandOrange,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15.5,
+                    color: palette.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                description,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(Icons.schedule, size: 13, color: Colors.grey[500]),
-                  const SizedBox(width: 4),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 3),
                   Text(
-                    duration,
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    description,
+                    style: TextStyle(color: palette.textSecondary, fontSize: 12),
                   ),
                 ],
-              ),
-            ],
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.schedule, size: 13, color: palette.textSecondary),
+                    const SizedBox(width: 4),
+                    Text(
+                      duration,
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-        Text(
-          'R\$ ${price.toInt()}',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: AppColors.darkNavy,
+          Text(
+            'R\$ ${price.toInt()}',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: palette.brandOrange,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

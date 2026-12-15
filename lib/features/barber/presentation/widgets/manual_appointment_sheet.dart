@@ -257,6 +257,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -268,9 +269,9 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
         top: false,
@@ -288,7 +289,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: palette.border,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -297,17 +298,17 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Novo Agendamento Manual',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close, color: AppColors.textGray),
+                        icon: Icon(Icons.close, color: palette.textSecondary),
                       ),
                     ],
                   ),
@@ -340,15 +341,15 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  _buildServiceSection(),
+                  _buildServiceSection(palette),
                   if (showTeamSelector) ...[
                     const SizedBox(height: 18),
-                    const Text(
+                    Text(
                       'Profissional',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
+                        color: palette.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -361,11 +362,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                         return ChoiceChip(
                           label: Text(member.name),
                           selected: selected,
-                          selectedColor: AppColors.darkNavy,
+                          selectedColor: AppColors.primaryOrange,
+                          backgroundColor: palette.surfaceElevated,
                           labelStyle: TextStyle(
                             color: selected
                                 ? AppColors.white
-                                : AppColors.textDark,
+                                : palette.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) {
@@ -378,12 +380,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                     ),
                   ],
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Data e Horário',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -394,11 +396,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                       ChoiceChip(
                         label: const Text('Hoje'),
                         selected: _isSameDay(_selectedDate, today),
-                        selectedColor: AppColors.darkNavy,
+                        selectedColor: AppColors.primaryOrange,
+                        backgroundColor: palette.surfaceElevated,
                         labelStyle: TextStyle(
                           color: _isSameDay(_selectedDate, today)
                               ? AppColors.white
-                              : AppColors.textDark,
+                              : palette.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) => setState(() => _selectedDate = today),
@@ -406,23 +409,28 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                       ChoiceChip(
                         label: const Text('Amanhã'),
                         selected: _isSameDay(_selectedDate, tomorrow),
-                        selectedColor: AppColors.darkNavy,
+                        selectedColor: AppColors.primaryOrange,
+                        backgroundColor: palette.surfaceElevated,
                         labelStyle: TextStyle(
                           color: _isSameDay(_selectedDate, tomorrow)
                               ? AppColors.white
-                              : AppColors.textDark,
+                              : palette.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) =>
                             setState(() => _selectedDate = tomorrow),
                       ),
                       ActionChip(
-                        avatar: const Icon(
+                        avatar: Icon(
                           Icons.calendar_today,
                           size: 16,
-                          color: AppColors.darkNavy,
+                          color: palette.brandOrange,
                         ),
-                        label: Text(_formatDate(_selectedDate)),
+                        label: Text(
+                          _formatDate(_selectedDate),
+                          style: TextStyle(color: palette.textPrimary),
+                        ),
+                        backgroundColor: palette.surfaceElevated,
                         onPressed: _pickDate,
                       ),
                     ],
@@ -435,17 +443,17 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                       height: 52,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
-                        color: AppColors.inputFill,
+                        color: palette.surfaceElevated,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.inputBorder),
+                        border: Border.all(color: palette.border),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Horário',
                             style: TextStyle(
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -453,8 +461,8 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                             children: [
                               Text(
                                 _formatTime(_selectedTime),
-                                style: const TextStyle(
-                                  color: AppColors.darkNavy,
+                                style: TextStyle(
+                                  color: palette.textPrimary,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
@@ -472,12 +480,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Forma de pagamento',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -487,11 +495,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                         child: ChoiceChip(
                           label: const Center(child: Text('No local')),
                           selected: _paymentMethod == 'person',
-                          selectedColor: AppColors.darkNavy,
+                          selectedColor: AppColors.primaryOrange,
+                          backgroundColor: palette.surfaceElevated,
                           labelStyle: TextStyle(
                             color: _paymentMethod == 'person'
                                 ? AppColors.white
-                                : AppColors.textDark,
+                                : palette.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) =>
@@ -503,11 +512,12 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                         child: ChoiceChip(
                           label: const Center(child: Text('Pix / App')),
                           selected: _paymentMethod == 'app',
-                          selectedColor: AppColors.darkNavy,
+                          selectedColor: AppColors.primaryOrange,
+                          backgroundColor: palette.surfaceElevated,
                           labelStyle: TextStyle(
                             color: _paymentMethod == 'app'
                                 ? AppColors.white
-                                : AppColors.textDark,
+                                : palette.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) =>
@@ -527,15 +537,17 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade50,
+                        color: Colors.red.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.red.shade200),
+                        border: Border.all(
+                          color: Colors.red.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.event_busy_rounded,
-                            color: Colors.red.shade700,
+                            color: Colors.red.shade400,
                             size: 20,
                           ),
                           const SizedBox(width: 10),
@@ -545,7 +557,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                                   ? 'Conflito de horário com ${_currentConflict!.clientName} (${_currentConflict!.scheduledTime} • ${_currentConflict!.formattedDuration}).'
                                   : 'Horário bloqueado (${_currentTimeBlock!.formattedPeriod}${_currentTimeBlock!.reason.isNotEmpty ? ' • ${_currentTimeBlock!.reason}' : ''}).',
                               style: TextStyle(
-                                color: Colors.red.shade800,
+                                color: Colors.red.shade300,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -572,19 +584,19 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
     );
   }
 
-  Widget _buildServiceSection() {
+  Widget _buildServiceSection(AppPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Serviços',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
+                color: palette.textPrimary,
               ),
             ),
             if (_activeServices.isNotEmpty)
@@ -598,8 +610,8 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                 ),
                 child: Text(
                   _useCustomService ? 'Escolher do catálogo' : 'Serviço avulso',
-                  style: const TextStyle(
-                    color: AppColors.primaryOrange,
+                  style: TextStyle(
+                    color: palette.brandOrange,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -617,10 +629,11 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
               return FilterChip(
                 label: Text('${service.name} (${service.formattedPrice})'),
                 selected: selected,
-                selectedColor: AppColors.darkNavy,
+                selectedColor: AppColors.primaryOrange,
+                backgroundColor: palette.surfaceElevated,
                 checkmarkColor: AppColors.white,
                 labelStyle: TextStyle(
-                  color: selected ? AppColors.white : AppColors.textDark,
+                  color: selected ? AppColors.white : palette.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),

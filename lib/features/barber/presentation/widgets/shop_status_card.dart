@@ -21,7 +21,8 @@ class ShopStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = isOpen ? Colors.green.shade600 : Colors.red.shade600;
+    final palette = context.palette;
+    final statusColor = isOpen ? AppColors.success : Colors.red.shade400;
     final defaultSubtitle = isOpen
         ? 'Visível para novos agendamentos'
         : 'Fechada no momento • Ative para abrir fora do horário';
@@ -29,12 +30,12 @@ class ShopStatusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: palette.cardShadow,
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -49,7 +50,7 @@ class ShopStatusCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
@@ -65,18 +66,18 @@ class ShopStatusCard extends StatelessWidget {
                   children: [
                     Text(
                       isOpen ? 'Barbearia Aberta' : 'Barbearia Fechada',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       statusSubtitle ?? defaultSubtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textGray,
+                        color: palette.textSecondary,
                       ),
                     ),
                   ],
@@ -92,7 +93,7 @@ class ShopStatusCard extends StatelessWidget {
                 Switch(
                   value: isOpen,
                   activeThumbColor: AppColors.white,
-                  activeTrackColor: Colors.green.shade600,
+                  activeTrackColor: AppColors.success,
                   onChanged: onToggle,
                 ),
             ],

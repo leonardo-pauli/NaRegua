@@ -72,6 +72,8 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -88,38 +90,38 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: palette.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Como foi seu atendimento?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 widget.appointment.barberShopName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primaryOrange,
+                  color: palette.brandOrange,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '${widget.appointment.servicesSummary} • ${widget.appointment.formattedDate} às ${widget.appointment.scheduledTime}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textGray,
+                  color: palette.textSecondary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -136,7 +138,7 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
                     iconSize: 38,
                     icon: Icon(
                       filled ? Icons.star_rounded : Icons.star_border_rounded,
-                      color: filled ? Colors.amber : Colors.grey.shade400,
+                      color: filled ? Colors.amber : palette.textMuted,
                     ),
                   );
                 }),
@@ -148,8 +150,8 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: _selectedStars > 0
-                      ? AppColors.darkNavy
-                      : AppColors.textGray,
+                      ? palette.textPrimary
+                      : palette.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
@@ -158,10 +160,11 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
                 enabled: !_isSubmitting,
                 maxLines: 3,
                 maxLength: 280,
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Conte como foi sua experiência (opcional)',
                   filled: true,
-                  fillColor: AppColors.inputFill,
+                  fillColor: palette.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -179,10 +182,10 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
               TextButton(
                 onPressed:
                     _isSubmitting ? null : () => Navigator.pop(context, false),
-                child: const Text(
+                child: Text(
                   'Ignorar',
                   style: TextStyle(
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -95,12 +95,13 @@ class _FilterOverlayState extends State<FilterOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
         ),
@@ -117,20 +118,20 @@ class _FilterOverlayState extends State<FilterOverlay> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _buildHeader(palette),
               const SizedBox(height: 24),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
+                title: Text(
                   'Disponível agora (Aberto)',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 value: onlyOpenNow,
-                activeTrackColor: AppColors.darkNavy,
+                activeTrackColor: AppColors.primaryOrange,
                 onChanged: (value) {
                   setState(() {
                     onlyOpenNow = value;
@@ -138,11 +139,11 @@ class _FilterOverlayState extends State<FilterOverlay> {
                 },
               ),
               const SizedBox(height: 20),
-              _buildCategories(),
+              _buildCategories(palette),
               const SizedBox(height: 28),
-              _buildRating(),
+              _buildRating(palette),
               const SizedBox(height: 28),
-              _buildDistance(),
+              _buildDistance(palette),
               const SizedBox(height: 36),
               CustomButton(
                 text: 'Aplicar',
@@ -155,7 +156,7 @@ class _FilterOverlayState extends State<FilterOverlay> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppPalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -174,12 +175,12 @@ class _FilterOverlayState extends State<FilterOverlay> {
               ),
             ),
             const SizedBox(width: 16),
-            const Text(
+            Text(
               'Filtro',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
           ],
@@ -188,24 +189,24 @@ class _FilterOverlayState extends State<FilterOverlay> {
           children: [
             TextButton(
               onPressed: _onReset,
-              child: const Text(
+              child: Text(
                 'Limpar',
                 style: TextStyle(
-                  color: AppColors.primaryOrange,
+                  color: palette.brandOrange,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
             const SizedBox(width: 4),
             Material(
-              color: Colors.grey[200],
+              color: palette.surfaceElevated,
               shape: const CircleBorder(),
               child: InkWell(
                 onTap: () => Navigator.pop(context),
                 customBorder: const CircleBorder(),
-                child: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.close, size: 16, color: Colors.grey),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Icon(Icons.close, size: 16, color: palette.textSecondary),
                 ),
               ),
             ),
@@ -215,16 +216,16 @@ class _FilterOverlayState extends State<FilterOverlay> {
     );
   }
 
-  Widget _buildCategories() {
+  Widget _buildCategories(AppPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Categoria Geral',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -241,16 +242,16 @@ class _FilterOverlayState extends State<FilterOverlay> {
                   selectedCategory = selected ? category : null;
                 });
               },
-              selectedColor: AppColors.darkNavy.withValues(alpha: 0.05),
+              selectedColor: palette.brandPurple.withValues(alpha: 0.14),
               backgroundColor: Colors.transparent,
               labelStyle: TextStyle(
-                color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                color: isSelected ? palette.brandPurple : palette.textSecondary,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 14,
               ),
               shape: RoundedRectangleBorder(
                 side: BorderSide(
-                  color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
+                  color: isSelected ? palette.brandPurple : palette.border,
                   width: 1.5,
                 ),
                 borderRadius: BorderRadius.circular(20),
@@ -263,16 +264,16 @@ class _FilterOverlayState extends State<FilterOverlay> {
     );
   }
 
-  Widget _buildRating() {
+  Widget _buildRating(AppPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Avaliação',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -282,8 +283,8 @@ class _FilterOverlayState extends State<FilterOverlay> {
               return Icon(
                 Icons.star,
                 color: index < rating.floor()
-                    ? Colors.orange
-                    : Colors.grey[300],
+                    ? Colors.amber
+                    : palette.border,
                 size: 28,
               );
             }),
@@ -291,7 +292,7 @@ class _FilterOverlayState extends State<FilterOverlay> {
             Text(
               '(${rating.toStringAsFixed(1)})',
               style: TextStyle(
-                color: Colors.grey[600],
+                color: palette.textSecondary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -302,10 +303,10 @@ class _FilterOverlayState extends State<FilterOverlay> {
         SliderTheme(
           data: SliderThemeData(
             trackHeight: 4,
-            activeTrackColor: AppColors.darkNavy,
-            inactiveTrackColor: Colors.grey[200],
-            thumbColor: AppColors.darkNavy,
-            overlayColor: AppColors.darkNavy.withValues(alpha: 0.1),
+            activeTrackColor: palette.brandOrange,
+            inactiveTrackColor: palette.border,
+            thumbColor: palette.brandOrange,
+            overlayColor: palette.brandOrange.withValues(alpha: 0.16),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
           ),
@@ -325,47 +326,51 @@ class _FilterOverlayState extends State<FilterOverlay> {
     );
   }
 
-  Widget _buildDistance() {
+  Widget _buildDistance(AppPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Distância',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            _buildDistanceInput('Mínima', _minDistanceController),
+            _buildDistanceInput('Mínima', _minDistanceController, palette),
             const SizedBox(width: 16),
-            const Text(
+            Text(
               '-',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w300,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(width: 16),
-            _buildDistanceInput('Máxima', _maxDistanceController),
+            _buildDistanceInput('Máxima', _maxDistanceController, palette),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildDistanceInput(String label, TextEditingController controller) {
+  Widget _buildDistanceInput(
+    String label,
+    TextEditingController controller,
+    AppPalette palette,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: TextStyle(
-            color: Colors.grey[400],
+            color: palette.textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -377,8 +382,9 @@ class _FilterOverlayState extends State<FilterOverlay> {
               width: 60,
               height: 44,
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.darkNavy),
-                borderRadius: BorderRadius.circular(8),
+                color: palette.surfaceElevated,
+                border: Border.all(color: palette.border),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Center(
                 child: TextField(
@@ -387,13 +393,16 @@ class _FilterOverlayState extends State<FilterOverlay> {
                     decimal: true,
                   ),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                   decoration: const InputDecoration(
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
                   ),
@@ -401,11 +410,11 @@ class _FilterOverlayState extends State<FilterOverlay> {
               ),
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'km',
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),

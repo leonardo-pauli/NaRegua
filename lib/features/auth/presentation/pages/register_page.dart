@@ -89,11 +89,14 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Widget _buildRoleSelector() {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -121,8 +124,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = context.isDarkMode;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
@@ -132,6 +138,7 @@ class _RegisterPageState extends State<RegisterPage> {
           }
         },
         child: Scaffold(
+          backgroundColor: palette.scaffold,
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -145,12 +152,13 @@ class _RegisterPageState extends State<RegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           size: 22,
+                          color: palette.textPrimary,
                         ),
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.inputFill,
+                          backgroundColor: palette.surfaceElevated,
                           padding: const EdgeInsets.all(10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -214,12 +222,12 @@ class _RegisterPageState extends State<RegisterPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Número de Celular',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -228,6 +236,8 @@ class _RegisterPageState extends State<RegisterPage> {
                           initialCountryCode: 'BR',
                           disableLengthCheck: true,
                           keyboardType: TextInputType.phone,
+                          style: TextStyle(color: palette.textPrimary),
+                          dropdownTextStyle: TextStyle(color: palette.textPrimary),
                           inputFormatters: [_phoneMaskFormatter],
                           decoration: const InputDecoration(
                             hintText: '11 99999-9999',
@@ -296,7 +306,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           child: Text(
                             'OU',
                             style: TextStyle(
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -320,16 +330,16 @@ class _RegisterPageState extends State<RegisterPage> {
                         Text(
                           'Já tem uma conta? ',
                           style: TextStyle(
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             fontSize: 14,
                           ),
                         ),
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
-                          child: const Text(
+                          child: Text(
                             'Entrar',
                             style: TextStyle(
-                              color: AppColors.darkNavy,
+                              color: palette.brandOrange,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -364,8 +374,10 @@ class _RoleOptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
-      color: isSelected ? AppColors.darkNavy : Colors.transparent,
+      color: isSelected ? AppColors.primaryOrange : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -378,13 +390,13 @@ class _RoleOptionButton extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color: isSelected ? AppColors.white : AppColors.textGray,
+                color: isSelected ? AppColors.white : palette.textSecondary,
               ),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? AppColors.white : AppColors.textDark,
+                  color: isSelected ? AppColors.white : palette.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),

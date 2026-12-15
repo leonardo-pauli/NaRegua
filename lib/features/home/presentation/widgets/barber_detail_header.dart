@@ -18,8 +18,8 @@ class BarberDetailHeader extends StatelessWidget {
       children: [
         _buildCoverImage(),
         const SizedBox(height: 16),
-        _buildTitleAndInfo(),
-        const SizedBox(height: 24),
+        _buildTitleAndInfo(context),
+        const SizedBox(height: 22),
         _buildActionButtons(context),
       ],
     );
@@ -75,26 +75,31 @@ class BarberDetailHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildTitleAndInfo() {
+  Widget _buildTitleAndInfo(BuildContext context) {
+    final palette = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '${barberShop.name} - ${barberShop.subtitle}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF111827),
+            color: palette.textPrimary,
             height: 1.3,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(Icons.location_on, size: 16, color: Colors.grey[400]),
+              child: Icon(
+                Icons.location_on_rounded,
+                size: 16,
+                color: palette.brandOrange,
+              ),
             ),
             const SizedBox(width: 4),
             Expanded(
@@ -102,7 +107,7 @@ class BarberDetailHeader extends StatelessWidget {
                 '${barberShop.address} (${barberShop.distance})',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+                style: TextStyle(fontSize: 14, color: palette.textSecondary),
               ),
             ),
           ],
@@ -110,20 +115,20 @@ class BarberDetailHeader extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            Icon(Icons.star, color: Colors.grey[400], size: 16),
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 17),
             const SizedBox(width: 4),
             Text(
               barberShop.rating.toStringAsFixed(1),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey[500],
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '(${barberShop.reviewsCount})',
-              style: TextStyle(fontSize: 14, color: Colors.grey[400]),
+              style: TextStyle(fontSize: 14, color: palette.textSecondary),
             ),
           ],
         ),
@@ -136,6 +141,7 @@ class BarberDetailHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _buildActionButton(
+          context,
           Icons.place,
           'Mapa',
           Colors.blue,
@@ -149,6 +155,7 @@ class BarberDetailHeader extends StatelessWidget {
           },
         ),
         _buildActionButton(
+          context,
           Icons.chat,
           'WhatsApp',
           const Color(0xFF25D366),
@@ -161,15 +168,21 @@ class BarberDetailHeader extends StatelessWidget {
             );
           },
         ),
-        _buildActionButton(Icons.share, 'Compartilhar', AppColors.darkNavy),
+        _buildActionButton(
+          context,
+          Icons.share,
+          'Compartilhar',
+          context.palette.brandPurple,
+        ),
         ValueListenableBuilder<Set<String>>(
           valueListenable: favoritesStore,
           builder: (context, _, _) {
             final isFav = favoritesStore.isFavorite(barberShop.id);
             return _buildActionButton(
+              context,
               isFav ? Icons.favorite : Icons.favorite_border,
               isFav ? 'Favoritado' : 'Favorito',
-              isFav ? Colors.red : Colors.grey[600]!,
+              isFav ? const Color(0xFFFF4D67) : context.palette.textSecondary,
               onTap: () {
                 favoritesStore.toggleFavorite(barberShop.id);
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -191,11 +204,13 @@ class BarberDetailHeader extends StatelessWidget {
   }
 
   Widget _buildActionButton(
+    BuildContext context,
     IconData icon,
     String label,
     Color iconColor, {
     VoidCallback? onTap,
   }) {
+    final palette = context.palette;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -208,16 +223,17 @@ class BarberDetailHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: palette.surfaceElevated,
+                  border: Border.all(color: palette.border),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: iconColor, size: 24),
+                child: Icon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(height: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.grey[600],
+                  color: palette.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),

@@ -142,23 +142,25 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Form(
       key: widget.formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Endereço e contato',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Informe onde sua barbearia fica e o WhatsApp para os clientes falarem com você.',
-            style: TextStyle(fontSize: 14, color: AppColors.textGray),
+            style: TextStyle(fontSize: 14, color: palette.textSecondary),
           ),
           const SizedBox(height: 24),
           CustomTextField(

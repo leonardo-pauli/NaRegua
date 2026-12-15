@@ -53,20 +53,21 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   @override
   Widget build(BuildContext context) {
     final currentShop = _resolveShop(context);
+    final palette = context.palette;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Detalhes da Barbearia',
           style: TextStyle(
-            color: Colors.black,
+            color: palette.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -79,7 +80,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             onRefresh: _onRefresh,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(left: 24, right: 24, bottom: 100),
+              padding: const EdgeInsets.only(left: 24, right: 24, bottom: 112),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -88,7 +89,15 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                   const SizedBox(height: 24),
                   _buildTabs(),
                   const SizedBox(height: 24),
-                  _buildTabContent(currentShop),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: KeyedSubtree(
+                      key: ValueKey(_selectedTabIndex),
+                      child: _buildTabContent(currentShop),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -98,15 +107,17 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: palette.surface,
+                border: Border(top: BorderSide(color: palette.border)),
                 boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
+                  if (!context.isDarkMode)
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, -4),
+                    ),
                 ],
               ),
               child: CustomButton(
@@ -134,11 +145,13 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   }
 
   Widget _buildTabs() {
+    final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.darkNavy.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        color: palette.surfaceElevated,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -156,25 +169,27 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
     return Container(
       height: 20,
       width: 1,
-      color: Colors.grey[300],
+      color: context.palette.border,
       margin: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 
   Widget _buildTabItem(int index, IconData icon, String label) {
     final isSelected = _selectedTabIndex == index;
-    return Container(
+    final palette = context.palette;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: isSelected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        color: isSelected ? palette.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
         border: isSelected
-            ? Border.all(color: AppColors.darkNavy.withValues(alpha: 0.2))
+            ? Border.all(color: palette.brandOrange.withValues(alpha: 0.45))
             : null,
-        boxShadow: isSelected
+        boxShadow: isSelected && !context.isDarkMode
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 4,
+                  color: palette.cardShadow,
+                  blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
               ]
@@ -188,7 +203,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               _selectedTabIndex = index;
             });
           },
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
             child: Row(
@@ -197,7 +212,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 Icon(
                   icon,
                   size: 16,
-                  color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                  color: isSelected
+                      ? palette.brandOrange
+                      : palette.textSecondary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -206,7 +223,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+                      color: isSelected
+                          ? palette.textPrimary
+                          : palette.textSecondary,
                       fontWeight: isSelected
                           ? FontWeight.bold
                           : FontWeight.w500,

@@ -99,25 +99,26 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final shop = _resolveShop(context);
     final services = shop.services;
     final totalSteps = shop.isSoloBarber ? 3 : 4;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Escolha os Serviços',
               style: TextStyle(
-                color: Colors.black,
+                color: palette.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -125,7 +126,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
             Text(
               'Passo 1 de $totalSteps • Selecione um ou mais',
               style: TextStyle(
-                color: Colors.grey[500],
+                color: palette.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.normal,
               ),
@@ -143,143 +144,137 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(24),
                 itemCount: services.length,
-              itemBuilder: (context, index) {
-                final service = services[index];
-                final isSelected = _selectedServices.any(
-                  (s) => s.id == service.id,
-                );
+                itemBuilder: (context, index) {
+                  final service = services[index];
+                  final isSelected = _selectedServices.any(
+                    (s) => s.id == service.id,
+                  );
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Material(
-                    color: isSelected
-                        ? AppColors.darkNavy.withValues(alpha: 0.05)
-                        : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isSelected
-                            ? AppColors.darkNavy
-                            : Colors.grey[200]!,
-                        width: isSelected ? 2 : 1,
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Material(
+                      color: isSelected
+                          ? palette.brandPurple.withValues(alpha: 0.12)
+                          : palette.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(
+                          color: isSelected
+                              ? palette.brandOrange
+                              : palette.border,
+                          width: isSelected ? 2 : 1,
+                        ),
                       ),
-                    ),
-                    child: InkWell(
-                      onTap: () => _toggleService(service),
-                      borderRadius: BorderRadius.circular(16),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 28,
-                              backgroundColor: AppColors.scaffoldBg,
-                              backgroundImage: AppImageHelper.imageProvider(
-                                service.imageUrl,
+                      child: InkWell(
+                        onTap: () => _toggleService(service),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 28,
+                                backgroundColor: palette.surfaceElevated,
+                                backgroundImage: AppImageHelper.imageProvider(
+                                  service.imageUrl,
+                                ),
+                                onBackgroundImageError:
+                                    AppImageHelper.imageProvider(
+                                              service.imageUrl,
+                                            ) !=
+                                            null
+                                        ? (_, _) {}
+                                        : null,
+                                child: AppImageHelper.imageProvider(
+                                          service.imageUrl,
+                                        ) ==
+                                        null
+                                    ? const Icon(
+                                        Icons.content_cut_rounded,
+                                        color: AppColors.primaryOrange,
+                                      )
+                                    : null,
                               ),
-                              onBackgroundImageError:
-                                  AppImageHelper.imageProvider(
-                                            service.imageUrl,
-                                          ) !=
-                                          null
-                                      ? (_, _) {}
-                                      : null,
-                              child: AppImageHelper.imageProvider(
-                                        service.imageUrl,
-                                      ) ==
-                                      null
-                                  ? const Icon(
-                                      Icons.content_cut_rounded,
-                                      color: AppColors.primaryOrange,
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      service.name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                        color: palette.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      service.description,
+                                      style: TextStyle(
+                                        color: palette.textSecondary,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.schedule,
+                                          size: 14,
+                                          color: palette.textMuted,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          service.formattedDuration,
+                                          style: TextStyle(
+                                            color: palette.textSecondary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
-                                    service.name,
-                                    style: const TextStyle(
+                                    'R\$ ${service.price.toInt()}',
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
-                                      color: AppColors.darkNavy,
+                                      color: palette.brandOrange,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    service.description,
-                                    style: TextStyle(
-                                      color: Colors.grey[500],
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.schedule,
-                                        size: 14,
-                                        color: Colors.grey[500],
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        service.formattedDuration,
-                                        style: TextStyle(
-                                          color: Colors.grey[600],
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(height: 8),
+                                  Icon(
+                                    isSelected
+                                        ? Icons.check_box
+                                        : Icons.check_box_outline_blank,
+                                    color: isSelected
+                                        ? palette.brandOrange
+                                        : palette.textMuted,
                                   ),
                                 ],
                               ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  'R\$ ${service.price.toInt()}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: AppColors.darkNavy,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Icon(
-                                  isSelected
-                                      ? Icons.check_box
-                                      : Icons.check_box_outline_blank,
-                                  color: isSelected
-                                      ? AppColors.darkNavy
-                                      : Colors.grey[400],
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
               ),
             ),
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
             decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
-                ),
-              ],
+              color: palette.surface,
+              border: Border(top: BorderSide(color: palette.border)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -293,15 +288,15 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Colors.grey[600],
+                          color: palette.textSecondary,
                         ),
                       ),
                       Text(
                         'R\$ ${_totalPrice.toStringAsFixed(2)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ],
@@ -314,8 +309,8 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                   child: ElevatedButton(
                     onPressed: _selectedServices.isEmpty ? null : _onNext,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
-                      disabledBackgroundColor: Colors.grey[300],
+                      backgroundColor: AppColors.primaryOrange,
+                      disabledBackgroundColor: palette.border,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),

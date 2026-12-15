@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
@@ -9,8 +11,6 @@ class ActiveBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF322C5C);
-
     final months = [
       'Jan',
       'Fev',
@@ -28,15 +28,25 @@ class ActiveBookingCard extends StatelessWidget {
     final date = activeBooking.selectedDate!;
     final monthName = months[date.month - 1];
 
-    return GestureDetector(
+    return BouncyTap(
       onTap: () {
         Navigator.pushNamed(context, '/my_bookings');
       },
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: primaryColor,
-          borderRadius: BorderRadius.circular(20),
+          gradient: AppColors.purpleHeaderGradient,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: AppColors.primaryOrange.withValues(alpha: 0.3),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.darkNavy.withValues(alpha: 0.24),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: Stack(
           children: [

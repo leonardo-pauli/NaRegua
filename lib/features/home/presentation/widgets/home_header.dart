@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 
@@ -31,9 +34,10 @@ class _HomeHeaderState extends State<HomeHeader> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
+        final palette = sheetContext.palette;
         final bottomInset = MediaQuery.of(sheetContext).viewInsets.bottom;
         return Material(
-          color: Colors.white,
+          color: palette.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(
@@ -44,12 +48,12 @@ class _HomeHeaderState extends State<HomeHeader> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Sua localização',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -109,7 +113,8 @@ class _HomeHeaderState extends State<HomeHeader> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF322C5C);
+    final palette = context.palette;
+    final isDark = context.isDarkMode;
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
@@ -121,7 +126,7 @@ class _HomeHeaderState extends State<HomeHeader> {
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Column(
@@ -139,10 +144,10 @@ class _HomeHeaderState extends State<HomeHeader> {
                           return Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.location_on,
+                              Icon(
+                                Icons.location_on_rounded,
                                 size: 16,
-                                color: primaryColor,
+                                color: palette.brandOrange,
                               ),
                               const SizedBox(width: 4),
                               Flexible(
@@ -151,8 +156,9 @@ class _HomeHeaderState extends State<HomeHeader> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: Colors.grey[600],
-                                    fontSize: 14,
+                                    color: palette.textSecondary,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),
@@ -160,7 +166,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: 18,
-                                color: Colors.grey[600],
+                                color: palette.textSecondary,
                               ),
                             ],
                           );
@@ -168,26 +174,64 @@ class _HomeHeaderState extends State<HomeHeader> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     userName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                      fontWeight: FontWeight.w800,
+                      color: palette.textPrimary,
+                      letterSpacing: -0.4,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
+            Tooltip(
+              message: isDark ? 'Modo claro' : 'Modo escuro',
+              child: Material(
+                color: palette.surface,
+                shape: CircleBorder(side: BorderSide(color: palette.border)),
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    ThemeController.instance.toggleLightDark(context);
+                  },
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      transitionBuilder: (child, anim) => RotationTransition(
+                        turns: Tween(begin: 0.75, end: 1.0).animate(anim),
+                        child: FadeTransition(opacity: anim, child: child),
+                      ),
+                      child: Icon(
+                        isDark
+                            ? Icons.light_mode_rounded
+                            : Icons.dark_mode_rounded,
+                        key: ValueKey(isDark),
+                        size: 20,
+                        color: isDark
+                            ? AppColors.orangeLight
+                            : AppColors.darkNavy,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
             Semantics(
               button: true,
               label: 'Abrir perfil',
               child: InkWell(
                 onTap: () {
+                  HapticFeedback.selectionClick();
                   try {
                     context.read<NavigationCubit>().updateIndex(2);
                   } catch (_) {
@@ -195,19 +239,29 @@ class _HomeHeaderState extends State<HomeHeader> {
                   }
                 },
                 customBorder: const CircleBorder(),
-                child: CircleAvatar(
-                  radius: 24,
-                  backgroundColor: const Color(0xFFF3F4F6),
-                  backgroundImage: photoProvider,
-                  onBackgroundImageError:
-                      photoProvider != null ? (_, _) {} : null,
-                  child: photoProvider == null
-                      ? const Icon(
-                          Icons.person,
-                          color: primaryColor,
-                          size: 26,
-                        )
-                      : null,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: palette.brandOrange.withValues(alpha: 0.7),
+                      width: 2,
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 21,
+                    backgroundColor: palette.surfaceElevated,
+                    backgroundImage: photoProvider,
+                    onBackgroundImageError:
+                        photoProvider != null ? (_, _) {} : null,
+                    child: photoProvider == null
+                        ? Icon(
+                            Icons.person_rounded,
+                            color: palette.brandPurple,
+                            size: 24,
+                          )
+                        : null,
+                  ),
                 ),
               ),
             ),

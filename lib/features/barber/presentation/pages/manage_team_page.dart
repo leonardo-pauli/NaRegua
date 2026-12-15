@@ -21,7 +21,7 @@ class ManageTeamPage extends StatelessWidget {
     final result = await showModalBottomSheet<ShopTeamMemberEntity>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -95,10 +95,11 @@ class ManageTeamPage extends StatelessWidget {
           );
         }
 
+        final palette = context.palette;
         final profile = state.profile;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FB),
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
             backgroundColor: AppColors.darkNavy,
             foregroundColor: AppColors.white,
@@ -130,7 +131,7 @@ class ManageTeamPage extends StatelessWidget {
                               .refresh(profile.ownerId),
                           child: profile.team.isEmpty
                               ? ScrollableRefreshEmpty(
-                                  child: _buildEmptyState(),
+                                  child: _buildEmptyState(palette),
                                 )
                               : ListView.builder(
                                   physics:
@@ -161,9 +162,9 @@ class ManageTeamPage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                         decoration: BoxDecoration(
-                          color: AppColors.white,
+                          color: palette.surface,
                           border: Border(
-                            top: BorderSide(color: Colors.grey.shade200),
+                            top: BorderSide(color: palette.border),
                           ),
                         ),
                         child: CustomButton(
@@ -188,6 +189,8 @@ class ManageTeamPage extends StatelessWidget {
     BarberProfileEntity profile,
     bool isSaving,
   ) {
+    final palette = context.palette;
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -197,9 +200,9 @@ class ManageTeamPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: palette.border),
             ),
             child: Column(
               children: [
@@ -217,17 +220,17 @@ class ManageTeamPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Modo Barbeiro Autônomo',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Sua conta está configurada para atendimento individual. '
                   'Se você trabalha com outros barbeiros ou contratou equipe, '
                   'ative o modo Com Equipe para cadastrar profissionais.',
@@ -235,7 +238,7 @@ class ManageTeamPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.45,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -260,7 +263,7 @@ class ManageTeamPage extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppPalette palette) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -270,22 +273,22 @@ class ManageTeamPage extends StatelessWidget {
             Icon(
               Icons.groups_outlined,
               size: 54,
-              color: Colors.grey.shade400,
+              color: palette.textMuted,
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Nenhum profissional cadastrado',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Adicione os barbeiros da sua equipe para que os clientes possam escolher o profissional no agendamento.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textGray),
+              style: TextStyle(fontSize: 13, color: palette.textSecondary),
             ),
           ],
         ),
@@ -310,13 +313,15 @@ class _TeamMemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -341,10 +346,10 @@ class _TeamMemberCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         member.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ),
@@ -355,14 +360,14 @@ class _TeamMemberCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
+                          color: palette.surfaceElevated,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Inativo',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -372,9 +377,9 @@ class _TeamMemberCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${member.role} • Comissão: ${member.formattedCommission}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
               ],
@@ -382,12 +387,12 @@ class _TeamMemberCard extends StatelessWidget {
           ),
           IconButton(
             onPressed: disabled ? null : onEdit,
-            icon: const Icon(Icons.edit_outlined, color: AppColors.darkNavy),
+            icon: Icon(Icons.edit_outlined, color: palette.brandPurple),
             tooltip: 'Editar',
           ),
           IconButton(
             onPressed: disabled ? null : onDelete,
-            icon: Icon(Icons.delete_outline, color: Colors.red.shade700),
+            icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
             tooltip: 'Remover',
           ),
         ],

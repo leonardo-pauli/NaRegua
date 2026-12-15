@@ -113,10 +113,11 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final isLastPage = _currentPage == _slides.length - 1;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.scaffold,
       body: SafeArea(
         child: Column(
           children: [
@@ -133,12 +134,12 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                         size: 20,
                       ),
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         'Na Régua',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ],
@@ -146,10 +147,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                   if (!isLastPage)
                     TextButton(
                       onPressed: () => _goToPage(_slides.length - 1),
-                      child: const Text(
+                      child: Text(
                         'Pular',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -157,10 +158,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                   else if (widget.isReplay)
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         'Fechar',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -197,10 +198,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                           ),
                           child: Text(
                             slide.badge,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryOrange,
+                              color: palette.brandOrange,
                             ),
                           ),
                         ),
@@ -208,10 +209,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                             height: 1.2,
                           ),
                         ),
@@ -219,9 +220,9 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             height: 1.5,
                           ),
                         ),
@@ -248,7 +249,7 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                         decoration: BoxDecoration(
                           color: active
                               ? AppColors.primaryOrange
-                              : Colors.grey.shade300,
+                              : palette.border,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       );
@@ -264,9 +265,9 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                             child: OutlinedButton(
                               onPressed: () => _goToPage(_currentPage - 1),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.darkNavy,
-                                side: const BorderSide(
-                                  color: AppColors.darkNavy,
+                                foregroundColor: palette.brandPurple,
+                                side: BorderSide(
+                                  color: palette.brandPurple,
                                 ),
                                 minimumSize: const Size(0, 52),
                                 padding: const EdgeInsets.symmetric(
@@ -308,8 +309,8 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                       child: OutlinedButton(
                         onPressed: _openLogin,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.darkNavy,
-                          side: const BorderSide(color: AppColors.darkNavy),
+                          foregroundColor: palette.brandPurple,
+                          side: BorderSide(color: palette.brandPurple),
                           minimumSize: const Size(double.infinity, 50),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -327,10 +328,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
                     const SizedBox(height: 4),
                     TextButton(
                       onPressed: _enterAsGuest,
-                      child: const Text(
+                      child: Text(
                         'Explorar como visitante',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),

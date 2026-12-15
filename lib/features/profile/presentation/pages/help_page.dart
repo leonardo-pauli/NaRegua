@@ -9,20 +9,21 @@ class HelpPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final authState = context.watch<AuthBloc>().state;
     final currentUser = authState is AuthSuccess ? authState.user : null;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: AppColors.darkNavy),
-        title: const Text(
+        iconTheme: IconThemeData(color: palette.textPrimary),
+        title: Text(
           'Ajuda e Suporte',
           style: TextStyle(
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -39,23 +40,24 @@ class HelpPage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.scaffoldBg,
+                    color: palette.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: palette.border),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.live_help_outlined,
                     size: 64,
-                    color: AppColors.darkNavy,
+                    color: palette.brandOrange,
                   ),
                 ),
               ),
               const SizedBox(height: 24),
 
-              const Text(
+              Text(
                 'Como podemos ajudar\nvocê hoje?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   height: 1.2,
@@ -63,11 +65,11 @@ class HelpPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              const Text(
+              Text(
                 'Preencha seus dados e descreva sua dúvida\nou necessidade para que possamos te ajudar.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textGray,
+                  color: palette.textSecondary,
                   fontSize: 14,
                   height: 1.5,
                 ),
@@ -75,10 +77,10 @@ class HelpPage extends StatelessWidget {
               const SizedBox(height: 32),
 
               // Name
-              const Text(
+              Text(
                 'Nome completo',
                 style: TextStyle(
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -86,36 +88,22 @@ class HelpPage extends StatelessWidget {
               const SizedBox(height: 8),
               TextField(
                 controller: TextEditingController(text: currentUser?.name ?? ''),
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Digite seu nome completo',
-                  hintStyle: const TextStyle(color: AppColors.textHint),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.person_outline,
-                    color: AppColors.darkNavy,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.darkNavy),
+                    color: palette.brandPurple,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
 
               // Email
-              const Text(
+              Text(
                 'E-mail',
                 style: TextStyle(
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -124,36 +112,22 @@ class HelpPage extends StatelessWidget {
               TextField(
                 controller: TextEditingController(text: currentUser?.email ?? ''),
                 keyboardType: TextInputType.emailAddress,
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Digite seu e-mail',
-                  hintStyle: const TextStyle(color: AppColors.textHint),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.email_outlined,
-                    color: AppColors.darkNavy,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.darkNavy),
+                    color: palette.brandPurple,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
 
               // Describe
-              const Text(
+              Text(
                 'Descrição',
                 style: TextStyle(
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -161,23 +135,9 @@ class HelpPage extends StatelessWidget {
               const SizedBox(height: 8),
               TextField(
                 maxLines: 5,
-                decoration: InputDecoration(
+                style: TextStyle(color: palette.textPrimary),
+                decoration: const InputDecoration(
                   hintText: 'Descreva detalhadamente como podemos te ajudar...',
-                  hintStyle: const TextStyle(color: AppColors.textHint),
-                  filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 16,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.darkNavy),
-                  ),
                 ),
               ),
 
@@ -188,18 +148,20 @@ class HelpPage extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Mensagem enviada com sucesso! Entraremos em contato.'),
+                      content: Text(
+                        'Mensagem enviada com sucesso! Entraremos em contato.',
+                      ),
                       backgroundColor: AppColors.successGreen,
                     ),
                   );
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
+                  backgroundColor: AppColors.primaryOrange,
                   foregroundColor: AppColors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 child: const Text(

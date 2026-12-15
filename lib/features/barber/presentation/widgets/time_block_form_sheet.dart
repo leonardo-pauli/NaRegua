@@ -130,6 +130,7 @@ class _TimeBlockFormSheetState extends State<TimeBlockFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -137,7 +138,7 @@ class _TimeBlockFormSheetState extends State<TimeBlockFormSheet> {
     final showTeamSelector = !widget.isSoloBarber && widget.activeTeam.isNotEmpty;
 
     return Material(
-      color: AppColors.white,
+      color: palette.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
@@ -147,160 +148,47 @@ class _TimeBlockFormSheetState extends State<TimeBlockFormSheet> {
         child: SafeArea(
           top: false,
           child: Padding(
-          padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + bottomInset),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Novo Bloqueio / Folga',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + bottomInset),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: palette.border,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close, color: AppColors.textGray),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Data',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Hoje'),
-                      selected: _isSameDay(_selectedDate, today),
-                      selectedColor: AppColors.darkNavy,
-                      labelStyle: TextStyle(
-                        color: _isSameDay(_selectedDate, today)
-                            ? AppColors.white
-                            : AppColors.textDark,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) => setState(() => _selectedDate = today),
-                    ),
-                    ChoiceChip(
-                      label: const Text('Amanhã'),
-                      selected: _isSameDay(_selectedDate, tomorrow),
-                      selectedColor: AppColors.darkNavy,
-                      labelStyle: TextStyle(
-                        color: _isSameDay(_selectedDate, tomorrow)
-                            ? AppColors.white
-                            : AppColors.textDark,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) =>
-                          setState(() => _selectedDate = tomorrow),
-                    ),
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.calendar_today,
-                        size: 16,
-                        color: AppColors.darkNavy,
-                      ),
-                      label: Text(_formatDate(_selectedDate)),
-                      onPressed: _pickDate,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Dia inteiro (Folga / Feriado)',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.darkNavy,
-                    ),
-                  ),
-                  subtitle: const Text(
-                    'Desative para bloquear apenas uma faixa de horário',
-                    style: TextStyle(fontSize: 12, color: AppColors.textGray),
-                  ),
-                  value: _isFullDay,
-                  activeTrackColor: AppColors.darkNavy,
-                  onChanged: (value) => setState(() => _isFullDay = value),
-                ),
-                if (!_isFullDay) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: _TimeBox(
-                          label: 'Início',
-                          time: _formatTime(_startTime),
-                          onTap: () => _pickTime(isStart: true),
+                      Text(
+                        'Novo Bloqueio / Folga',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: palette.textPrimary,
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          'até',
-                          style: TextStyle(
-                            color: AppColors.textGray,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: _TimeBox(
-                          label: 'Fim',
-                          time: _formatTime(_endTime),
-                          onTap: () => _pickTime(isStart: false),
-                        ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(Icons.close, color: palette.textSecondary),
                       ),
                     ],
                   ),
-                  if (!_isValidTimeRange)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        'O horário final deve ser após o horário inicial.',
-                        style: TextStyle(
-                          color: Colors.red.shade700,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                ],
-                if (showTeamSelector) ...[
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Aplicar bloqueio para',
+                  const SizedBox(height: 12),
+                  Text(
+                    'Data',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -309,53 +197,177 @@ class _TimeBlockFormSheetState extends State<TimeBlockFormSheet> {
                     runSpacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('Toda a barbearia'),
-                        selected: _professionalName.isEmpty,
-                        selectedColor: AppColors.darkNavy,
+                        label: const Text('Hoje'),
+                        selected: _isSameDay(_selectedDate, today),
+                        selectedColor: AppColors.primaryOrange,
+                        backgroundColor: palette.surfaceElevated,
                         labelStyle: TextStyle(
-                          color: _professionalName.isEmpty
+                          color: _isSameDay(_selectedDate, today)
                               ? AppColors.white
-                              : AppColors.textDark,
+                              : palette.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) => setState(() => _selectedDate = today),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Amanhã'),
+                        selected: _isSameDay(_selectedDate, tomorrow),
+                        selectedColor: AppColors.primaryOrange,
+                        backgroundColor: palette.surfaceElevated,
+                        labelStyle: TextStyle(
+                          color: _isSameDay(_selectedDate, tomorrow)
+                              ? AppColors.white
+                              : palette.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) =>
-                            setState(() => _professionalName = ''),
+                            setState(() => _selectedDate = tomorrow),
                       ),
-                      ...widget.activeTeam.map((member) {
-                        final selected = _professionalName == member.name;
-                        return ChoiceChip(
-                          label: Text(member.name),
-                          selected: selected,
-                          selectedColor: AppColors.darkNavy,
+                      ActionChip(
+                        avatar: Icon(
+                          Icons.calendar_today,
+                          size: 16,
+                          color: palette.brandOrange,
+                        ),
+                        label: Text(
+                          _formatDate(_selectedDate),
+                          style: TextStyle(color: palette.textPrimary),
+                        ),
+                        backgroundColor: palette.surfaceElevated,
+                        onPressed: _pickDate,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Dia inteiro (Folga / Feriado)',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Desative para bloquear apenas uma faixa de horário',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    value: _isFullDay,
+                    activeTrackColor: AppColors.primaryOrange,
+                    onChanged: (value) => setState(() => _isFullDay = value),
+                  ),
+                  if (!_isFullDay) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _TimeBox(
+                            label: 'Início',
+                            time: _formatTime(_startTime),
+                            onTap: () => _pickTime(isStart: true),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            'até',
+                            style: TextStyle(
+                              color: palette.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _TimeBox(
+                            label: 'Fim',
+                            time: _formatTime(_endTime),
+                            onTap: () => _pickTime(isStart: false),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!_isValidTimeRange)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          'O horário final deve ser após o horário inicial.',
+                          style: TextStyle(
+                            color: Colors.red.shade400,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                  ],
+                  if (showTeamSelector) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      'Aplicar bloqueio para',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Toda a barbearia'),
+                          selected: _professionalName.isEmpty,
+                          selectedColor: AppColors.primaryOrange,
+                          backgroundColor: palette.surfaceElevated,
                           labelStyle: TextStyle(
-                            color: selected
+                            color: _professionalName.isEmpty
                                 ? AppColors.white
-                                : AppColors.textDark,
+                                : palette.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) =>
-                              setState(() => _professionalName = member.name),
-                        );
-                      }),
-                    ],
+                              setState(() => _professionalName = ''),
+                        ),
+                        ...widget.activeTeam.map((member) {
+                          final selected = _professionalName == member.name;
+                          return ChoiceChip(
+                            label: Text(member.name),
+                            selected: selected,
+                            selectedColor: AppColors.primaryOrange,
+                            backgroundColor: palette.surfaceElevated,
+                            labelStyle: TextStyle(
+                              color: selected
+                                  ? AppColors.white
+                                  : palette.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            onSelected: (_) =>
+                                setState(() => _professionalName = member.name),
+                          );
+                        }),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    label: 'Motivo (opcional)',
+                    hintText: 'Ex: Feriado, consulta médica, folga...',
+                    controller: _reasonController,
+                  ),
+                  const SizedBox(height: 22),
+                  CustomButton(
+                    text: 'Salvar Bloqueio',
+                    onPressed: _isValidTimeRange ? _onSave : null,
                   ),
                 ],
-                const SizedBox(height: 16),
-                CustomTextField(
-                  label: 'Motivo (opcional)',
-                  hintText: 'Ex: Feriado, consulta médica, folga...',
-                  controller: _reasonController,
-                ),
-                const SizedBox(height: 22),
-                CustomButton(
-                  text: 'Salvar Bloqueio',
-                  onPressed: _isValidTimeRange ? _onSave : null,
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -374,8 +386,10 @@ class _TimeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
-      color: AppColors.inputFill,
+      color: palette.surfaceElevated,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -388,14 +402,14 @@ class _TimeBox extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: AppColors.textGray, fontSize: 12),
+                style: TextStyle(color: palette.textSecondary, fontSize: 12),
               ),
               Row(
                 children: [
                   Text(
                     time,
-                    style: const TextStyle(
-                      color: AppColors.darkNavy,
+                    style: TextStyle(
+                      color: palette.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
@@ -28,14 +30,18 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.scaffold,
       body: Stack(
         children: [
           Container(
             height: MediaQuery.of(context).size.height * 0.45,
             width: double.infinity,
-            color: AppColors.darkNavy,
+            decoration: const BoxDecoration(
+              gradient: AppColors.purpleHeaderGradient,
+            ),
             child: const BarberPatternOverlay(),
           ),
           SafeArea(
@@ -89,9 +95,11 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildSettingsCard(BuildContext context) {
+    final palette = context.palette;
+
     return Expanded(
       child: Material(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
@@ -106,166 +114,175 @@ class ProfilePage extends StatelessWidget {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Configurações',
-                        style: TextStyle(
-                          color: AppColors.textGray,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (isBarber)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryOrange.withValues(
-                              alpha: 0.14,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'Conta Barbeiro',
-                            style: TextStyle(
-                              color: AppColors.primaryOrange,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Configurações',
+                          style: TextStyle(
+                            color: palette.textSecondary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (isAuthenticated) ...[
-                    ValueListenableBuilder<bool>(
-                      valueListenable:
-                          NotificationService.instance.notificationsEnabled,
-                      builder: (context, isEnabled, _) {
-                        return _buildSettingTile(
-                          title: 'Notificações',
-                          trailing: Switch(
-                            value: isEnabled,
-                            onChanged: (val) async {
-                              await NotificationService.instance
-                                  .setNotificationsEnabled(
-                                    uid: state.user.uid,
-                                    enabled: val,
-                                  );
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    val
-                                        ? 'Notificações ativadas!'
-                                        : 'Notificações desativadas.',
-                                  ),
-                                ),
-                              );
-                            },
-                            activeThumbColor: AppColors.white,
-                            activeTrackColor: AppColors.darkNavy,
+                        if (isBarber)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryOrange.withValues(
+                                alpha: 0.14,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Conta Barbeiro',
+                              style: TextStyle(
+                                color: palette.brandOrange,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                        );
-                      },
+                      ],
                     ),
-                    const Divider(height: 1),
-                    _buildSettingTile(
-                      title: 'Conta',
-                      onTap: () => Navigator.pushNamed(context, '/account'),
-                    ),
-                    const Divider(height: 1),
-                    _buildSettingTile(
-                      title: 'Segurança',
-                      onTap: () => Navigator.pushNamed(context, '/security'),
-                    ),
-                    const Divider(height: 1),
-                  ],
-                  _buildSettingTile(
-                    title: 'Rever guia do app',
-                    onTap: () {
-                      if (isBarber) {
-                        Navigator.pushNamed(
-                          context,
-                          AppRouter.barberTour,
-                          arguments: {
-                            'userId': state.user.uid,
-                            'shopName': state.user.displayName,
-                            'isReplay': true,
-                          },
-                        );
-                      } else {
-                        Navigator.pushNamed(
-                          context,
-                          AppRouter.clientOnboarding,
-                          arguments: true,
-                        );
-                      }
-                    },
-                  ),
-                  const Divider(height: 1),
-                  _buildSettingTile(
-                    title: 'Ajuda',
-                    onTap: () => Navigator.pushNamed(context, '/help'),
-                  ),
-                  const Divider(height: 1),
-                  _buildSettingTile(
-                    title: 'Sobre',
-                    onTap: () => Navigator.pushNamed(context, '/about'),
-                  ),
-                  const Divider(height: 1),
-                  const SizedBox(height: 32),
-                  if (isAuthenticated)
-                    CustomButton(
-                      text: 'Sair',
-                      onPressed: () {
-                        context.read<AuthBloc>().add(const SignOutEvent());
-                      },
-                    )
-                  else ...[
-                    CustomButton(
-                      text: 'Entrar ou Criar Conta',
-                      onPressed: () {
-                        Navigator.pushNamed(context, AppRouter.login);
-                      },
-                    ),
+                    const SizedBox(height: 16),
+                    _buildThemeSelector(context),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pushNamed(
+                    Divider(height: 1, color: palette.divider),
+                    if (isAuthenticated) ...[
+                      ValueListenableBuilder<bool>(
+                        valueListenable:
+                            NotificationService.instance.notificationsEnabled,
+                        builder: (context, isEnabled, _) {
+                          return _buildSettingTile(
                             context,
-                            AppRouter.register,
-                            arguments: 'barber',
+                            title: 'Notificações',
+                            trailing: Switch(
+                              value: isEnabled,
+                              onChanged: (val) async {
+                                await NotificationService.instance
+                                    .setNotificationsEnabled(
+                                      uid: state.user.uid,
+                                      enabled: val,
+                                    );
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      val
+                                          ? 'Notificações ativadas!'
+                                          : 'Notificações desativadas.',
+                                    ),
+                                  ),
+                                );
+                              },
+                              activeThumbColor: AppColors.white,
+                              activeTrackColor: AppColors.primaryOrange,
+                            ),
                           );
                         },
-                        icon: const Icon(Icons.storefront_outlined, size: 20),
-                        label: const Text(
-                          'Sou barbeiro? Cadastre sua barbearia',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.darkNavy,
-                          side: const BorderSide(color: AppColors.darkNavy),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                      ),
+                      Divider(height: 1, color: palette.divider),
+                      _buildSettingTile(
+                        context,
+                        title: 'Conta',
+                        onTap: () => Navigator.pushNamed(context, '/account'),
+                      ),
+                      Divider(height: 1, color: palette.divider),
+                      _buildSettingTile(
+                        context,
+                        title: 'Segurança',
+                        onTap: () => Navigator.pushNamed(context, '/security'),
+                      ),
+                      Divider(height: 1, color: palette.divider),
+                    ],
+                    _buildSettingTile(
+                      context,
+                      title: 'Rever guia do app',
+                      onTap: () {
+                        if (isBarber) {
+                          Navigator.pushNamed(
+                            context,
+                            AppRouter.barberTour,
+                            arguments: {
+                              'userId': state.user.uid,
+                              'shopName': state.user.displayName,
+                              'isReplay': true,
+                            },
+                          );
+                        } else {
+                          Navigator.pushNamed(
+                            context,
+                            AppRouter.clientOnboarding,
+                            arguments: true,
+                          );
+                        }
+                      },
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    _buildSettingTile(
+                      context,
+                      title: 'Ajuda',
+                      onTap: () => Navigator.pushNamed(context, '/help'),
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    _buildSettingTile(
+                      context,
+                      title: 'Sobre',
+                      onTap: () => Navigator.pushNamed(context, '/about'),
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    const SizedBox(height: 32),
+                    if (isAuthenticated)
+                      CustomButton(
+                        text: 'Sair',
+                        onPressed: () {
+                          context.read<AuthBloc>().add(const SignOutEvent());
+                        },
+                      )
+                    else ...[
+                      CustomButton(
+                        text: 'Entrar ou Criar Conta',
+                        onPressed: () {
+                          Navigator.pushNamed(context, AppRouter.login);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pushNamed(
+                              context,
+                              AppRouter.register,
+                              arguments: 'barber',
+                            );
+                          },
+                          icon: const Icon(Icons.storefront_outlined, size: 20),
+                          label: const Text(
+                            'Sou barbeiro? Cadastre sua barbearia',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.brandPurple,
+                            side: BorderSide(color: palette.brandPurple),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
+                    const SizedBox(height: 24),
                   ],
-                  const SizedBox(height: 24),
-                ],
-              ),
+                ),
               ),
             );
           },
@@ -274,25 +291,161 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingTile({
+  Widget _buildThemeSelector(BuildContext context) {
+    final palette = context.palette;
+
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.instance,
+      builder: (context, currentMode, _) {
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: palette.surfaceElevated,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: palette.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    currentMode == ThemeMode.dark
+                        ? Icons.dark_mode_rounded
+                        : currentMode == ThemeMode.light
+                        ? Icons.light_mode_rounded
+                        : Icons.brightness_auto_rounded,
+                    size: 18,
+                    color: palette.brandOrange,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Aparência',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _ThemeOptionChip(
+                    label: 'Claro',
+                    icon: Icons.light_mode_outlined,
+                    selected: currentMode == ThemeMode.light,
+                    onTap: () =>
+                        ThemeController.instance.setThemeMode(ThemeMode.light),
+                  ),
+                  const SizedBox(width: 8),
+                  _ThemeOptionChip(
+                    label: 'Escuro',
+                    icon: Icons.dark_mode_outlined,
+                    selected: currentMode == ThemeMode.dark,
+                    onTap: () =>
+                        ThemeController.instance.setThemeMode(ThemeMode.dark),
+                  ),
+                  const SizedBox(width: 8),
+                  _ThemeOptionChip(
+                    label: 'Sistema',
+                    icon: Icons.settings_brightness_outlined,
+                    selected: currentMode == ThemeMode.system,
+                    onTap: () =>
+                        ThemeController.instance.setThemeMode(ThemeMode.system),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSettingTile(
+    BuildContext context, {
     required String title,
     Widget? trailing,
     VoidCallback? onTap,
   }) {
+    final palette = context.palette;
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.darkNavy,
+        style: TextStyle(
+          color: palette.textPrimary,
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),
       ),
       trailing:
           trailing ??
-          const Icon(Icons.chevron_right, color: AppColors.textGray),
+          Icon(Icons.chevron_right, color: palette.textSecondary),
       onTap: onTap ?? () {},
+    );
+  }
+}
+
+class _ThemeOptionChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ThemeOptionChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return Expanded(
+      child: BouncyTap(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          decoration: BoxDecoration(
+            gradient: selected ? AppColors.orangeAccentGradient : null,
+            color: selected ? null : palette.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? Colors.transparent : palette.border,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? AppColors.white : palette.textSecondary,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? AppColors.white : palette.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

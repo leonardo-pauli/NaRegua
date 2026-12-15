@@ -106,10 +106,11 @@ class _BarberTourPageState extends State<BarberTourPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final isLastPage = _currentPage == _slides.length - 1;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.scaffold,
       body: SafeArea(
         child: Column(
           children: [
@@ -145,10 +146,10 @@ class _BarberTourPageState extends State<BarberTourPage> {
                             widget.shopName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                             ),
                           ),
                         ),
@@ -159,8 +160,8 @@ class _BarberTourPageState extends State<BarberTourPage> {
                     onPressed: _finishTour,
                     child: Text(
                       widget.isReplay ? 'Fechar' : 'Pular',
-                      style: const TextStyle(
-                        color: AppColors.textGray,
+                      style: TextStyle(
+                        color: palette.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -198,10 +199,10 @@ class _BarberTourPageState extends State<BarberTourPage> {
                           ),
                           child: Text(
                             slide.badge,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryOrange,
+                              color: palette.brandOrange,
                             ),
                           ),
                         ),
@@ -209,10 +210,10 @@ class _BarberTourPageState extends State<BarberTourPage> {
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                             height: 1.2,
                           ),
                         ),
@@ -220,9 +221,9 @@ class _BarberTourPageState extends State<BarberTourPage> {
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             height: 1.5,
                           ),
                         ),
@@ -249,7 +250,7 @@ class _BarberTourPageState extends State<BarberTourPage> {
                         decoration: BoxDecoration(
                           color: active
                               ? AppColors.primaryOrange
-                              : Colors.grey.shade300,
+                              : palette.border,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       );
@@ -264,9 +265,9 @@ class _BarberTourPageState extends State<BarberTourPage> {
                           child: OutlinedButton(
                             onPressed: () => _goToPage(_currentPage - 1),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.darkNavy,
-                              side: const BorderSide(
-                                color: AppColors.darkNavy,
+                              foregroundColor: palette.brandPurple,
+                              side: BorderSide(
+                                color: palette.brandPurple,
                               ),
                               minimumSize: const Size(0, 52),
                               padding: const EdgeInsets.symmetric(

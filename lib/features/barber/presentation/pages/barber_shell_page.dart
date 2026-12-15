@@ -1,6 +1,6 @@
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
-import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
@@ -85,52 +85,30 @@ class _BarberShellView extends StatelessWidget {
                 const ProfilePage(),
               ],
             ),
-            bottomNavigationBar: BottomNavigationBar(
+            bottomNavigationBar: AppBottomNavBar(
               currentIndex: currentIndex,
-              type: BottomNavigationBarType.fixed,
-              selectedItemColor: AppColors.primaryOrange,
-              unselectedItemColor: Colors.grey[400],
-              showUnselectedLabels: true,
-              selectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.normal,
-                fontSize: 12,
-              ),
               onTap: (index) {
                 context.read<NavigationCubit>().updateIndex(index);
               },
-              items: [
-                BottomNavigationBarItem(
-                  icon: Icon(
-                    currentIndex == 0
-                        ? Icons.dashboard_rounded
-                        : Icons.dashboard_outlined,
-                  ),
+              items: const [
+                AppBottomNavItem(
+                  icon: Icons.dashboard_outlined,
+                  activeIcon: Icons.dashboard_rounded,
                   label: 'Painel',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(
-                    currentIndex == 1
-                        ? Icons.calendar_today
-                        : Icons.calendar_today_outlined,
-                  ),
+                AppBottomNavItem(
+                  icon: Icons.calendar_today_outlined,
+                  activeIcon: Icons.calendar_today_rounded,
                   label: 'Agenda',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(
-                    currentIndex == 2
-                        ? Icons.storefront_rounded
-                        : Icons.storefront_outlined,
-                  ),
+                AppBottomNavItem(
+                  icon: Icons.storefront_outlined,
+                  activeIcon: Icons.storefront_rounded,
                   label: 'Barbearia',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(
-                    currentIndex == 3 ? Icons.person : Icons.person_outline,
-                  ),
+                AppBottomNavItem(
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
                   label: 'Perfil',
                 ),
               ],

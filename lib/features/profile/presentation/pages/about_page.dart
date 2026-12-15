@@ -7,6 +7,8 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
       backgroundColor: AppColors.darkNavy,
       appBar: AppBar(
@@ -15,7 +17,7 @@ class AboutPage extends StatelessWidget {
         centerTitle: false,
         iconTheme: const IconThemeData(color: AppColors.white),
         title: const Text(
-          'About',
+          'Sobre',
           style: TextStyle(
             color: AppColors.white,
             fontSize: 20,
@@ -63,9 +65,9 @@ class AboutPage extends StatelessWidget {
 
               // Bottom Card
               Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.only(
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
                   ),
@@ -77,44 +79,47 @@ class AboutPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      Text(
                         'Sobre o Na Régua',
                         style: TextStyle(
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         '"Na Régua: A melhor solução para agendamentos em barbearias." Quer uma experiência prática e moderna ao cuidar do seu visual? O Na Régua conecta você aos melhores profissionais com agilidade, permitindo buscar, escolher serviços e agendar seu horário de forma rápida e sem filas.',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontSize: 14,
                           height: 1.5,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Avaliação',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
+                        children: [
                           Text(
                             'Avalie o nosso aplicativo',
                             style: TextStyle(
-                              color: AppColors.darkNavy,
+                              color: palette.textPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Icon(Icons.chevron_right, color: AppColors.textGray),
+                          Icon(
+                            Icons.chevron_right,
+                            color: palette.textSecondary,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 32),
@@ -124,15 +129,15 @@ class AboutPage extends StatelessWidget {
                           Navigator.pop(context);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.darkNavy,
+                          backgroundColor: AppColors.primaryOrange,
                           foregroundColor: AppColors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: const Text(
-                          'Back',
+                          'Voltar',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

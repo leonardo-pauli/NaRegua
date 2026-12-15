@@ -51,8 +51,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         foregroundColor: AppColors.white,
@@ -72,7 +74,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                   child: Text(
                     state.message,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.darkNavy),
+                    style: TextStyle(color: palette.textPrimary),
                   ),
                 ),
               ),
@@ -101,35 +103,35 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(20),
               children: [
-                _buildPeriodSelector(),
+                _buildPeriodSelector(palette),
                 if (team.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  _buildProfessionalSelector(team),
+                  _buildProfessionalSelector(palette, team),
                 ],
                 const SizedBox(height: 16),
                 _buildHeroRevenueCard(summary),
                 const SizedBox(height: 16),
-                _buildKpiRow(summary),
+                _buildKpiRow(palette, summary),
                 const SizedBox(height: 20),
-                _buildSevenDayChart(summary.lastSevenDays),
+                _buildSevenDayChart(palette, summary.lastSevenDays),
                 const SizedBox(height: 20),
-                _buildPaymentBreakdownCard(summary),
+                _buildPaymentBreakdownCard(palette, summary),
                 if (showTeamCommissions) ...[
                   const SizedBox(height: 20),
-                  _buildCommissionsCard(summary),
+                  _buildCommissionsCard(palette, summary),
                 ],
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Extrato de Atendimentos Concluídos',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 12),
                 if (summary.completedAppointments.isEmpty)
-                  _buildEmptyStatement()
+                  _buildEmptyStatement(palette)
                 else
                   ...summary.completedAppointments.map(
                     (appt) => _StatementTile(
@@ -146,7 +148,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildPeriodSelector() {
+  Widget _buildPeriodSelector(AppPalette palette) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -157,12 +159,12 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
             child: ChoiceChip(
               label: Text(period.label),
               selected: selected,
-              selectedColor: AppColors.darkNavy,
+              selectedColor: AppColors.primaryOrange,
               labelStyle: TextStyle(
-                color: selected ? AppColors.white : AppColors.textDark,
+                color: selected ? AppColors.white : palette.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
-              backgroundColor: AppColors.white,
+              backgroundColor: palette.surface,
               onSelected: (_) => setState(() => _selectedPeriod = period),
             ),
           );
@@ -171,8 +173,15 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildProfessionalSelector(List<ShopTeamMemberEntity> team) {
-    final names = team.map((m) => m.name.trim()).where((n) => n.isNotEmpty).toSet().toList();
+  Widget _buildProfessionalSelector(
+    AppPalette palette,
+    List<ShopTeamMemberEntity> team,
+  ) {
+    final names = team
+        .map((m) => m.name.trim())
+        .where((n) => n.isNotEmpty)
+        .toSet()
+        .toList();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -186,10 +195,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
               labelStyle: TextStyle(
                 color: _selectedProfessional == null
                     ? AppColors.white
-                    : AppColors.textDark,
+                    : palette.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
-              backgroundColor: AppColors.white,
+              backgroundColor: palette.surface,
               onSelected: (_) => setState(() => _selectedProfessional = null),
             ),
           ),
@@ -202,10 +211,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                 selected: selected,
                 selectedColor: AppColors.primaryOrange,
                 labelStyle: TextStyle(
-                  color: selected ? AppColors.white : AppColors.textDark,
+                  color: selected ? AppColors.white : palette.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
-                backgroundColor: AppColors.white,
+                backgroundColor: palette.surface,
                 onSelected: (_) =>
                     setState(() => _selectedProfessional = name),
               ),
@@ -216,31 +225,34 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildCommissionsCard(FinancialSummaryEntity summary) {
+  Widget _buildCommissionsCard(
+    AppPalette palette,
+    FinancialSummaryEntity summary,
+  ) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.groups_outlined,
                 color: AppColors.primaryOrange,
                 size: 20,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'Comissões por Profissional',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
             ],
@@ -252,17 +264,17 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryOrange.withValues(alpha: 0.1),
+                    color: AppColors.primaryOrange.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Total de repasses',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -270,10 +282,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         FinancialSummaryEntity.formatCurrency(
                           summary.totalCommissionPayout,
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryOrange,
+                          color: palette.brandOrange,
                         ),
                       ),
                     ],
@@ -285,17 +297,17 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade50,
+                    color: AppColors.success.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Líquido da barbearia',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -303,10 +315,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         FinancialSummaryEntity.formatCurrency(
                           summary.shopNetRevenue,
                         ),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Colors.green.shade800,
+                          color: AppColors.success,
                         ),
                       ),
                     ],
@@ -321,7 +333,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.inputFill,
+                color: palette.surfaceElevated,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -337,10 +349,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                                 item.professionalName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
-                                  color: AppColors.darkNavy,
+                                  color: palette.textPrimary,
                                 ),
                               ),
                             ),
@@ -351,15 +363,17 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.darkNavy.withValues(alpha: 0.1),
+                                color: palette.brandPurple.withValues(
+                                  alpha: 0.16,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 item.formattedPercent,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.darkNavy,
+                                  color: palette.brandPurple,
                                 ),
                               ),
                             ),
@@ -368,9 +382,9 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         const SizedBox(height: 2),
                         Text(
                           '${item.completedCount} ${item.completedCount == 1 ? 'atendimento' : 'atendimentos'} • Bruto: ${FinancialSummaryEntity.formatCurrency(item.grossRevenue)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -383,17 +397,17 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         FinancialSummaryEntity.formatCurrency(
                           item.commissionAmount,
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryOrange,
+                          color: palette.brandOrange,
                         ),
                       ),
                       Text(
                         'Casa: ${FinancialSummaryEntity.formatCurrency(item.shopNetAmount)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -411,7 +425,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.darkNavy,
+        gradient: AppColors.purpleHeaderGradient,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -443,7 +457,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                   value: FinancialSummaryEntity.formatCurrency(
                     summary.projectedRevenue,
                   ),
-                  valueColor: AppColors.primaryOrange,
+                  valueColor: AppColors.orangeLight,
                 ),
               ),
               Container(
@@ -468,14 +482,14 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildKpiRow(FinancialSummaryEntity summary) {
+  Widget _buildKpiRow(AppPalette palette, FinancialSummaryEntity summary) {
     return Row(
       children: [
         Expanded(
           child: _SmallKpiCard(
             label: 'Concluídos',
             value: '${summary.completedCount}',
-            color: Colors.green.shade700,
+            color: AppColors.success,
           ),
         ),
         const SizedBox(width: 10),
@@ -483,7 +497,7 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
           child: _SmallKpiCard(
             label: 'Cancelados',
             value: '${summary.cancelledCount}',
-            color: Colors.red.shade700,
+            color: Colors.red.shade400,
           ),
         ),
         const SizedBox(width: 10),
@@ -491,14 +505,17 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
           child: _SmallKpiCard(
             label: 'Conclusão',
             value: '${summary.completionRate.toStringAsFixed(0)}%',
-            color: AppColors.darkNavy,
+            color: palette.brandPurple,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSevenDayChart(List<DailyRevenuePoint> points) {
+  Widget _buildSevenDayChart(
+    AppPalette palette,
+    List<DailyRevenuePoint> points,
+  ) {
     final maxAmount = points.fold<double>(
       0.0,
       (maxVal, p) => p.amount > maxVal ? p.amount : maxVal,
@@ -507,19 +524,19 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Faturamento nos últimos 7 dias',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 18),
@@ -539,9 +556,9 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         point.amount > 0
                             ? point.amount.toStringAsFixed(0)
                             : '-',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -550,19 +567,22 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         width: 20,
                         height: barHeight,
                         decoration: BoxDecoration(
+                          gradient: point.amount > 0
+                              ? AppColors.orangeAccentGradient
+                              : null,
                           color: point.amount > 0
-                              ? AppColors.primaryOrange
-                              : AppColors.inputFill,
+                              ? null
+                              : palette.surfaceElevated,
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         point.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ],
@@ -576,23 +596,26 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildPaymentBreakdownCard(FinancialSummaryEntity summary) {
+  Widget _buildPaymentBreakdownCard(
+    AppPalette palette,
+    FinancialSummaryEntity summary,
+  ) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Por forma de pagamento',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -624,28 +647,28 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildEmptyStatement() {
+  Widget _buildEmptyStatement(AppPalette palette) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.receipt_long_outlined,
             size: 40,
-            color: AppColors.textGray,
+            color: palette.textMuted,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'Nenhum atendimento concluído neste período',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
         ],
@@ -701,12 +724,14 @@ class _SmallKpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,7 +749,7 @@ class _SmallKpiCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.textGray),
+            style: TextStyle(fontSize: 12, color: palette.textSecondary),
           ),
         ],
       ),
@@ -745,28 +770,30 @@ class _PaymentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.primaryOrange),
+          Icon(icon, size: 18, color: palette.brandOrange),
           const SizedBox(height: 6),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textGray),
+            style: TextStyle(fontSize: 12, color: palette.textSecondary),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
         ],
@@ -782,13 +809,15 @@ class _StatementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -796,12 +825,12 @@ class _StatementTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.green.shade50,
+              color: AppColors.success.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.check_circle_outline,
-              color: Colors.green.shade700,
+              color: AppColors.success,
               size: 20,
             ),
           ),
@@ -812,9 +841,9 @@ class _StatementTile extends StatelessWidget {
               children: [
                 Text(
                   appointment.clientName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                     fontSize: 14,
                   ),
                 ),
@@ -822,9 +851,9 @@ class _StatementTile extends StatelessWidget {
                   '${appointment.servicesSummary} • ${appointment.formattedDate} ${appointment.scheduledTime}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
               ],
@@ -833,9 +862,9 @@ class _StatementTile extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             appointment.formattedPrice,
-            style: TextStyle(
+            style: const TextStyle(
               fontWeight: FontWeight.bold,
-              color: Colors.green.shade700,
+              color: AppColors.success,
               fontSize: 14,
             ),
           ),

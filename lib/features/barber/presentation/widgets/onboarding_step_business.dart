@@ -36,23 +36,25 @@ class OnboardingStepBusiness extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Form(
       key: formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Sobre o seu negócio',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Conte aos clientes o nome da sua barbearia e como você trabalha.',
-            style: TextStyle(fontSize: 14, color: AppColors.textGray),
+            style: TextStyle(fontSize: 14, color: palette.textSecondary),
           ),
           const SizedBox(height: 24),
           CustomTextField(
@@ -83,12 +85,12 @@ class OnboardingStepBusiness extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Modelo de operação',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -116,12 +118,12 @@ class OnboardingStepBusiness extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Especialidades',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -134,13 +136,13 @@ class OnboardingStepBusiness extends StatelessWidget {
                 label: Text(category),
                 selected: isSelected,
                 onSelected: (_) => onToggleCategory(category),
-                selectedColor: AppColors.darkNavy,
+                selectedColor: AppColors.primaryOrange,
                 checkmarkColor: AppColors.white,
                 labelStyle: TextStyle(
-                  color: isSelected ? AppColors.white : AppColors.textDark,
+                  color: isSelected ? AppColors.white : palette.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
-                backgroundColor: AppColors.inputFill,
+                backgroundColor: palette.surfaceElevated,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -148,22 +150,23 @@ class OnboardingStepBusiness extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Sobre a barbearia (opcional)',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           TextFormField(
             controller: aboutController,
             maxLines: 3,
+            style: TextStyle(color: palette.textPrimary),
             decoration: InputDecoration(
               hintText: 'Descreva o ambiente, diferenciais ou estacionamento...',
               filled: true,
-              fillColor: AppColors.inputFill,
+              fillColor: palette.surfaceElevated,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -193,10 +196,12 @@ class _OperationModelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
       color: selected
-          ? AppColors.darkNavy.withValues(alpha: 0.06)
-          : AppColors.white,
+          ? palette.brandPurple.withValues(alpha: 0.12)
+          : palette.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -206,7 +211,7 @@ class _OperationModelCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? AppColors.darkNavy : Colors.grey.shade300,
+              color: selected ? palette.brandOrange : palette.border,
               width: selected ? 2 : 1,
             ),
           ),
@@ -216,23 +221,23 @@ class _OperationModelCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 26,
-                color: selected ? AppColors.primaryOrange : AppColors.textGray,
+                color: selected ? palette.brandOrange : palette.textSecondary,
               ),
               const SizedBox(height: 10),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textGray,
+                  color: palette.textSecondary,
                 ),
               ),
             ],

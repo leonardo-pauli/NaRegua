@@ -136,10 +136,11 @@ class _MyBookingsPageState extends State<MyBookingsPage>
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final canPop = widget.showBackButton && Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         elevation: 0,
@@ -182,32 +183,33 @@ class _MyBookingsPageState extends State<MyBookingsPage>
       body: Column(
         children: [
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            color: palette.scaffold,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: palette.surfaceElevated,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: palette.border),
               ),
               child: TabBar(
                 controller: _tabController,
                 indicator: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  color: Colors.white,
+                  color: palette.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: palette.cardShadow,
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
-                labelColor: const Color(0xFF111827),
-                unselectedLabelColor: const Color(0xFF6B7280),
+                labelColor: palette.textPrimary,
+                unselectedLabelColor: palette.textSecondary,
                 labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
                 unselectedLabelStyle: const TextStyle(
@@ -316,6 +318,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
   }
 
   Widget _buildHistoryCard(BuildContext context, BookingEntity booking) {
+    final palette = context.palette;
     final date = booking.selectedDate;
     final formattedDate = date != null
         ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'
@@ -325,9 +328,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,10 +341,10 @@ class _MyBookingsPageState extends State<MyBookingsPage>
               Expanded(
                 child: Text(
                   booking.barberShop.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -355,8 +358,8 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                 ),
                 decoration: BoxDecoration(
                   color: isCancelled
-                      ? Colors.red.withValues(alpha: 0.1)
-                      : Colors.green.withValues(alpha: 0.1),
+                      ? Colors.red.withValues(alpha: 0.14)
+                      : AppColors.success.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -364,7 +367,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isCancelled ? Colors.red[700] : Colors.green[700],
+                    color: isCancelled ? Colors.red.shade400 : AppColors.success,
                   ),
                 ),
               ),
@@ -373,12 +376,12 @@ class _MyBookingsPageState extends State<MyBookingsPage>
           const SizedBox(height: 8),
           Text(
             booking.servicesSummary,
-            style: TextStyle(color: Colors.grey[700], fontSize: 14),
+            style: TextStyle(color: palette.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 4),
           Text(
             '$formattedDate às ${booking.selectedTime ?? '--:--'} • R\$ ${booking.totalPrice.toStringAsFixed(2)}',
-            style: TextStyle(color: Colors.grey[500], fontSize: 13),
+            style: TextStyle(color: palette.textMuted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -392,8 +395,8 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.darkNavy,
-                side: const BorderSide(color: AppColors.darkNavy),
+                foregroundColor: palette.brandPurple,
+                side: BorderSide(color: palette.brandPurple),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

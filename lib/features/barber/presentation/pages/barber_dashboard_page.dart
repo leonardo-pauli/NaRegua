@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -54,8 +55,10 @@ class BarberDashboardPage extends StatelessWidget {
                   ? 'Aberta automaticamente pelo horário (${currentProfile.todayHoursLabel})'
                   : 'Fechada (fora do horário) • Ative para abrir agora');
 
+        final palette = context.palette;
+
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FB),
+          backgroundColor: palette.scaffold,
           body: AppRefreshIndicator(
             onRefresh: () => _onRefresh(context, currentProfile),
             edgeOffset: MediaQuery.of(context).padding.top,
@@ -71,7 +74,7 @@ class BarberDashboardPage extends StatelessWidget {
                     28,
                   ),
                   decoration: const BoxDecoration(
-                    color: AppColors.darkNavy,
+                    gradient: AppColors.purpleHeaderGradient,
                     borderRadius: BorderRadius.only(
                       bottomLeft: Radius.circular(28),
                       bottomRight: Radius.circular(28),
@@ -246,22 +249,24 @@ class BarberDashboardPage extends StatelessWidget {
   }
 
   Widget _buildLiveMonitoringSection(BuildContext context) {
+    final palette = context.palette;
+
     return BlocBuilder<BarberAgendaBloc, BarberAgendaState>(
       builder: (context, agendaState) {
         if (agendaState is BarberAgendaError) {
           return Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: palette.border),
             ),
             child: Column(
               children: [
                 Text(
                   agendaState.message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textGray),
+                  style: TextStyle(color: palette.textSecondary),
                 ),
                 const SizedBox(height: 10),
                 TextButton(
@@ -295,14 +300,16 @@ class BarberDashboardPage extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildRevenueHighlightCard(context, todayFinance),
+            FadeSlideIn(
+              child: _buildRevenueHighlightCard(context, todayFinance),
+            ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Resumo de hoje',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -312,7 +319,7 @@ class BarberDashboardPage extends StatelessWidget {
                   child: _MetricTile(
                     label: 'Pendentes',
                     count: agendaState.pendingTodayCount,
-                    color: Colors.orange.shade700,
+                    color: Colors.orange.shade600,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -320,7 +327,7 @@ class BarberDashboardPage extends StatelessWidget {
                   child: _MetricTile(
                     label: 'Confirmados',
                     count: agendaState.confirmedTodayCount,
-                    color: Colors.blue.shade700,
+                    color: Colors.blue.shade500,
                   ),
                 ),
               ],
@@ -332,7 +339,7 @@ class BarberDashboardPage extends StatelessWidget {
                   child: _MetricTile(
                     label: 'Em atendimento',
                     count: agendaState.inProgressTodayCount,
-                    color: Colors.purple.shade700,
+                    color: Colors.purple.shade400,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -340,7 +347,7 @@ class BarberDashboardPage extends StatelessWidget {
                   child: _MetricTile(
                     label: 'Concluídos',
                     count: agendaState.completedTodayCount,
-                    color: Colors.green.shade700,
+                    color: AppColors.success,
                   ),
                 ),
               ],
@@ -349,22 +356,22 @@ class BarberDashboardPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Próximos clientes de hoje',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 TextButton(
                   onPressed: () {
                     context.read<NavigationCubit>().updateIndex(1);
                   },
-                  child: const Text(
+                  child: Text(
                     'Ver agenda',
                     style: TextStyle(
-                      color: AppColors.primaryOrange,
+                      color: palette.brandOrange,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -377,30 +384,33 @@ class BarberDashboardPage extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: palette.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: palette.border),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.event_available_rounded,
                       size: 36,
                       color: AppColors.primaryOrange,
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Nenhum cliente na fila de hoje',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Novos agendamentos aparecerão aqui automaticamente em tempo real.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppColors.textGray),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: palette.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -448,69 +458,75 @@ class BarberDashboardPage extends StatelessWidget {
     BuildContext context,
     FinancialSummaryEntity todayFinance,
   ) {
-    return Material(
-      color: AppColors.darkNavy,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: () {
-          Navigator.pushNamed(
-            context,
-            AppRouter.barberFinancial,
-            arguments: context.read<BarberAgendaBloc>(),
-          );
-        },
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryOrange.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.bar_chart_rounded,
-                  color: AppColors.primaryOrange,
-                  size: 26,
-                ),
+    return BouncyTap(
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          AppRouter.barberFinancial,
+          arguments: context.read<BarberAgendaBloc>(),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: AppColors.purpleHeaderGradient,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.darkNavy.withValues(alpha: 0.25),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primaryOrange.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(14),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Faturamento de hoje',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      FinancialSummaryEntity.formatCurrency(
-                        todayFinance.completedRevenue,
-                      ),
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Previsto: ${FinancialSummaryEntity.formatCurrency(todayFinance.projectedRevenue)}',
-                      style: const TextStyle(
-                        color: AppColors.primaryOrange,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+              child: const Icon(
+                Icons.bar_chart_rounded,
+                color: AppColors.primaryOrange,
+                size: 26,
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.white),
-            ],
-          ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Faturamento de hoje',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    FinancialSummaryEntity.formatCurrency(
+                      todayFinance.completedRevenue,
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Previsto: ${FinancialSummaryEntity.formatCurrency(todayFinance.projectedRevenue)}',
+                    style: const TextStyle(
+                      color: AppColors.orangeLight,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.white),
+          ],
         ),
       ),
     );
@@ -530,31 +546,33 @@ class _SummaryInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primaryOrange, size: 22),
+          Icon(icon, color: palette.brandOrange, size: 22),
           const SizedBox(height: 10),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textGray),
+            style: TextStyle(fontSize: 12, color: palette.textSecondary),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
         ],
@@ -576,12 +594,14 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -589,7 +609,7 @@ class _MetricTile extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
+              color: color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Center(
@@ -609,8 +629,8 @@ class _MetricTile extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.darkNavy,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),

@@ -1,10 +1,10 @@
+import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:barber_flow/features/booking/presentation/pages/my_bookings_page.dart';
+import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
+import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
-import 'package:barber_flow/core/theme/app_colors.dart';
-import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
-import 'package:barber_flow/features/booking/presentation/pages/my_bookings_page.dart';
-import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
 
 class MainShellPage extends StatelessWidget {
   const MainShellPage({super.key});
@@ -21,6 +21,24 @@ class MainShellPage extends StatelessWidget {
 class MainShellView extends StatelessWidget {
   const MainShellView({super.key});
 
+  static const _navItems = [
+    AppBottomNavItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Início',
+    ),
+    AppBottomNavItem(
+      icon: Icons.calendar_today_outlined,
+      activeIcon: Icons.calendar_today_rounded,
+      label: 'Agenda',
+    ),
+    AppBottomNavItem(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: 'Perfil',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<NavigationCubit, int>(
@@ -34,48 +52,15 @@ class MainShellView extends StatelessWidget {
               ProfilePage(),
             ],
           ),
-          bottomNavigationBar: _buildBottomNav(context, currentIndex),
+          bottomNavigationBar: AppBottomNavBar(
+            currentIndex: currentIndex,
+            items: _navItems,
+            onTap: (index) {
+              context.read<NavigationCubit>().updateIndex(index);
+            },
+          ),
         );
       },
-    );
-  }
-
-  Widget _buildBottomNav(BuildContext context, int currentIndex) {
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: AppColors.primaryOrange,
-      unselectedItemColor: Colors.grey[400],
-      showUnselectedLabels: true,
-      selectedLabelStyle: const TextStyle(
-        fontWeight: FontWeight.bold,
-        fontSize: 12,
-      ),
-      unselectedLabelStyle: const TextStyle(
-        fontWeight: FontWeight.normal,
-        fontSize: 12,
-      ),
-      onTap: (index) {
-        context.read<NavigationCubit>().updateIndex(index);
-      },
-      items: [
-        BottomNavigationBarItem(
-          icon: Icon(currentIndex == 0 ? Icons.home : Icons.home_outlined),
-          label: 'Início',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            currentIndex == 1
-                ? Icons.calendar_today
-                : Icons.calendar_today_outlined,
-          ),
-          label: 'Agenda',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(currentIndex == 2 ? Icons.person : Icons.person_outline),
-          label: 'Perfil',
-        ),
-      ],
     );
   }
 }

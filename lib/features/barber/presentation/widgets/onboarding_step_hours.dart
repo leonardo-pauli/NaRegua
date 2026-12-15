@@ -15,21 +15,23 @@ class OnboardingStepHours extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Horários de funcionamento',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Já deixamos um padrão sugerido. Ajuste os dias e horários em que você atende.',
-          style: TextStyle(fontSize: 14, color: AppColors.textGray),
+          style: TextStyle(fontSize: 14, color: palette.textSecondary),
         ),
         const SizedBox(height: 20),
         WorkingHoursEditor(schedule: schedule, onChanged: onChanged),

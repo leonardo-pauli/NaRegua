@@ -60,6 +60,7 @@ class _PhoneVerificationModalState extends State<PhoneVerificationModal> {
           }
         },
         builder: (context, state) {
+          final palette = context.palette;
           final isSending = state is AuthLoading || state is AuthInitial;
           final errorMessage =
               _localError ?? (state is AuthError ? state.message : null);
@@ -68,29 +69,29 @@ class _PhoneVerificationModalState extends State<PhoneVerificationModal> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            backgroundColor: AppColors.white,
+            backgroundColor: palette.surface,
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildHeader(context),
+                  _buildHeader(context, palette),
                   const SizedBox(height: 16),
                   Text(
                     'Enviamos um código de verificação para:',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.textDark.withAlpha(200),
+                      color: palette.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     widget.phoneNumber,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -103,11 +104,11 @@ class _PhoneVerificationModalState extends State<PhoneVerificationModal> {
                         ),
                       ),
                     ),
-                    const Center(
+                    Center(
                       child: Text(
                         'Enviando código por SMS...',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontSize: 13,
                         ),
                       ),
@@ -169,7 +170,7 @@ class _PhoneVerificationModalState extends State<PhoneVerificationModal> {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, AppPalette palette) {
     return Row(
       children: [
         Container(
@@ -185,19 +186,19 @@ class _PhoneVerificationModalState extends State<PhoneVerificationModal> {
           ),
         ),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Text(
             'Confirmar Telefone',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
         ),
         IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close, color: AppColors.textGray),
+          icon: Icon(Icons.close, color: palette.textSecondary),
         ),
       ],
     );

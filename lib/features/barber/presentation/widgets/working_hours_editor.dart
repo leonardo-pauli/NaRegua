@@ -78,6 +78,8 @@ class WorkingHoursEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Column(
       children: DayWorkingHours.orderedDayKeys.map((key) {
         final day = schedule[key] ?? DayWorkingHours.defaultSchedule()[key]!;
@@ -88,14 +90,14 @@ class WorkingHoursEditor extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: palette.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isInvalid
                   ? Colors.red.shade400
                   : day.isOpen
-                  ? AppColors.darkNavy.withValues(alpha: 0.14)
-                  : Colors.grey.shade200,
+                  ? palette.brandPurple.withValues(alpha: 0.3)
+                  : palette.border,
             ),
           ),
           child: Column(
@@ -110,8 +112,8 @@ class WorkingHoursEditor extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: day.isOpen
-                            ? AppColors.darkNavy
-                            : AppColors.textGray,
+                            ? palette.textPrimary
+                            : palette.textSecondary,
                       ),
                     ),
                   ),
@@ -121,15 +123,15 @@ class WorkingHoursEditor extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: day.isOpen
-                          ? Colors.green.shade700
-                          : AppColors.textGray,
+                          ? AppColors.success
+                          : palette.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Switch(
                     value: day.isOpen,
                     activeThumbColor: AppColors.white,
-                    activeTrackColor: AppColors.darkNavy,
+                    activeTrackColor: AppColors.primaryOrange,
                     onChanged: (val) => _toggleDay(key, day, val),
                   ),
                 ],
@@ -146,12 +148,12 @@ class WorkingHoursEditor extends StatelessWidget {
                             _pickTime(context, key, day, _TimeField.open),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         'até',
                         style: TextStyle(
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -179,8 +181,8 @@ class WorkingHoursEditor extends StatelessWidget {
                           Icons.restaurant_outlined,
                           size: 16,
                           color: day.hasBreak
-                              ? AppColors.primaryOrange
-                              : AppColors.textGray,
+                              ? palette.brandOrange
+                              : palette.textSecondary,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -190,8 +192,8 @@ class WorkingHoursEditor extends StatelessWidget {
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: day.hasBreak
-                                  ? AppColors.darkNavy
-                                  : AppColors.textGray,
+                                  ? palette.textPrimary
+                                  : palette.textSecondary,
                             ),
                           ),
                         ),
@@ -224,12 +226,12 @@ class WorkingHoursEditor extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Text(
                           'até',
                           style: TextStyle(
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -258,7 +260,7 @@ class WorkingHoursEditor extends StatelessWidget {
                           ? 'Verifique se o almoço está dentro do horário de funcionamento.'
                           : 'O horário de fechamento deve ser após a abertura.',
                       style: TextStyle(
-                        color: Colors.red.shade700,
+                        color: Colors.red.shade400,
                         fontSize: 12,
                       ),
                     ),
@@ -285,8 +287,10 @@ class _TimeChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
-      color: AppColors.inputFill,
+      color: palette.surfaceElevated,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -299,8 +303,8 @@ class _TimeChipButton extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: palette.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -308,8 +312,8 @@ class _TimeChipButton extends StatelessWidget {
                 children: [
                   Text(
                     time,
-                    style: const TextStyle(
-                      color: AppColors.darkNavy,
+                    style: TextStyle(
+                      color: palette.textPrimary,
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),

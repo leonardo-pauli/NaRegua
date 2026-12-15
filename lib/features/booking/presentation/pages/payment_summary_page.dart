@@ -63,9 +63,11 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   }
 
   Future<bool?> _showAuthRequiredSheet() {
+    final palette = context.palette;
+
     return showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -76,26 +78,26 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
+              Icon(
                 Icons.lock_outline,
                 size: 40,
-                color: AppColors.darkNavy,
+                color: palette.brandOrange,
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Entre para confirmar',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Seu horário e serviços já estão prontos. Faça login ou crie uma conta rápida para concluir o agendamento.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 14, color: palette.textSecondary),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -103,7 +105,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context, true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.darkNavy,
+                    backgroundColor: AppColors.primaryOrange,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -123,7 +125,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
                   'Agora não',
-                  style: TextStyle(color: Colors.grey[600]),
+                  style: TextStyle(color: palette.textSecondary),
                 ),
               ),
             ],
@@ -257,6 +259,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final services = widget.booking.selectedServices;
     final date = widget.booking.selectedDate!;
     final time = widget.booking.selectedTime!;
@@ -267,20 +270,20 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     final total = subtotal + serviceFee;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Resumo e Pagamento',
               style: TextStyle(
-                color: Colors.black,
+                color: palette.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -288,7 +291,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
             Text(
               'Passo $totalSteps de $totalSteps',
               style: TextStyle(
-                color: Colors.grey[500],
+                color: palette.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.normal,
               ),
@@ -305,89 +308,95 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionTitle('Detalhes do Agendamento'),
+                  _buildSectionTitle(palette, 'Detalhes do Agendamento'),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
+                      color: palette.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey[200]!),
+                      border: Border.all(color: palette.border),
                     ),
                     child: Column(
                       children: [
                         _buildSummaryRow(
+                          palette,
                           services.length > 1 ? 'Serviços' : 'Serviço',
                           widget.booking.servicesSummary,
                         ),
                         const Divider(height: 24),
                         _buildSummaryRow(
+                          palette,
                           'Duração estimada',
                           widget.booking.formattedTotalDuration,
                         ),
                         if (!widget.booking.barberShop.isSoloBarber) ...[
                           const Divider(height: 24),
                           _buildSummaryRow(
+                            palette,
                             'Profissional',
                             widget.booking.professionalLabel,
                           ),
                         ],
                         const Divider(height: 24),
                         _buildSummaryRow(
+                          palette,
                           'Data',
                           '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
                         ),
                         const Divider(height: 24),
-                        _buildSummaryRow('Hora', time),
+                        _buildSummaryRow(palette, 'Hora', time),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
 
-                  _buildSectionTitle('Observações (opcional)'),
+                  _buildSectionTitle(palette, 'Observações (opcional)'),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _notesController,
                     maxLines: 2,
                     maxLength: 140,
+                    style: TextStyle(color: palette.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Ex.: degradê na zero, barba desenhada...',
-                      hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
+                      hintStyle: TextStyle(color: palette.textMuted, fontSize: 14),
                       filled: true,
-                      fillColor: Colors.grey[50],
+                      fillColor: palette.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey[200]!),
+                        borderSide: BorderSide(color: palette.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey[200]!),
+                        borderSide: BorderSide(color: palette.border),
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
 
-                  _buildSectionTitle('Resumo de Valores'),
+                  _buildSectionTitle(palette, 'Resumo de Valores'),
                   const SizedBox(height: 16),
                   ...services.map(
                     (service) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildPriceRow(service.name, service.price),
+                      child: _buildPriceRow(palette, service.name, service.price),
                     ),
                   ),
-                  _buildPriceRow('Taxa de Serviço', serviceFee),
+                  _buildPriceRow(palette, 'Taxa de Serviço', serviceFee),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(),
                   ),
-                  _buildPriceRow('Total', total, isTotal: true),
+                  _buildPriceRow(palette, 'Total', total, isTotal: true),
 
                   const SizedBox(height: 32),
 
-                  _buildSectionTitle('Método de Pagamento'),
+                  _buildSectionTitle(palette, 'Método de Pagamento'),
                   const SizedBox(height: 16),
                   if (widget.booking.barberShop.hasPixKey) ...[
                     _buildPaymentOption(
+                      palette,
                       'pix',
                       'Pix (Copia e Cola)',
                       Icons.pix_rounded,
@@ -395,6 +404,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     const SizedBox(height: 12),
                   ] else ...[
                     _buildPaymentOption(
+                      palette,
                       'app',
                       'Pagar agora pelo App',
                       Icons.credit_card,
@@ -402,6 +412,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     const SizedBox(height: 12),
                   ],
                   _buildPaymentOption(
+                    palette,
                     'person',
                     'Pagar no local',
                     Icons.storefront,
@@ -412,14 +423,15 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.darkNavy.withValues(alpha: 0.05),
+                      color: palette.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: palette.border),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.info_outline,
-                          color: AppColors.darkNavy,
+                          color: palette.brandOrange,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -430,7 +442,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                                 : 'Cancelamento ou remarcação livre pelo aplicativo.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[700],
+                              color: palette.textSecondary,
                             ),
                           ),
                         ),
@@ -444,14 +456,8 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
-                ),
-              ],
+              color: palette.surface,
+              border: Border(top: BorderSide(color: palette.border)),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -459,7 +465,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               child: ElevatedButton(
                 onPressed: _onConfirm,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
+                  backgroundColor: AppColors.primaryOrange,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -480,31 +486,34 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(AppPalette palette, String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.bold,
-        color: AppColors.darkNavy,
+        color: palette.textPrimary,
       ),
     );
   }
 
-  Widget _buildSummaryRow(String label, String value) {
+  Widget _buildSummaryRow(AppPalette palette, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+        Text(
+          label,
+          style: TextStyle(color: palette.textSecondary, fontSize: 14),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
               fontSize: 14,
             ),
           ),
@@ -513,14 +522,19 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     );
   }
 
-  Widget _buildPriceRow(String label, double value, {bool isTotal = false}) {
+  Widget _buildPriceRow(
+    AppPalette palette,
+    String label,
+    double value, {
+    bool isTotal = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
           style: TextStyle(
-            color: isTotal ? AppColors.darkNavy : Colors.grey[600],
+            color: isTotal ? palette.textPrimary : palette.textSecondary,
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
           ),
@@ -528,7 +542,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         Text(
           'R\$ ${value.toStringAsFixed(2)}',
           style: TextStyle(
-            color: AppColors.darkNavy,
+            color: isTotal ? palette.brandOrange : palette.textPrimary,
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
           ),
@@ -537,7 +551,12 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     );
   }
 
-  Widget _buildPaymentOption(String value, String title, IconData icon) {
+  Widget _buildPaymentOption(
+    AppPalette palette,
+    String value,
+    String title,
+    IconData icon,
+  ) {
     final isSelected = _selectedPaymentMethod == value;
     return GestureDetector(
       onTap: () {
@@ -549,19 +568,19 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.darkNavy.withValues(alpha: 0.05)
-              : Colors.white,
+              ? palette.brandPurple.withValues(alpha: 0.12)
+              : palette.surface,
           border: Border.all(
-            color: isSelected ? AppColors.darkNavy : Colors.grey[200]!,
+            color: isSelected ? palette.brandOrange : palette.border,
             width: isSelected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
             Icon(
               icon,
-              color: isSelected ? AppColors.darkNavy : Colors.grey[500],
+              color: isSelected ? palette.brandOrange : palette.textSecondary,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -569,7 +588,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                 title,
                 style: TextStyle(
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? AppColors.darkNavy : Colors.grey[600],
+                  color: isSelected ? palette.textPrimary : palette.textSecondary,
                 ),
               ),
             ),
@@ -577,7 +596,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               isSelected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
-              color: isSelected ? AppColors.darkNavy : Colors.grey[400],
+              color: isSelected ? palette.brandOrange : palette.textMuted,
             ),
           ],
         ),

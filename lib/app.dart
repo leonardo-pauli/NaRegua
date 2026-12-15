@@ -3,6 +3,7 @@ import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
+import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_event.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -52,15 +53,22 @@ class App extends StatelessWidget {
               context.read<BarberShopBloc>().add(const ResetBarberShopEvent());
             }
           },
-          child: MaterialApp(
-            navigatorKey: AppRouter.navigatorKey,
-            title: AppConstants.appName,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.light,
-            onGenerateRoute: AppRouter.onGenerateRoute,
-            initialRoute: AppRouter.splash,
+          child: ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeController.instance,
+            builder: (context, themeMode, _) {
+              return MaterialApp(
+                navigatorKey: AppRouter.navigatorKey,
+                title: AppConstants.appName,
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                themeAnimationDuration: const Duration(milliseconds: 280),
+                themeAnimationCurve: Curves.easeOutCubic,
+                onGenerateRoute: AppRouter.onGenerateRoute,
+                initialRoute: AppRouter.splash,
+              );
+            },
           ),
         ),
       ),

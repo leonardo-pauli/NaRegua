@@ -86,11 +86,12 @@ class ManageTimeBlocksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<BarberShopBloc, BarberShopState>(
       builder: (context, state) {
+        final palette = context.palette;
         final profile = state is BarberShopLoaded ? state.profile : null;
         final isSaving = state is BarberShopLoaded && state.isSaving;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FB),
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
             backgroundColor: AppColors.darkNavy,
             foregroundColor: AppColors.white,
@@ -130,6 +131,7 @@ class ManageTimeBlocksPage extends StatelessWidget {
     BarberProfileEntity profile,
     bool isSaving,
   ) {
+    final palette = context.palette;
     final blocks = [...profile.timeBlocks]
       ..sort((a, b) {
         final dateCmp = a.date.compareTo(b.date);
@@ -151,23 +153,23 @@ class ManageTimeBlocksPage extends StatelessWidget {
                 Icon(
                   Icons.event_available_rounded,
                   size: 56,
-                  color: Colors.grey.shade400,
+                  color: palette.textMuted,
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Nenhuma folga ou bloqueio cadastrado',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Bloqueie feriados, folgas ou faixas de horário pontuais sem alterar sua grade semanal.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: AppColors.textGray),
+                  style: TextStyle(fontSize: 13, color: palette.textSecondary),
                 ),
               ],
             ),
@@ -182,96 +184,96 @@ class ManageTimeBlocksPage extends StatelessWidget {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
-      itemCount: blocks.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final block = blocks[index];
-        final isUpcoming = block.isUpcomingFrom(now);
+        itemCount: blocks.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final block = blocks[index];
+          final isUpcoming = block.isUpcomingFrom(now);
 
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isUpcoming
-                  ? AppColors.darkNavy.withValues(alpha: 0.14)
-                  : Colors.grey.shade200,
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isUpcoming
+                    ? palette.brandOrange.withValues(alpha: 0.35)
+                    : palette.border,
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: (isUpcoming
-                          ? AppColors.primaryOrange
-                          : AppColors.textGray)
-                      .withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: (isUpcoming
+                            ? AppColors.primaryOrange
+                            : palette.textMuted)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    block.isFullDay
+                        ? Icons.event_busy_rounded
+                        : Icons.schedule_rounded,
+                    color: isUpcoming
+                        ? palette.brandOrange
+                        : palette.textMuted,
+                  ),
                 ),
-                child: Icon(
-                  block.isFullDay
-                      ? Icons.event_busy_rounded
-                      : Icons.schedule_rounded,
-                  color: isUpcoming
-                      ? AppColors.primaryOrange
-                      : AppColors.textGray,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${block.formattedDate} • ${block.formattedPeriod}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isUpcoming
-                            ? AppColors.darkNavy
-                            : AppColors.textGray,
-                      ),
-                    ),
-                    if (block.professionalName.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        'Profissional: ${block.professionalName}',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textDark,
+                        '${block.formattedDate} • ${block.formattedPeriod}',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: isUpcoming
+                              ? palette.textPrimary
+                              : palette.textSecondary,
                         ),
                       ),
-                    ],
-                    if (block.reason.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        block.reason,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textGray,
+                      if (block.professionalName.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Profissional: ${block.professionalName}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: palette.textPrimary,
+                          ),
                         ),
-                      ),
+                      ],
+                      if (block.reason.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          block.reason,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: isSaving
-                    ? null
-                    : () => _removeBlock(context, profile, block),
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: Colors.red.shade600,
+                IconButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => _removeBlock(context, profile, block),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.red.shade400,
+                  ),
+                  tooltip: 'Remover bloqueio',
                 ),
-                tooltip: 'Remover bloqueio',
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
       ),
     );
   }

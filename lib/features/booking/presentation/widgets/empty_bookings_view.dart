@@ -19,28 +19,30 @@ class EmptyBookingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 64, color: Colors.grey[300]),
+          Icon(icon, size: 64, color: palette.textMuted),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF111827),
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
-          Text(subtitle, style: const TextStyle(color: Color(0xFF6B7280))),
+          Text(subtitle, style: TextStyle(color: palette.textSecondary)),
           if (actionText != null && onActionPressed != null) ...[
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: onActionPressed,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.darkNavy,
+                backgroundColor: AppColors.primaryOrange,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 32,
@@ -49,7 +51,7 @@ class EmptyBookingsView extends StatelessWidget {
                 minimumSize: Size.zero,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               child: Text(

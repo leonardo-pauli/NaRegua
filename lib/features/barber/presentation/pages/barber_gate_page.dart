@@ -61,13 +61,15 @@ class _BarberGatePageState extends State<BarberGatePage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return BlocBuilder<BarberShopBloc, BarberShopState>(
       builder: (context, state) {
         if (state is BarberShopLoaded) {
           if (!_tourCheckLoaded) {
-            return const Scaffold(
-              backgroundColor: AppColors.white,
-              body: Center(
+            return Scaffold(
+              backgroundColor: palette.scaffold,
+              body: const Center(
                 child: CircularProgressIndicator(color: AppColors.primaryOrange),
               ),
             );
@@ -92,7 +94,7 @@ class _BarberGatePageState extends State<BarberGatePage> {
 
         if (state is BarberShopError) {
           return Scaffold(
-            backgroundColor: AppColors.white,
+            backgroundColor: palette.scaffold,
             body: SafeArea(
               child: AppRefreshIndicator(
                 onRefresh: () =>
@@ -110,22 +112,22 @@ class _BarberGatePageState extends State<BarberGatePage> {
                           color: AppColors.primaryOrange,
                         ),
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           'Não foi possível carregar sua barbearia',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           state.message,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -142,10 +144,10 @@ class _BarberGatePageState extends State<BarberGatePage> {
                           onPressed: () {
                             context.read<AuthBloc>().add(const SignOutEvent());
                           },
-                          child: const Text(
+                          child: Text(
                             'Sair da conta',
                             style: TextStyle(
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -159,9 +161,9 @@ class _BarberGatePageState extends State<BarberGatePage> {
           );
         }
 
-        return const Scaffold(
-          backgroundColor: AppColors.white,
-          body: Center(
+        return Scaffold(
+          backgroundColor: palette.scaffold,
+          body: const Center(
             child: CircularProgressIndicator(color: AppColors.primaryOrange),
           ),
         );

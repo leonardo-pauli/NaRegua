@@ -107,9 +107,10 @@ class _AccountPageState extends State<AccountPage> {
   Future<void> _showPhotoSourceSheet() async {
     if (_isUploadingPhoto) return;
 
+    final palette = context.palette;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -123,17 +124,17 @@ class _AccountPageState extends State<AccountPage> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: palette.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Alterar foto de perfil',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -142,7 +143,10 @@ class _AccountPageState extends State<AccountPage> {
                   Icons.photo_library_outlined,
                   color: AppColors.primaryOrange,
                 ),
-                title: const Text('Escolher da galeria'),
+                title: Text(
+                  'Escolher da galeria',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
                 onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
               ),
               ListTile(
@@ -150,7 +154,10 @@ class _AccountPageState extends State<AccountPage> {
                   Icons.camera_alt_outlined,
                   color: AppColors.primaryOrange,
                 ),
-                title: const Text('Tirar foto com a câmera'),
+                title: Text(
+                  'Tirar foto com a câmera',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
                 onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
               ),
             ],
@@ -279,27 +286,28 @@ class _AccountPageState extends State<AccountPage> {
         }
       },
       builder: (context, state) {
+        final palette = context.palette;
         final user = state is AuthSuccess ? state.user : null;
         final isLoading = state is AuthLoading;
 
         return Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
-            backgroundColor: AppColors.white,
+            backgroundColor: palette.scaffold,
             elevation: 0,
             centerTitle: false,
             leading: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
                 size: 20,
               ),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text(
+            title: Text(
               'Minha Conta',
               style: TextStyle(
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -365,46 +373,51 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Widget _buildReadOnlyEmailField() {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'E-mail',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textDark,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
         TextFormField(
           controller: _emailController,
           readOnly: true,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: AppColors.textGray,
+            color: palette.textSecondary,
             fontWeight: FontWeight.w500,
           ),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             prefixIcon: Padding(
-              padding: EdgeInsets.only(left: 12, right: 8),
+              padding: const EdgeInsets.only(left: 12, right: 8),
               child: Icon(
                 Icons.email_outlined,
-                color: AppColors.textGray,
+                color: palette.textSecondary,
                 size: 22,
               ),
             ),
-            prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 48),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 48,
+              minHeight: 48,
+            ),
             suffixIcon: Tooltip(
               message: 'O e-mail principal não pode ser alterado',
               child: Icon(
                 Icons.lock_outline,
-                color: AppColors.textGray,
+                color: palette.textSecondary,
                 size: 18,
               ),
             ),
             filled: true,
-            fillColor: AppColors.inputFill,
+            fillColor: palette.surfaceElevated,
           ),
         ),
       ],
@@ -412,18 +425,20 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Widget _buildPhoneField() {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Número de Celular',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
+                color: palette.textPrimary,
               ),
             ),
             Text(
@@ -432,8 +447,8 @@ class _AccountPageState extends State<AccountPage> {
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: _initialPhone.isNotEmpty
-                    ? Colors.green.shade700
-                    : AppColors.primaryOrange,
+                    ? AppColors.success
+                    : palette.brandOrange,
               ),
             ),
           ],
@@ -444,6 +459,8 @@ class _AccountPageState extends State<AccountPage> {
           initialCountryCode: 'BR',
           disableLengthCheck: true,
           keyboardType: TextInputType.phone,
+          style: TextStyle(color: palette.textPrimary),
+          dropdownTextStyle: TextStyle(color: palette.textPrimary),
           inputFormatters: [_phoneMaskFormatter],
           decoration: const InputDecoration(
             hintText: '11 99999-9999',
@@ -465,9 +482,9 @@ class _AccountPageState extends State<AccountPage> {
           },
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Ao alterar o número de celular, você receberá um código SMS para confirmar.',
-          style: TextStyle(fontSize: 12, color: AppColors.textGray),
+          style: TextStyle(fontSize: 12, color: palette.textSecondary),
         ),
       ],
     );

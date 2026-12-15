@@ -99,7 +99,7 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
     final replyText = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -136,10 +136,11 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final reviews = _reviews;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         foregroundColor: AppColors.white,
@@ -157,6 +158,7 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
   }
 
   Widget _buildContent(BuildContext context, List<BarberReview> reviews) {
+    final palette = context.palette;
     final averageRating = reviews.isEmpty
         ? widget.profile.rating
         : reviews.fold<double>(0.0, (s, r) => s + r.rating) / reviews.length;
@@ -170,7 +172,7 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.darkNavy,
+                  gradient: AppColors.purpleHeaderGradient,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
@@ -222,33 +224,33 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                 Container(
                   padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: palette.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.grey.shade200),
+                    border: Border.all(color: palette.border),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(
                         Icons.rate_review_outlined,
                         size: 42,
-                        color: AppColors.textGray,
+                        color: palette.textMuted,
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Nenhuma avaliação ainda',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Quando os clientes avaliarem seus atendimentos, você poderá responder aqui.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.textGray,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -260,9 +262,9 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: palette.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
+                      border: Border.all(color: palette.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,10 +275,10 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                             Expanded(
                               child: Text(
                                 review.authorName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
-                                  color: AppColors.darkNavy,
+                                  color: palette.textPrimary,
                                 ),
                               ),
                             ),
@@ -294,10 +296,10 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                                 const SizedBox(width: 4),
                                 Text(
                                   review.rating.toStringAsFixed(1),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.darkNavy,
+                                    color: palette.textPrimary,
                                   ),
                                 ),
                               ],
@@ -308,9 +310,9 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                           const SizedBox(height: 8),
                           Text(
                             review.comment,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textDark,
+                              color: palette.textSecondary,
                               height: 1.4,
                             ),
                           ),
@@ -321,7 +323,7 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.inputFill,
+                              color: palette.surfaceElevated,
                               borderRadius: BorderRadius.circular(12),
                               border: const Border(
                                 left: BorderSide(
@@ -333,20 +335,20 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Sua resposta',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.darkNavy,
+                                    color: palette.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   review.barberReply!,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textDark,
+                                    color: palette.textSecondary,
                                   ),
                                 ),
                               ],
@@ -358,17 +360,17 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
                           alignment: Alignment.centerRight,
                           child: TextButton.icon(
                             onPressed: () => _openReplySheet(context, review),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.reply_rounded,
                               size: 16,
-                              color: AppColors.primaryOrange,
+                              color: palette.brandOrange,
                             ),
                             label: Text(
                               review.hasReply ? 'Editar resposta' : 'Responder',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primaryOrange,
+                                color: palette.brandOrange,
                               ),
                             ),
                           ),
@@ -409,6 +411,8 @@ class _ReplyReviewSheetState extends State<_ReplyReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -425,7 +429,7 @@ class _ReplyReviewSheetState extends State<_ReplyReviewSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: palette.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -433,10 +437,10 @@ class _ReplyReviewSheetState extends State<_ReplyReviewSheet> {
               const SizedBox(height: 16),
               Text(
                 'Responder ${widget.review.authorName}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -444,10 +448,11 @@ class _ReplyReviewSheetState extends State<_ReplyReviewSheet> {
                 controller: _controller,
                 maxLines: 3,
                 maxLength: 280,
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Agradeça ou responda ao comentário do cliente...',
                   filled: true,
-                  fillColor: AppColors.inputFill,
+                  fillColor: palette.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,

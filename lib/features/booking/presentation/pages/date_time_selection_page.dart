@@ -81,7 +81,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
   Future<void> _subscribeToAppointments() {
     _appointmentsSub?.cancel();
-    final stream = widget.appointmentsStream ??
+    final stream =
+        widget.appointmentsStream ??
         (sl.isRegistered<WatchBarberAppointments>()
             ? sl<WatchBarberAppointments>()(widget.booking.barberShop.id)
             : null);
@@ -168,7 +169,10 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         final error = result.fold<String?>((f) => f.message, (_) => null);
         if (error != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error), backgroundColor: Colors.red.shade700),
+            SnackBar(
+              content: Text(error),
+              backgroundColor: Colors.red.shade700,
+            ),
           );
           return;
         }
@@ -200,14 +204,15 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final shop = _resolveShop(context);
     final availableTimes = _daySlotsFor(shop);
     final isClosedDay = !shop.isOpenOnDate(_selectedDate);
     final unavailableSlots = _unavailableSlotsFor(shop);
     final effectiveSelectedTime =
         (_selectedTime != null && !unavailableSlots.contains(_selectedTime))
-            ? _selectedTime
-            : null;
+        ? _selectedTime
+        : null;
     final hasAnyAvailable = availableTimes.any(
       (t) => !unavailableSlots.contains(t),
     );
@@ -215,12 +220,12 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     final currentStep = shop.isSoloBarber ? 2 : 3;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -229,8 +234,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               widget.isRescheduling
                   ? 'Remarcar Horário'
                   : 'Escolha Data e Hora',
-              style: const TextStyle(
-                color: Colors.black,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -239,7 +244,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               Text(
                 'Passo $currentStep de $totalSteps • Duração: ${widget.booking.formattedTotalDuration}',
                 style: TextStyle(
-                  color: Colors.grey[500],
+                  color: palette.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.normal,
                 ),
@@ -256,149 +261,147 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Data',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey[200]!),
-                    ),
-                    child: CalendarDatePicker(
-                      initialDate: _selectedDate,
-                      firstDate: DateTime(
-                        DateTime.now().year,
-                        DateTime.now().month,
-                        DateTime.now().day,
-                      ),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
-                      onDateChanged: (date) {
-                        setState(() {
-                          _selectedDate = date;
-                          _selectedTime = null;
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  const Text(
-                    'Horários Disponíveis',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (!hasAnyAvailable)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.orange.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Text(
-                          isClosedDay
-                              ? 'A barbearia está fechada neste dia. Selecione outra data.'
-                              : 'Nenhum horário disponível nesta data. Tente selecionar outro dia.',
-                          style: TextStyle(
-                            color: Colors.orange.shade900,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Data',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
                       ),
                     ),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: availableTimes.map((time) {
-                      final isUnavailable = unavailableSlots.contains(time);
-                      final isSelected =
-                          !isUnavailable && effectiveSelectedTime == time;
-                      return Material(
-                        color: isUnavailable
-                            ? Colors.grey[100]
-                            : isSelected
-                            ? AppColors.darkNavy
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          onTap: isUnavailable
-                              ? null
-                              : () {
-                                  setState(() {
-                                    _selectedTime = time;
-                                  });
-                                },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            width: 80,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isUnavailable
-                                    ? Colors.grey[200]!
-                                    : isSelected
-                                    ? AppColors.darkNavy
-                                    : Colors.grey[300]!,
-                              ),
+                    const SizedBox(height: 16),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: CalendarDatePicker(
+                        initialDate: _selectedDate,
+                        firstDate: DateTime(
+                          DateTime.now().year,
+                          DateTime.now().month,
+                          DateTime.now().day,
+                        ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                        onDateChanged: (date) {
+                          setState(() {
+                            _selectedDate = date;
+                            _selectedTime = null;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      'Horários Disponíveis',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (!hasAnyAvailable)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryOrange.withValues(
+                              alpha: 0.12,
                             ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              time,
-                              style: TextStyle(
-                                color: isUnavailable
-                                    ? Colors.grey[400]
-                                    : isSelected
-                                    ? Colors.white
-                                    : AppColors.darkNavy,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
-                                decoration: isUnavailable
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.primaryOrange.withValues(
+                                alpha: 0.35,
                               ),
                             ),
                           ),
+                          child: Text(
+                            isClosedDay
+                                ? 'A barbearia está fechada neste dia. Selecione outra data.'
+                                : 'Nenhum horário disponível nesta data. Tente selecionar outro dia.',
+                            style: TextStyle(
+                              color: palette.brandOrange,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
+                      ),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: availableTimes.map((time) {
+                        final isUnavailable = unavailableSlots.contains(time);
+                        final isSelected =
+                            !isUnavailable && effectiveSelectedTime == time;
+                        return Material(
+                          color: isUnavailable
+                              ? palette.surfaceElevated
+                              : isSelected
+                              ? AppColors.primaryOrange
+                              : palette.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          child: InkWell(
+                            onTap: isUnavailable
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _selectedTime = time;
+                                    });
+                                  },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              width: 80,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isUnavailable
+                                      ? palette.border.withValues(alpha: 0.6)
+                                      : isSelected
+                                      ? AppColors.primaryOrange
+                                      : palette.border,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                time,
+                                style: TextStyle(
+                                  color: isUnavailable
+                                      ? palette.textMuted
+                                      : isSelected
+                                      ? Colors.white
+                                      : palette.textPrimary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
+                                  decoration: isUnavailable
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
-                ),
-              ],
+              color: palette.surface,
+              border: Border(top: BorderSide(color: palette.border)),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -406,8 +409,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               child: ElevatedButton(
                 onPressed: effectiveSelectedTime == null ? null : _onNext,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  disabledBackgroundColor: Colors.grey[300],
+                  backgroundColor: AppColors.primaryOrange,
+                  disabledBackgroundColor: palette.border,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

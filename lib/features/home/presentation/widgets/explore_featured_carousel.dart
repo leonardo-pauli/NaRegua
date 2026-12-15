@@ -31,7 +31,7 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
       return const SizedBox.shrink();
     }
 
-    const primaryColor = AppColors.darkNavy;
+    final palette = context.palette;
     final activeIndex = _currentPage.clamp(0, featured.length - 1);
 
     return Column(
@@ -89,7 +89,7 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                               vertical: 12,
                             ),
                             decoration: const BoxDecoration(
-                              color: primaryColor,
+                              gradient: AppColors.orangeAccentGradient,
                               borderRadius: BorderRadius.only(
                                 topLeft: Radius.circular(16),
                                 bottomRight: Radius.circular(16),
@@ -123,19 +123,19 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                           : shop.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
+                        color: palette.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.location_on,
+                        Icon(
+                          Icons.location_on_rounded,
                           size: 14,
-                          color: Color(0xFF9CA3AF),
+                          color: palette.brandOrange,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -145,9 +145,9 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                                 : shop.address,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF9CA3AF),
+                              color: palette.textSecondary,
                             ),
                           ),
                         ),
@@ -157,16 +157,17 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.star,
-                          color: Color(0xFF9CA3AF),
-                          size: 14,
+                          Icons.star_rounded,
+                          color: Colors.amber,
+                          size: 15,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           shop.rating.toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF9CA3AF),
+                            fontWeight: FontWeight.bold,
+                            color: palette.textPrimary,
                           ),
                         ),
                       ],
@@ -190,7 +191,7 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                   width: selected ? 16 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: selected ? primaryColor : Colors.grey[300],
+                    color: selected ? palette.brandOrange : palette.border,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

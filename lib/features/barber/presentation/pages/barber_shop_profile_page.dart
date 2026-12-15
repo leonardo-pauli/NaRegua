@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -19,8 +20,10 @@ class BarberShopProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         foregroundColor: AppColors.white,
@@ -35,155 +38,158 @@ class BarberShopProfilePage extends StatelessWidget {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildCoverHeader(),
-            const SizedBox(height: 16),
-            _buildManagementSection(context),
-            const SizedBox(height: 16),
-            _buildInfoCard(
-              title: 'Informações Gerais',
-              children: [
-                _InfoRow(
-                  icon: Icons.storefront_outlined,
-                  label: 'Modelo',
-                  value: profile.operationModelLabel,
-                ),
-                if (profile.subtitle.isNotEmpty)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildCoverHeader(),
+              const SizedBox(height: 16),
+              _buildManagementSection(context),
+              const SizedBox(height: 16),
+              _buildInfoCard(
+                palette,
+                title: 'Informações Gerais',
+                children: [
                   _InfoRow(
-                    icon: Icons.auto_awesome_outlined,
-                    label: 'Slogan',
-                    value: profile.subtitle,
+                    icon: Icons.storefront_outlined,
+                    label: 'Modelo',
+                    value: profile.operationModelLabel,
                   ),
-                if (profile.aboutText.isNotEmpty)
-                  _InfoRow(
-                    icon: Icons.info_outline,
-                    label: 'Sobre',
-                    value: profile.aboutText,
-                  ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: profile.categories
-                      .map(
-                        (cat) => Chip(
-                          label: Text(
-                            cat,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.darkNavy,
+                  if (profile.subtitle.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.auto_awesome_outlined,
+                      label: 'Slogan',
+                      value: profile.subtitle,
+                    ),
+                  if (profile.aboutText.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.info_outline,
+                      label: 'Sobre',
+                      value: profile.aboutText,
+                    ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: profile.categories
+                        .map(
+                          (cat) => Chip(
+                            label: Text(
+                              cat,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: palette.textPrimary,
+                              ),
                             ),
+                            backgroundColor: palette.surfaceElevated,
+                            side: BorderSide.none,
                           ),
-                          backgroundColor: AppColors.inputFill,
-                          side: BorderSide.none,
-                        ),
-                      )
-                      .toList(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildInfoCard(
-              title: 'Endereço e Contato',
-              children: [
-                _InfoRow(
-                  icon: Icons.location_on_outlined,
-                  label: 'Endereço',
-                  value: profile.fullAddress,
-                ),
-                if (profile.cep.isNotEmpty)
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildInfoCard(
+                palette,
+                title: 'Endereço e Contato',
+                children: [
                   _InfoRow(
-                    icon: Icons.pin_drop_outlined,
-                    label: 'CEP',
-                    value: profile.cep,
+                    icon: Icons.location_on_outlined,
+                    label: 'Endereço',
+                    value: profile.fullAddress,
                   ),
-                _InfoRow(
-                  icon: Icons.phone_outlined,
-                  label: 'WhatsApp',
-                  value: profile.phoneNumber.isEmpty
-                      ? 'Não informado'
-                      : profile.phoneNumber,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildInfoCard(
-              title: 'Horários de Funcionamento',
-              children: DayWorkingHours.orderedDayKeys.map((key) {
-                final day = profile.workingHours[key];
-                final label = DayWorkingHours.dayLabels[key] ?? key;
-                final isOpen = day?.isOpen ?? false;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textDark,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        day?.formattedRange ?? 'Fechado',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: isOpen
-                              ? AppColors.darkNavy
-                              : AppColors.textGray,
-                        ),
-                      ),
-                    ],
+                  if (profile.cep.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.pin_drop_outlined,
+                      label: 'CEP',
+                      value: profile.cep,
+                    ),
+                  _InfoRow(
+                    icon: Icons.phone_outlined,
+                    label: 'WhatsApp',
+                    value: profile.phoneNumber.isEmpty
+                        ? 'Não informado'
+                        : profile.phoneNumber,
                   ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 24),
-            CustomButton(
-              text: 'Editar Dados da Barbearia',
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRouter.barberEditShop,
-                  arguments: profile,
-                );
-              },
-            ),
-            const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRouter.barberTour,
-                  arguments: {
-                    'userId': profile.ownerId,
-                    'shopName': profile.name,
-                    'isReplay': true,
-                  },
-                );
-              },
-              icon: const Icon(
-                Icons.menu_book_outlined,
-                size: 18,
-                color: AppColors.darkNavy,
+                ],
               ),
-              label: const Text(
-                'Rever guia do barbeiro',
-                style: TextStyle(
-                  color: AppColors.darkNavy,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(height: 16),
+              _buildInfoCard(
+                palette,
+                title: 'Horários de Funcionamento',
+                children: DayWorkingHours.orderedDayKeys.map((key) {
+                  final day = profile.workingHours[key];
+                  final label = DayWorkingHours.dayLabels[key] ?? key;
+                  final isOpen = day?.isOpen ?? false;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          day?.formattedRange ?? 'Fechado',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isOpen
+                                ? palette.brandOrange
+                                : palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 24),
+              CustomButton(
+                text: 'Editar Dados da Barbearia',
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRouter.barberEditShop,
+                    arguments: profile,
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRouter.barberTour,
+                    arguments: {
+                      'userId': profile.ownerId,
+                      'shopName': profile.name,
+                      'isReplay': true,
+                    },
+                  );
+                },
+                icon: Icon(
+                  Icons.menu_book_outlined,
+                  size: 18,
+                  color: palette.brandPurple,
+                ),
+                label: Text(
+                  'Rever guia do barbeiro',
+                  style: TextStyle(
+                    color: palette.brandPurple,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
@@ -376,26 +382,27 @@ class BarberShopProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoCard({
+  Widget _buildInfoCard(
+    AppPalette palette, {
     required String title,
     required List<Widget> children,
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -421,56 +428,61 @@ class _QuickManageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryOrange.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(icon, size: 20, color: AppColors.primaryOrange),
+    final palette = context.palette;
+
+    return BouncyTap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.border),
+          boxShadow: [
+            BoxShadow(
+              color: palette.cardShadow,
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textGray,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  child: Icon(icon, size: 20, color: palette.brandOrange),
                 ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: palette.textSecondary,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textGray),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
+            ),
+          ],
         ),
       ),
     );
@@ -490,12 +502,14 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.primaryOrange),
+          Icon(icon, size: 18, color: palette.brandOrange),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -503,17 +517,17 @@ class _InfoRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.textDark,
+                    color: palette.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

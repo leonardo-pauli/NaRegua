@@ -53,9 +53,11 @@ class ShopShareHelper {
     final message = buildShareMessage(profile);
     final link = buildShopLink(profile.id);
 
+    final palette = context.palette;
+
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.white,
+      backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -71,42 +73,42 @@ class ShopShareHelper {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: palette.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Compartilhar Barbearia',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Divulgue seu link no WhatsApp ou na bio do Instagram para receber mais agendamentos.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textGray),
+                style: TextStyle(fontSize: 13, color: palette.textSecondary),
               ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.inputFill,
+                  color: palette.surfaceElevated,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   link,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
               ),
@@ -170,8 +172,8 @@ class ShopShareHelper {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.darkNavy,
-                    side: const BorderSide(color: AppColors.darkNavy),
+                    foregroundColor: palette.brandPurple,
+                    side: BorderSide(color: palette.brandPurple),
                     minimumSize: const Size(double.infinity, 48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

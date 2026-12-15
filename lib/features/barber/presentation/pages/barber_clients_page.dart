@@ -89,7 +89,7 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
     final savedNote = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -109,8 +109,10 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
         backgroundColor: AppColors.darkNavy,
         foregroundColor: AppColors.white,
@@ -208,20 +210,25 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                         const SizedBox(height: 14),
                         TextField(
                           controller: _searchController,
+                          style: TextStyle(color: palette.textPrimary),
                           decoration: InputDecoration(
                             hintText: 'Buscar por nome, telefone ou anotação...',
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.search_rounded,
-                              color: AppColors.textGray,
+                              color: palette.textSecondary,
                             ),
                             suffixIcon: _query.isNotEmpty
                                 ? IconButton(
                                     onPressed: () => _searchController.clear(),
-                                    icon: const Icon(Icons.close, size: 18),
+                                    icon: Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: palette.textSecondary,
+                                    ),
                                   )
                                 : null,
                             filled: true,
-                            fillColor: AppColors.white,
+                            fillColor: palette.surface,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12,
@@ -229,13 +236,13 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide(
-                                color: Colors.grey.shade200,
+                                color: palette.border,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide(
-                                color: Colors.grey.shade200,
+                                color: palette.border,
                               ),
                             ),
                           ),
@@ -249,16 +256,16 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                               child: ChoiceChip(
                                 label: Text(option.label),
                                 selected: selected,
-                                selectedColor: AppColors.darkNavy,
+                                selectedColor: AppColors.primaryOrange,
                                 labelStyle: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: selected
                                       ? AppColors.white
-                                      : AppColors.darkNavy,
+                                      : palette.textPrimary,
                                 ),
-                                backgroundColor: AppColors.white,
-                                side: BorderSide(color: Colors.grey.shade300),
+                                backgroundColor: palette.surface,
+                                side: BorderSide(color: palette.border),
                                 onSelected: (_) =>
                                     setState(() => _sort = option),
                               ),
@@ -289,10 +296,10 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                                           ? 'Nenhum cliente registrado ainda'
                                           : 'Nenhum cliente encontrado para "$_query"',
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.darkNavy,
+                                        color: palette.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -301,9 +308,9 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                                           ? 'Os clientes aparecerão aqui automaticamente conforme fizerem agendamentos.'
                                           : 'Tente buscar por outro nome ou limpe o filtro.',
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
-                                        color: AppColors.textGray,
+                                        color: palette.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -361,31 +368,33 @@ class _HeaderMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.primaryOrange),
+          Icon(icon, size: 18, color: palette.brandOrange),
           const SizedBox(height: 6),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: AppColors.textGray),
+            style: TextStyle(fontSize: 11, color: palette.textSecondary),
           ),
         ],
       ),
@@ -406,8 +415,10 @@ class _ClientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
-      color: AppColors.white,
+      color: palette.surface,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -416,7 +427,7 @@ class _ClientCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: palette.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,12 +436,12 @@ class _ClientCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: AppColors.darkNavy.withValues(alpha: 0.1),
+                    backgroundColor: palette.brandPurple.withValues(alpha: 0.16),
                     child: Text(
                       client.initials,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.brandPurple,
                       ),
                     ),
                   ),
@@ -446,10 +457,10 @@ class _ClientCard extends StatelessWidget {
                                 client.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.darkNavy,
+                                  color: palette.textPrimary,
                                 ),
                               ),
                             ),
@@ -462,15 +473,15 @@ class _ClientCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.primaryOrange
-                                      .withValues(alpha: 0.14),
+                                      .withValues(alpha: 0.16),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'VIP',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryOrange,
+                                    color: palette.brandOrange,
                                   ),
                                 ),
                               ),
@@ -480,19 +491,19 @@ class _ClientCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${client.totalVisits} ${client.totalVisits == 1 ? 'visita' : 'visitas'} • ${client.formattedTotalSpent}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
+                            color: palette.textPrimary,
                           ),
                         ),
                         Text(
                           'Último: ${client.lastServiceSummary} (${client.formattedLastVisit})',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -502,9 +513,9 @@ class _ClientCard extends StatelessWidget {
                     IconButton(
                       tooltip: 'WhatsApp',
                       onPressed: onWhatsApp,
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.chat_rounded,
-                        color: Colors.green.shade700,
+                        color: Color(0xFF25D366),
                         size: 22,
                       ),
                     ),
@@ -519,7 +530,7 @@ class _ClientCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.inputFill,
+                    color: palette.surfaceElevated,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -535,9 +546,9 @@ class _ClientCard extends StatelessWidget {
                           client.note,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                       ),
@@ -583,6 +594,7 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final client = widget.client;
     return Padding(
       padding: EdgeInsets.only(
@@ -600,7 +612,7 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: palette.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -610,14 +622,13 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor:
-                        AppColors.darkNavy.withValues(alpha: 0.1),
+                    backgroundColor: palette.brandPurple.withValues(alpha: 0.16),
                     child: Text(
                       client.initials,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
-                        color: AppColors.darkNavy,
+                        color: palette.brandPurple,
                       ),
                     ),
                   ),
@@ -631,10 +642,10 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                             Flexible(
                               child: Text(
                                 client.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.darkNavy,
+                                  color: palette.textPrimary,
                                 ),
                               ),
                             ),
@@ -647,15 +658,15 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.primaryOrange
-                                      .withValues(alpha: 0.14),
+                                      .withValues(alpha: 0.16),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'VIP',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryOrange,
+                                    color: palette.brandOrange,
                                   ),
                                 ),
                               ),
@@ -667,9 +678,9 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                           client.phone.isNotEmpty
                               ? client.phone
                               : 'Telefone não informado',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -686,9 +697,9 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                               'Olá ${client.name}! Aqui é da ${widget.shopName}.',
                         );
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.chat_rounded,
-                        color: Colors.green.shade700,
+                        color: Color(0xFF25D366),
                       ),
                     ),
                 ],
@@ -719,12 +730,12 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                 ],
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Anotações internas do barbeiro',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -732,11 +743,12 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                 controller: _noteController,
                 maxLines: 3,
                 maxLength: 240,
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText:
                       'Ex: Prefere degradê navalhado na 0, barba alinhada...',
                   filled: true,
-                  fillColor: AppColors.inputFill,
+                  fillColor: palette.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -751,10 +763,10 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
               const SizedBox(height: 20),
               Text(
                 'Histórico (${client.appointments.length})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -777,10 +789,12 @@ class _DetailStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.inputFill,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -789,16 +803,16 @@ class _DetailStatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: AppColors.textGray),
+            style: TextStyle(fontSize: 11, color: palette.textSecondary),
           ),
         ],
       ),
@@ -813,14 +827,15 @@ class _AppointmentHistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final isCancelled = appointment.status == BookingStatus.cancelled;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -835,7 +850,8 @@ class _AppointmentHistoryTile extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    color: isCancelled ? AppColors.textGray : AppColors.darkNavy,
+                    color:
+                        isCancelled ? palette.textMuted : palette.textPrimary,
                     decoration:
                         isCancelled ? TextDecoration.lineThrough : null,
                   ),
@@ -843,9 +859,9 @@ class _AppointmentHistoryTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${appointment.formattedDate} às ${appointment.scheduledTime} • ${appointment.status.label}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
               ],
@@ -856,7 +872,7 @@ class _AppointmentHistoryTile extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 13,
-              color: isCancelled ? AppColors.textGray : AppColors.darkNavy,
+              color: isCancelled ? palette.textMuted : palette.brandOrange,
             ),
           ),
         ],

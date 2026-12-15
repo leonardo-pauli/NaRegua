@@ -103,11 +103,12 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
   }
 
   Future<void> _showSourceSheet() async {
+    final palette = context.palette;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => Material(
-        color: AppColors.white,
+        color: palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(
@@ -118,24 +119,30 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.photo_library_outlined,
-                    color: AppColors.darkNavy,
+                    color: palette.brandOrange,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Escolher da galeria',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                    ),
                   ),
                   onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.camera_alt_outlined,
-                    color: AppColors.darkNavy,
+                    color: palette.brandOrange,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Tirar foto com a câmera',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                    ),
                   ),
                   onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
                 ),
@@ -153,6 +160,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final imageUrl = widget.controller.text.trim();
     final hasImage = imageUrl.isNotEmpty;
 
@@ -161,10 +169,10 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textDark,
+            color: palette.textPrimary,
           ),
         ),
         if ((widget.helperText ?? '').trim().isNotEmpty) ...[
@@ -180,9 +188,9 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
               Expanded(
                 child: Text(
                   widget.helperText!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
               ),
@@ -192,7 +200,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildPreview(imageUrl, hasImage),
+            _buildPreview(palette, imageUrl, hasImage),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -218,8 +226,8 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.darkNavy,
-                        side: const BorderSide(color: AppColors.darkNavy),
+                        foregroundColor: palette.brandPurple,
+                        side: BorderSide(color: palette.brandPurple),
                         minimumSize: const Size(0, 44),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -236,12 +244,12 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
                       icon: Icon(
                         Icons.delete_outline,
                         size: 16,
-                        color: Colors.red.shade600,
+                        color: Colors.red.shade400,
                       ),
                       label: Text(
                         'Remover foto',
                         style: TextStyle(
-                          color: Colors.red.shade600,
+                          color: Colors.red.shade400,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -261,14 +269,14 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
     );
   }
 
-  Widget _buildPreview(String imageUrl, bool hasImage) {
+  Widget _buildPreview(AppPalette palette, String imageUrl, bool hasImage) {
     final child = hasImage
         ? AppNetworkImage(
             imageUrl: imageUrl,
             fit: BoxFit.cover,
-            errorWidget: (_, _, _) => const Icon(
+            errorWidget: (_, _, _) => Icon(
               Icons.broken_image_outlined,
-              color: AppColors.textGray,
+              color: palette.textMuted,
             ),
           )
         : const Icon(
@@ -282,7 +290,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
         child: Container(
           width: 72,
           height: 72,
-          color: AppColors.inputFill,
+          color: palette.surfaceElevated,
           child: child,
         ),
       );
@@ -293,7 +301,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
       child: Container(
         width: 96,
         height: 72,
-        color: AppColors.inputFill,
+        color: palette.surfaceElevated,
         child: child,
       ),
     );

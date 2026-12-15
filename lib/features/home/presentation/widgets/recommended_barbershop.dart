@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:flutter/material.dart';
 
 class RecommendedBarbershop extends StatelessWidget {
   final BarberShop shop;
@@ -10,49 +12,63 @@ class RecommendedBarbershop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF322C5C);
+    final palette = context.palette;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Mais Recomendadas',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF111827),
+            color: palette.textPrimary,
           ),
         ),
-        const SizedBox(height: 16),
-        GestureDetector(
+        const SizedBox(height: 14),
+        BouncyTap(
           onTap: () {
             Navigator.pushNamed(context, '/barber_detail', arguments: shop);
           },
           child: Container(
             width: double.infinity,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: palette.border),
+              boxShadow: [
+                if (!context.isDarkMode)
+                  BoxShadow(
+                    color: palette.cardShadow,
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Stack(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(19),
+                      ),
                       child: shop.imageUrl.trim().isNotEmpty
                           ? AppNetworkImage(
                               imageUrl: shop.imageUrl,
-                              height: 180,
+                              height: 176,
                               width: double.infinity,
                               fit: BoxFit.cover,
                               errorWidget: (_, _, _) =>
                                   const ShopCoverPlaceholder(
-                                    height: 180,
+                                    height: 176,
                                     width: double.infinity,
                                     iconSize: 48,
                                   ),
                             )
                           : const ShopCoverPlaceholder(
-                              height: 180,
+                              height: 176,
                               width: double.infinity,
                               iconSize: 48,
                             ),
@@ -60,99 +76,92 @@ class RecommendedBarbershop extends StatelessWidget {
                     Positioned(
                       bottom: 0,
                       right: 0,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.pushNamed(
-                              context,
-                              '/barber_detail',
-                              arguments: shop,
-                            );
-                          },
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(16),
-                            bottomRight: Radius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        decoration: const BoxDecoration(
+                          gradient: AppColors.orangeAccentGradient,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(18),
                           ),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 16,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: primaryColor,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                bottomRight: Radius.circular(16),
+                        ),
+                        child: const Row(
+                          children: [
+                            Text(
+                              'Agendar',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            child: const Row(
-                              children: [
-                                Text(
-                                  'Agendar',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ],
+                            SizedBox(width: 8),
+                            Icon(
+                              Icons.calendar_month_rounded,
+                              color: Colors.white,
+                              size: 16,
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  '${shop.name} - ${shop.subtitle}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on,
-                      size: 14,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        shop.address,
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${shop.name} - ${shop.subtitle}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF9CA3AF),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: palette.textPrimary,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.star, color: Color(0xFF9CA3AF), size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      shop.rating.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF9CA3AF),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_rounded,
+                            size: 14,
+                            color: palette.brandOrange,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              shop.address,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Colors.amber,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            shop.rating.toStringAsFixed(1),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

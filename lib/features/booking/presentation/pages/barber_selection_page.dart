@@ -65,23 +65,24 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final team = _resolveShop(context).team;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Escolha o Profissional',
               style: TextStyle(
-                color: Colors.black,
+                color: palette.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -89,7 +90,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
             Text(
               'Passo 2 de 4',
               style: TextStyle(
-                color: Colors.grey[500],
+                color: palette.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.normal,
               ),
@@ -104,12 +105,12 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
             child: Material(
               color: _anyBarber
-                  ? AppColors.darkNavy.withValues(alpha: 0.05)
-                  : Colors.white,
+                  ? palette.brandPurple.withValues(alpha: 0.12)
+                  : palette.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: _anyBarber ? AppColors.darkNavy : Colors.grey[200]!,
+                  color: _anyBarber ? palette.brandOrange : palette.border,
                   width: _anyBarber ? 2 : 1,
                 ),
               ),
@@ -127,12 +128,12 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: AppColors.darkNavy.withValues(
-                          alpha: 0.1,
+                        backgroundColor: AppColors.primaryOrange.withValues(
+                          alpha: 0.14,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.bolt,
-                          color: AppColors.darkNavy,
+                          color: palette.brandOrange,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -140,19 +141,19 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Sem preferência',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
-                                color: AppColors.darkNavy,
+                                color: palette.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Primeiro profissional disponível no horário',
                               style: TextStyle(
-                                color: Colors.grey[600],
+                                color: palette.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -164,8 +165,8 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
                         color: _anyBarber
-                            ? AppColors.darkNavy
-                            : Colors.grey[400],
+                            ? palette.brandOrange
+                            : palette.textMuted,
                       ),
                     ],
                   ),
@@ -179,128 +180,125 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
               child: GridView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.8,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-              ),
-              itemCount: team.length,
-              itemBuilder: (context, index) {
-                final member = team[index];
-                final isSelected = !_anyBarber && _selectedBarber?.id == member.id;
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.8,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: team.length,
+                itemBuilder: (context, index) {
+                  final member = team[index];
+                  final isSelected =
+                      !_anyBarber && _selectedBarber?.id == member.id;
 
-                return Material(
-                  color: isSelected
-                      ? AppColors.darkNavy.withValues(alpha: 0.05)
-                      : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: isSelected
-                          ? AppColors.darkNavy
-                          : Colors.grey[200]!,
-                      width: isSelected ? 2 : 1,
-                    ),
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        _anyBarber = false;
-                        _selectedBarber = member;
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 36,
-                            backgroundColor: AppColors.scaffoldBg,
-                            backgroundImage: AppImageHelper.imageProvider(
-                              member.imageUrl,
-                            ),
-                            onBackgroundImageError:
-                                AppImageHelper.imageProvider(member.imageUrl) !=
-                                        null
-                                    ? (_, _) {}
-                                    : null,
-                            child: AppImageHelper.imageProvider(
-                                      member.imageUrl,
-                                    ) ==
-                                    null
-                                ? const Icon(
-                                    Icons.person,
-                                    size: 36,
-                                    color: AppColors.textLightGray,
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            member.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: AppColors.darkNavy,
-                            ),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            member.role,
-                            style: TextStyle(
-                              color: Colors.grey[500],
-                              fontSize: 12,
-                            ),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.star,
-                                color: Colors.amber,
-                                size: 14,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                member.rating.toStringAsFixed(1),
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                  return Material(
+                    color: isSelected
+                        ? palette.brandPurple.withValues(alpha: 0.12)
+                        : palette.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isSelected
+                            ? palette.brandOrange
+                            : palette.border,
+                        width: isSelected ? 2 : 1,
                       ),
                     ),
-                  ),
-                );
-              },
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          _anyBarber = false;
+                          _selectedBarber = member;
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircleAvatar(
+                              radius: 36,
+                              backgroundColor: palette.surfaceElevated,
+                              backgroundImage: AppImageHelper.imageProvider(
+                                member.imageUrl,
+                              ),
+                              onBackgroundImageError:
+                                  AppImageHelper.imageProvider(
+                                            member.imageUrl,
+                                          ) !=
+                                          null
+                                      ? (_, _) {}
+                                      : null,
+                              child: AppImageHelper.imageProvider(
+                                        member.imageUrl,
+                                      ) ==
+                                      null
+                                  ? Icon(
+                                      Icons.person,
+                                      size: 36,
+                                      color: palette.textMuted,
+                                    )
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              member.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: palette.textPrimary,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              member.role,
+                              style: TextStyle(
+                                color: palette.textSecondary,
+                                fontSize: 12,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.star,
+                                  color: Colors.amber,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  member.rating.toStringAsFixed(1),
+                                  style: TextStyle(
+                                    color: palette.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
-                ),
-              ],
+              color: palette.surface,
+              border: Border(top: BorderSide(color: palette.border)),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -308,8 +306,8 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
               child: ElevatedButton(
                 onPressed: !_canContinue ? null : _onNext,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  disabledBackgroundColor: Colors.grey[300],
+                  backgroundColor: AppColors.primaryOrange,
+                  disabledBackgroundColor: palette.border,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

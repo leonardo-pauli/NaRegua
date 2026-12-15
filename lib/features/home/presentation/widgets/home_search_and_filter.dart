@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
 
@@ -43,7 +45,7 @@ class _HomeSearchAndFilterState extends State<HomeSearchAndFilter> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF322C5C);
+    final palette = context.palette;
 
     return Row(
       children: [
@@ -51,8 +53,17 @@ class _HomeSearchAndFilterState extends State<HomeSearchAndFilter> {
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: palette.border),
+              boxShadow: [
+                if (!context.isDarkMode)
+                  BoxShadow(
+                    color: palette.cardShadow,
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+              ],
             ),
             child: TextField(
               controller: _controller,
@@ -60,28 +71,46 @@ class _HomeSearchAndFilterState extends State<HomeSearchAndFilter> {
               onTapOutside: (event) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
               textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
+              style: TextStyle(color: palette.textPrimary, fontSize: 14),
+              decoration: InputDecoration(
+                filled: false,
                 hintText: 'Buscar barbeiros, serviços...',
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
+                hintStyle: TextStyle(color: palette.textMuted, fontSize: 14),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: palette.brandOrange,
+                ),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 16),
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 16),
-        Material(
-          color: primaryColor,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: _openFilter,
-            borderRadius: BorderRadius.circular(12),
-            child: const SizedBox(
-              height: 52,
-              width: 52,
-              child: Icon(Icons.tune, color: Colors.white),
+        const SizedBox(width: 12),
+        BouncyTap(
+          onTap: _openFilter,
+          child: Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              gradient: context.isDarkMode
+                  ? AppColors.orangeAccentGradient
+                  : AppColors.purpleHeaderGradient,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: (context.isDarkMode
+                          ? AppColors.primaryOrange
+                          : AppColors.darkNavy)
+                      .withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
+            child: const Icon(Icons.tune_rounded, color: Colors.white),
           ),
         ),
       ],

@@ -69,23 +69,24 @@ class BookingDetailsPage extends StatelessWidget {
     return ValueListenableBuilder<List<BookingEntity>>(
       valueListenable: bookingStore,
       builder: (context, bookings, _) {
+        final palette = context.palette;
         final currentBooking = _resolveBooking(bookings);
         final date = currentBooking.selectedDate!;
         final time = currentBooking.selectedTime!;
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: palette.scaffold,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
+              icon: Icon(Icons.arrow_back, color: palette.textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text(
+            title: Text(
               'Detalhes do Agendamento',
               style: TextStyle(
-                color: Colors.black,
+                color: palette.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -105,7 +106,7 @@ class BookingDetailsPage extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 40,
-                          backgroundColor: AppColors.scaffoldBg,
+                          backgroundColor: palette.surfaceElevated,
                           backgroundImage: AppImageHelper.imageProvider(
                             currentBooking.barberShop.imageUrl,
                           ),
@@ -130,10 +131,10 @@ class BookingDetailsPage extends StatelessWidget {
                         const SizedBox(height: 16),
                         Text(
                           currentBooking.barberShop.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -142,7 +143,7 @@ class BookingDetailsPage extends StatelessWidget {
                           currentBooking.barberShop.address,
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey[600],
+                            color: palette.textSecondary,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -167,8 +168,8 @@ class BookingDetailsPage extends StatelessWidget {
                                 ),
                                 label: const Text('Abrir Mapa'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.darkNavy,
-                                  side: BorderSide(color: Colors.grey[300]!),
+                                  foregroundColor: palette.textPrimary,
+                                  side: BorderSide(color: palette.border),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 12,
                                   ),
@@ -196,8 +197,8 @@ class BookingDetailsPage extends StatelessWidget {
                                 ),
                                 label: const Text('WhatsApp'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.darkNavy,
-                                  side: BorderSide(color: Colors.grey[300]!),
+                                  foregroundColor: palette.textPrimary,
+                                  side: BorderSide(color: palette.border),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 12,
                                   ),
@@ -213,25 +214,26 @@ class BookingDetailsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'Informações',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.darkNavy,
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
+                      color: palette.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey[200]!),
+                      border: Border.all(color: palette.border),
                     ),
                     child: Column(
                       children: [
                         _buildRow(
+                          palette,
                           currentBooking.selectedServices.length > 1
                               ? 'Serviços'
                               : 'Serviço',
@@ -239,38 +241,46 @@ class BookingDetailsPage extends StatelessWidget {
                         ),
                         const Divider(height: 24),
                         _buildRow(
+                          palette,
                           'Duração',
                           currentBooking.formattedTotalDuration,
                         ),
                         if (!currentBooking.barberShop.isSoloBarber) ...[
                           const Divider(height: 24),
                           _buildRow(
+                            palette,
                             'Profissional',
                             currentBooking.professionalLabel,
                           ),
                         ],
                         const Divider(height: 24),
                         _buildRow(
+                          palette,
                           'Data',
                           '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
                         ),
                         const Divider(height: 24),
-                        _buildRow('Horário', time),
+                        _buildRow(palette, 'Horário', time),
                         if (currentBooking.notes != null &&
                             currentBooking.notes!.isNotEmpty) ...[
                           const Divider(height: 24),
-                          _buildRow('Observações', currentBooking.notes!),
+                          _buildRow(
+                            palette,
+                            'Observações',
+                            currentBooking.notes!,
+                          ),
                         ],
                         const Divider(height: 24),
                         _buildRow(
+                          palette,
                           'Status',
                           currentBooking.status.label,
                           valueColor:
                               currentBooking.status == BookingStatus.cancelled
-                              ? Colors.red
+                              ? Colors.red.shade400
                               : currentBooking.status == BookingStatus.noShow
-                              ? Colors.brown
-                              : Colors.green,
+                              ? Colors.amber.shade700
+                              : AppColors.success,
                         ),
                       ],
                     ),
@@ -305,7 +315,7 @@ class BookingDetailsPage extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.darkNavy,
+                          backgroundColor: AppColors.primaryOrange,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -335,8 +345,8 @@ class BookingDetailsPage extends StatelessWidget {
                                 currentBooking.canCancelWithPolicy(
                                   DateTime.now(),
                                 )
-                                ? Colors.red
-                                : Colors.grey.shade300,
+                                ? Colors.red.shade400
+                                : palette.border,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -351,8 +361,8 @@ class BookingDetailsPage extends StatelessWidget {
                                 currentBooking.canCancelWithPolicy(
                                   DateTime.now(),
                                 )
-                                ? Colors.red
-                                : Colors.grey,
+                                ? Colors.red.shade400
+                                : palette.textMuted,
                           ),
                         ),
                       ),
@@ -371,18 +381,20 @@ class BookingDetailsPage extends StatelessWidget {
     BuildContext context,
     BookingEntity currentBooking,
   ) {
+    final palette = context.palette;
     final minHours = currentBooking.barberShop.cancellationPolicyHours;
     if (minHours <= 0) return const SizedBox.shrink();
 
     final canCancel = currentBooking.canCancelWithPolicy(DateTime.now());
+    final accent = canCancel ? Colors.blue.shade400 : AppColors.primaryOrange;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: canCancel ? Colors.blue.shade50 : Colors.orange.shade50,
+        color: accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: canCancel ? Colors.blue.shade100 : Colors.orange.shade200,
+          color: accent.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
@@ -391,7 +403,7 @@ class BookingDetailsPage extends StatelessWidget {
           Icon(
             canCancel ? Icons.info_outline : Icons.lock_clock_outlined,
             size: 18,
-            color: canCancel ? Colors.blue.shade700 : Colors.orange.shade800,
+            color: accent,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -402,9 +414,7 @@ class BookingDetailsPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.35,
-                color: canCancel
-                    ? Colors.blue.shade900
-                    : Colors.orange.shade900,
+                color: palette.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -414,12 +424,20 @@ class BookingDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String label, String value, {Color? valueColor}) {
+  Widget _buildRow(
+    AppPalette palette,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+        Text(
+          label,
+          style: TextStyle(color: palette.textSecondary, fontSize: 14),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Text(
@@ -427,7 +445,7 @@ class BookingDetailsPage extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: valueColor ?? AppColors.darkNavy,
+              color: valueColor ?? palette.textPrimary,
               fontSize: 14,
             ),
           ),

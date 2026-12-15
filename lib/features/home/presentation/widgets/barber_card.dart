@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
+import 'package:flutter/material.dart';
 
 class BarberCard extends StatelessWidget {
   final BarberShop? barberShop;
@@ -24,7 +26,10 @@ class BarberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final palette = context.palette;
+    final isOpen = barberShop?.isCurrentlyOpen() ?? true;
+
+    return BouncyTap(
       onTap: () {
         Navigator.pushNamed(
           context,
@@ -32,118 +37,145 @@ class BarberCard extends StatelessWidget {
           arguments: barberShop,
         );
       },
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 80,
-              height: 80,
-              child: imageUrl.isNotEmpty
-                  ? AppNetworkImage(
-                      imageUrl: imageUrl,
-                      fit: BoxFit.cover,
-                      errorWidget: (context, url, error) =>
-                          const ShopCoverPlaceholder(
-                            width: 80,
-                            height: 80,
-                            iconSize: 32,
-                          ),
-                    )
-                  : const ShopCoverPlaceholder(
-                      width: 80,
-                      height: 80,
-                      iconSize: 32,
-                    ),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: palette.border),
+          boxShadow: [
+            if (!context.isDarkMode)
+              BoxShadow(
+                color: palette.cardShadow,
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 82,
+                height: 82,
+                child: imageUrl.isNotEmpty
+                    ? AppNetworkImage(
+                        imageUrl: imageUrl,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) =>
+                            const ShopCoverPlaceholder(
+                              width: 82,
+                              height: 82,
+                              iconSize: 32,
+                            ),
+                      )
+                    : const ShopCoverPlaceholder(
+                        width: 82,
+                        height: 82,
+                        iconSize: 32,
+                      ),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: palette.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on,
-                      size: 14,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        '$address ($distance)',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF9CA3AF),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: 14,
+                        color: palette.brandOrange,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.star, color: Color(0xFF9CA3AF), size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      rating.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF9CA3AF),
-                      ),
-                    ),
-                    if (barberShop != null) ...[
-                      const SizedBox(width: 10),
-                      Text(
-                        barberShop!.isCurrentlyOpen() ? 'Aberto' : 'Fechado',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: barberShop!.isCurrentlyOpen()
-                              ? const Color(0xFF10B981)
-                              : Colors.red[400],
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          '$address ($distance)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: palette.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (barberShop != null)
-            ValueListenableBuilder<Set<String>>(
-              valueListenable: favoritesStore,
-              builder: (context, _, _) {
-                final isFav = favoritesStore.isFavorite(barberShop!.id);
-                return IconButton(
-                  onPressed: () =>
-                      favoritesStore.toggleFavorite(barberShop!.id),
-                  icon: Icon(
-                    isFav ? Icons.favorite : Icons.favorite_border,
-                    color: isFav ? Colors.red : Colors.grey[400],
                   ),
-                  tooltip: isFav
-                      ? 'Remover dos favoritos'
-                      : 'Adicionar aos favoritos',
-                );
-              },
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        color: Colors.amber,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        rating.toStringAsFixed(1),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      if (barberShop != null) ...[
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isOpen
+                                ? const Color(0xFF10B981).withValues(alpha: 0.14)
+                                : Colors.red.withValues(alpha: 0.13),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            isOpen ? 'Aberto' : 'Fechado',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: isOpen
+                                  ? const Color(0xFF10B981)
+                                  : Colors.redAccent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-        ],
+            if (barberShop != null)
+              ValueListenableBuilder<Set<String>>(
+                valueListenable: favoritesStore,
+                builder: (context, _, _) {
+                  final isFav = favoritesStore.isFavorite(barberShop!.id);
+                  return AnimatedFavoriteHeart(
+                    isFavorite: isFav,
+                    onToggle: () =>
+                        favoritesStore.toggleFavorite(barberShop!.id),
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

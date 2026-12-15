@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -113,21 +114,21 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = AppColors.darkNavy;
+    final palette = context.palette;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: palette.scaffold,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: palette.scaffold,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Explorar Barbearias',
           style: TextStyle(
-            color: Colors.black,
+            color: palette.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -136,7 +137,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
         actions: [
           IconButton(
             tooltip: 'Ver no mapa',
-            icon: const Icon(Icons.map_outlined, color: AppColors.darkNavy),
+            icon: Icon(Icons.map_outlined, color: palette.brandPurple),
             onPressed: () {
               Navigator.pushNamed(context, AppRouter.barbersMap);
             },
@@ -162,18 +163,19 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                     ExploreFeaturedCarousel(shops: loadedShops),
                     const SizedBox(height: 24),
                   ],
-                  _buildSearchBar(context, primaryColor),
+                  _buildSearchBar(context),
                   const SizedBox(height: 20),
-                  _buildCategories(),
+                  _buildCategories(context),
                   const SizedBox(height: 20),
                   if (state is HomeBarbersLoading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primaryOrange,
-                        ),
-                      ),
+                    const Column(
+                      children: [
+                        AppShimmerCard(height: 112),
+                        SizedBox(height: 14),
+                        AppShimmerCard(height: 112),
+                        SizedBox(height: 14),
+                        AppShimmerCard(height: 112),
+                      ],
                     )
                   else if (state is HomeBarbersError)
                     Center(
@@ -184,7 +186,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                             Text(
                               state.message,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.darkNavy),
+                              style: TextStyle(color: palette.textPrimary),
                             ),
                             const SizedBox(height: 12),
                             OutlinedButton(
@@ -199,6 +201,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                     )
                   else
                     _buildBarbersList(
+                      context,
                       _filterShops(
                         state is HomeBarbersLoaded ? state.shops : const [],
                       ),
@@ -213,28 +216,32 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     );
   }
 
-  Widget _buildSearchBar(BuildContext context, Color primaryColor) {
+  Widget _buildSearchBar(BuildContext context) {
+    final palette = context.palette;
+
     return Row(
       children: [
         Expanded(
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: palette.border),
             ),
             child: TextField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               textInputAction: TextInputAction.search,
+              style: TextStyle(color: palette.textPrimary, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Buscar barbeiros, serviços...',
-                hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                hintStyle: TextStyle(color: palette.textMuted, fontSize: 14),
+                prefixIcon: Icon(Icons.search, color: palette.textSecondary),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close, color: Colors.grey),
+                        icon: Icon(Icons.close, color: palette.textSecondary),
                         onPressed: () {
                           setState(() {
                             _searchController.clear();
@@ -243,22 +250,32 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       )
                     : null,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 contentPadding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 14),
         Stack(
           children: [
-            GestureDetector(
+            BouncyTap(
               onTap: _openFilterOverlay,
               child: Container(
                 height: 52,
                 width: 52,
                 decoration: BoxDecoration(
-                  color: primaryColor,
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: AppColors.purpleHeaderGradient,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.darkNavy.withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: const Icon(Icons.tune, color: Colors.white),
               ),
@@ -282,39 +299,44 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     );
   }
 
-  Widget _buildCategories() {
+  Widget _buildCategories(BuildContext context) {
+    final palette = context.palette;
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: _categories.map((category) {
           final isSelected = _isChipSelected(category);
           return Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
+            padding: const EdgeInsets.only(right: 10),
+            child: BouncyTap(
               onTap: () => _onChipTapped(category),
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 8,
+                  vertical: 9,
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.darkNavy.withValues(alpha: 0.1)
-                      : Colors.transparent,
+                      ? palette.brandPurple.withValues(alpha: 0.14)
+                      : palette.surface,
                   border: Border.all(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[300]!,
-                    width: 1.5,
+                    color: isSelected ? palette.brandPurple : palette.border,
+                    width: 1.4,
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   category,
                   style: TextStyle(
-                    color: isSelected ? AppColors.darkNavy : Colors.grey[600],
+                    color: isSelected
+                        ? palette.brandPurple
+                        : palette.textSecondary,
                     fontWeight: isSelected
                         ? FontWeight.bold
-                        : FontWeight.normal,
-                    fontSize: 14,
+                        : FontWeight.w500,
+                    fontSize: 13.5,
                   ),
                 ),
               ),
@@ -325,34 +347,36 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
     );
   }
 
-  Widget _buildBarbersList(List<BarberShop> shops) {
+  Widget _buildBarbersList(BuildContext context, List<BarberShop> shops) {
+    final palette = context.palette;
+
     if (shops.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: Column(
             children: [
-              Icon(Icons.search_off, size: 48, color: Colors.grey[400]),
+              Icon(Icons.search_off, size: 48, color: palette.textMuted),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Nenhuma barbearia encontrada',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Tente ajustar os filtros ou a busca.',
-                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                style: TextStyle(color: palette.textSecondary, fontSize: 14),
               ),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: _clearAllFilters,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.darkNavy,
-                  side: const BorderSide(color: AppColors.darkNavy),
+                  foregroundColor: palette.brandPurple,
+                  side: BorderSide(color: palette.brandPurple),
                 ),
                 child: const Text('Limpar filtros'),
               ),
@@ -366,16 +390,19 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: shops.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 20),
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         final shop = shops[index];
-        return BarberCard(
-          barberShop: shop,
-          name: '${shop.name} - ${shop.subtitle}',
-          address: shop.address,
-          rating: shop.rating,
-          distance: shop.distance,
-          imageUrl: shop.imageUrl,
+        return FadeSlideIn(
+          delay: Duration(milliseconds: (index.clamp(0, 6)) * 45),
+          child: BarberCard(
+            barberShop: shop,
+            name: '${shop.name} - ${shop.subtitle}',
+            address: shop.address,
+            rating: shop.rating,
+            distance: shop.distance,
+            imageUrl: shop.imageUrl,
+          ),
         );
       },
     );

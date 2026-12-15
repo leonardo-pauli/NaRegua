@@ -95,19 +95,20 @@ class _SecurityViewState extends State<_SecurityView> {
         }
       },
       builder: (context, state) {
+        final palette = context.palette;
         final isLoading = state is AuthLoading;
 
         return Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
-            backgroundColor: AppColors.white,
+            backgroundColor: palette.scaffold,
             elevation: 0,
             centerTitle: false,
-            iconTheme: const IconThemeData(color: AppColors.darkNavy),
-            title: const Text(
+            iconTheme: IconThemeData(color: palette.textPrimary),
+            title: Text(
               'Segurança da Conta',
               style: TextStyle(
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -121,16 +122,16 @@ class _SecurityViewState extends State<_SecurityView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildSecurityBanner(hasEmail),
+                    _buildSecurityBanner(palette, hasEmail),
                     const SizedBox(height: 28),
                     CustomTextField(
                       label: 'Nova Senha',
                       hintText: 'Digite sua nova senha',
                       controller: _newPasswordController,
                       isPassword: true,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_outline,
-                        color: AppColors.darkNavy,
+                        color: palette.brandPurple,
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -148,9 +149,9 @@ class _SecurityViewState extends State<_SecurityView> {
                       hintText: 'Digite novamente a nova senha',
                       controller: _confirmPasswordController,
                       isPassword: true,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_reset_outlined,
-                        color: AppColors.darkNavy,
+                        color: palette.brandPurple,
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -173,15 +174,15 @@ class _SecurityViewState extends State<_SecurityView> {
                       Center(
                         child: TextButton.icon(
                           onPressed: isLoading ? null : _sendResetEmail,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.mail_outline,
-                            color: AppColors.primaryOrange,
+                            color: palette.brandOrange,
                             size: 20,
                           ),
-                          label: const Text(
+                          label: Text(
                             'Esqueci minha senha atual',
                             style: TextStyle(
-                              color: AppColors.primaryOrange,
+                              color: palette.brandOrange,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -198,13 +199,13 @@ class _SecurityViewState extends State<_SecurityView> {
     );
   }
 
-  Widget _buildSecurityBanner(bool hasEmail) {
+  Widget _buildSecurityBanner(AppPalette palette, bool hasEmail) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.scaffoldBg,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.inputBorder),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -225,12 +226,12 @@ class _SecurityViewState extends State<_SecurityView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Proteja sua conta',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.darkNavy,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -238,9 +239,9 @@ class _SecurityViewState extends State<_SecurityView> {
                   hasEmail
                       ? 'Cadastre uma nova senha com no mínimo 6 dígitos.'
                       : 'Sua conta utiliza autenticação por telefone.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textGray,
+                    color: palette.textSecondary,
                   ),
                 ),
               ],

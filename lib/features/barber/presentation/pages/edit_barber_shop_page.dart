@@ -182,10 +182,11 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
         }
       },
       builder: (context, state) {
+        final palette = context.palette;
         final isSaving = state is BarberShopLoaded && state.isSaving;
 
         return Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
             backgroundColor: AppColors.darkNavy,
             foregroundColor: AppColors.white,
@@ -249,12 +250,12 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           padding: EdgeInsets.symmetric(vertical: 28),
                           child: Divider(),
                         ),
-                        const Text(
+                        Text(
                           'Horários de funcionamento',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -267,20 +268,20 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           padding: EdgeInsets.symmetric(vertical: 28),
                           child: Divider(),
                         ),
-                        const Text(
+                        Text(
                           'Política de cancelamento',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Defina a antecedência mínima para o cliente cancelar pelo aplicativo.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -294,14 +295,14 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                             return ChoiceChip(
                               label: Text(label),
                               selected: selected,
-                              selectedColor: AppColors.darkNavy,
+                              selectedColor: AppColors.primaryOrange,
                               labelStyle: TextStyle(
                                 color: selected
                                     ? AppColors.white
-                                    : AppColors.darkNavy,
+                                    : palette.textPrimary,
                                 fontWeight: FontWeight.w600,
                               ),
-                              backgroundColor: AppColors.inputFill,
+                              backgroundColor: palette.surfaceElevated,
                               onSelected: (_) => setState(
                                 () => _cancellationPolicyHours = hours,
                               ),
@@ -312,20 +313,20 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           padding: EdgeInsets.symmetric(vertical: 28),
                           child: Divider(),
                         ),
-                        const Text(
+                        Text(
                           'Pagamento via Pix (opcional)',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.darkNavy,
+                            color: palette.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Cadastre sua chave Pix para liberar o Pix Copia e Cola aos clientes na confirmação do agendamento.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textGray,
+                            color: palette.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -357,8 +358,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
-                    border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                    color: palette.surface,
+                    border: Border(top: BorderSide(color: palette.border)),
                   ),
                   child: CustomButton(
                     text: isSaving ? 'Salvando...' : 'Salvar Alterações',

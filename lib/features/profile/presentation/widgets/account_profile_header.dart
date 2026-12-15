@@ -17,6 +17,7 @@ class AccountProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final imageProvider = AppImageHelper.imageProvider(user?.photoUrl);
     final hasPhoto = imageProvider != null;
 
@@ -34,10 +35,10 @@ class AccountProfileHeader extends StatelessWidget {
                     width: 96,
                     height: 96,
                     decoration: BoxDecoration(
-                      color: AppColors.scaffoldBg,
+                      color: palette.surfaceElevated,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primaryOrange.withAlpha(50),
+                        color: AppColors.primaryOrange.withAlpha(90),
                         width: 3,
                       ),
                       image: hasPhoto
@@ -48,10 +49,10 @@ class AccountProfileHeader extends StatelessWidget {
                           : null,
                     ),
                     child: !hasPhoto
-                        ? const Icon(
+                        ? Icon(
                             Icons.person,
                             size: 48,
-                            color: AppColors.textLightGray,
+                            color: palette.textMuted,
                           )
                         : null,
                   ),
@@ -100,9 +101,9 @@ class AccountProfileHeader extends StatelessWidget {
         if (onChangePhoto != null)
           Text(
             isUploadingPhoto ? 'Enviando foto...' : 'Toque para alterar a foto',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textGray,
+              color: palette.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),

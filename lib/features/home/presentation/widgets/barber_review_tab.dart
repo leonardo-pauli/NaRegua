@@ -66,7 +66,7 @@ class BarberReviewTab extends StatelessWidget {
     final replyText = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -130,35 +130,37 @@ class BarberReviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final avgRating = _effectiveRating;
     final count = _effectiveCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Avaliações',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.inputFill,
+            color: palette.surfaceElevated,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: palette.border),
           ),
           child: Row(
             children: [
               Text(
                 count > 0 ? avgRating.toStringAsFixed(1) : '0.0',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -173,7 +175,7 @@ class BarberReviewTab extends StatelessWidget {
                         : '$count ${count == 1 ? 'avaliação' : 'avaliações'}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: palette.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -189,7 +191,7 @@ class BarberReviewTab extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
                 'Seja o primeiro a avaliar após seu atendimento.',
-                style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                style: TextStyle(color: palette.textSecondary, fontSize: 13),
               ),
             ),
           )
@@ -205,6 +207,7 @@ class BarberReviewTab extends StatelessWidget {
   }
 
   Widget _buildReviewItem(BuildContext context, BarberReview review) {
+    final palette = context.palette;
     final imageProvider = AppImageHelper.imageProvider(review.authorImageUrl);
     final replies = review.allReplies;
 
@@ -213,12 +216,12 @@ class BarberReviewTab extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: AppColors.scaffoldBg,
+          backgroundColor: palette.surfaceElevated,
           backgroundImage: imageProvider,
           onBackgroundImageError:
               imageProvider != null ? (exception, stackTrace) {} : null,
           child: imageProvider == null
-              ? const Icon(Icons.person, size: 20, color: AppColors.textLightGray)
+              ? Icon(Icons.person, size: 20, color: palette.textMuted)
               : null,
         ),
         const SizedBox(width: 12),
@@ -233,9 +236,9 @@ class BarberReviewTab extends StatelessWidget {
                       review.authorName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                         fontSize: 15,
                       ),
                     ),
@@ -245,7 +248,7 @@ class BarberReviewTab extends StatelessWidget {
                   Text(
                     review.rating.toStringAsFixed(1),
                     style: TextStyle(
-                      color: Colors.grey[600],
+                      color: palette.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -257,7 +260,7 @@ class BarberReviewTab extends StatelessWidget {
                 Text(
                   review.comment,
                   style: TextStyle(
-                    color: Colors.grey[700],
+                    color: palette.textSecondary,
                     fontSize: 13.5,
                     height: 1.4,
                   ),
@@ -278,7 +281,7 @@ class BarberReviewTab extends StatelessWidget {
                       Icon(
                         Icons.reply_rounded,
                         size: 14,
-                        color: Colors.grey[600],
+                        color: palette.textSecondary,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -286,7 +289,7 @@ class BarberReviewTab extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.grey[600],
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -300,7 +303,7 @@ class BarberReviewTab extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(
                       left: BorderSide(
-                        color: Colors.grey.shade300,
+                        color: palette.border,
                         width: 1.5,
                       ),
                     ),
@@ -354,6 +357,7 @@ class _NestedReplyItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final avatarProvider = AppImageHelper.imageProvider(reply.authorImageUrl);
 
     return Padding(
@@ -366,15 +370,15 @@ class _NestedReplyItem extends StatelessWidget {
             child: Icon(
               Icons.subdirectory_arrow_right_rounded,
               size: 13,
-              color: Colors.grey[500],
+              color: palette.textMuted,
             ),
           ),
           const SizedBox(width: 4),
           CircleAvatar(
             radius: 11,
             backgroundColor: reply.isShopOwner
-                ? AppColors.darkNavy.withValues(alpha: 0.1)
-                : AppColors.scaffoldBg,
+                ? palette.brandPurple.withValues(alpha: 0.16)
+                : palette.surfaceElevated,
             backgroundImage: avatarProvider,
             onBackgroundImageError:
                 avatarProvider != null ? (_, _) {} : null,
@@ -385,8 +389,8 @@ class _NestedReplyItem extends StatelessWidget {
                         : Icons.person,
                     size: 12,
                     color: reply.isShopOwner
-                        ? AppColors.darkNavy
-                        : AppColors.textLightGray,
+                        ? palette.brandPurple
+                        : palette.textMuted,
                   )
                 : null,
           ),
@@ -402,10 +406,10 @@ class _NestedReplyItem extends StatelessWidget {
                         reply.authorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                     ),
@@ -417,15 +421,15 @@ class _NestedReplyItem extends StatelessWidget {
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryOrange.withValues(alpha: 0.14),
+                          color: AppColors.primaryOrange.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Barbearia',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryOrange,
+                            color: palette.brandOrange,
                           ),
                         ),
                       ),
@@ -437,7 +441,7 @@ class _NestedReplyItem extends StatelessWidget {
                   reply.text,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey[700],
+                    color: palette.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -470,6 +474,8 @@ class _CommentReplySheetState extends State<_CommentReplySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -486,7 +492,7 @@ class _CommentReplySheetState extends State<_CommentReplySheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: palette.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -494,10 +500,10 @@ class _CommentReplySheetState extends State<_CommentReplySheet> {
               const SizedBox(height: 16),
               Text(
                 'Responder a ${widget.authorName}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -506,10 +512,11 @@ class _CommentReplySheetState extends State<_CommentReplySheet> {
                 autofocus: true,
                 maxLines: 3,
                 maxLength: 240,
+                style: TextStyle(color: palette.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Escreva sua resposta...',
                   filled: true,
-                  fillColor: AppColors.inputFill,
+                  fillColor: palette.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,

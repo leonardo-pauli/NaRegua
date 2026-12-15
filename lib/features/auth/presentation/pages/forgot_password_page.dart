@@ -47,8 +47,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = context.isDarkMode;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is PasswordResetSent) {
@@ -62,14 +65,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           }
         },
         child: Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: palette.scaffold,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new,
-                color: AppColors.textDark,
+                color: palette.textPrimary,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -84,19 +87,19 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Esqueceu a senha?',
                       style: TextStyle(
-                        color: AppColors.darkNavy,
+                        color: palette.textPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Digite seu e-mail para receber o link\nde recuperação de senha',
                       style: TextStyle(
-                        color: AppColors.textGray,
+                        color: palette.textSecondary,
                         fontSize: 15,
                         height: 1.4,
                       ),
@@ -107,9 +110,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       hintText: 'seunome@email.com',
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.email_outlined,
-                        color: AppColors.darkNavy,
+                        color: palette.brandOrange,
                         size: 22,
                       ),
                       validator: (value) {

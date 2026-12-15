@@ -79,8 +79,10 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: palette.scaffold,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openManualAppointmentSheet(context),
         backgroundColor: AppColors.primaryOrange,
@@ -159,9 +161,9 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                       Text(
                         state.message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -193,7 +195,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           return Column(
             children: [
               Container(
-                color: AppColors.white,
+                color: palette.surface,
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
                 child: Column(
                   children: [
@@ -205,14 +207,14 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                           child: ChoiceChip(
                             label: Text(filter.label),
                             selected: selected,
-                            selectedColor: AppColors.darkNavy,
+                            selectedColor: AppColors.primaryOrange,
                             labelStyle: TextStyle(
                               color: selected
                                   ? AppColors.white
-                                  : AppColors.textDark,
+                                  : palette.textPrimary,
                               fontWeight: FontWeight.w600,
                             ),
-                            backgroundColor: AppColors.inputFill,
+                            backgroundColor: palette.surfaceElevated,
                             onSelected: (_) {
                               context.read<BarberAgendaBloc>().add(
                                 ChangeAgendaDateFilterEvent(filter),
@@ -226,7 +228,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.inputFill,
+                        color: palette.surfaceElevated,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -306,6 +308,8 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
   }
 
   Widget _buildEmptyState(AgendaDateFilter filter) {
+    final palette = context.palette;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -317,7 +321,7 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                   ? Icons.history_rounded
                   : Icons.event_available_rounded,
               size: 54,
-              color: Colors.grey.shade400,
+              color: palette.textMuted,
             ),
             const SizedBox(height: 14),
             Text(
@@ -325,17 +329,17 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                   ? 'Nenhum atendimento no histórico'
                   : 'Nenhum agendamento ativo (${filter.label.toLowerCase()})',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.darkNavy,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Assim que um cliente agendar pelo app, ele aparecerá aqui em tempo real.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textGray),
+              style: TextStyle(fontSize: 13, color: palette.textSecondary),
             ),
           ],
         ),
@@ -357,8 +361,10 @@ class _SegmentTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Material(
-      color: selected ? AppColors.white : Colors.transparent,
+      color: selected ? palette.surface : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -369,7 +375,7 @@ class _SegmentTab extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? AppColors.darkNavy : AppColors.textGray,
+                color: selected ? palette.textPrimary : palette.textSecondary,
                 fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13,
               ),

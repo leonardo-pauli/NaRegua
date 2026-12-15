@@ -110,11 +110,13 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildFormCard(double screenHeight) {
+    final palette = context.palette;
+
     return Container(
       constraints: BoxConstraints(minHeight: screenHeight * 0.65),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
         ),
@@ -209,7 +211,7 @@ class _LoginPageState extends State<LoginPage> {
                   child: Text(
                     'OU',
                     style: TextStyle(
-                      color: AppColors.textGray,
+                      color: palette.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -238,14 +240,14 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 Text(
                   'Ainda não tem conta? ',
-                  style: TextStyle(color: AppColors.textGray, fontSize: 14),
+                  style: TextStyle(color: palette.textSecondary, fontSize: 14),
                 ),
                 GestureDetector(
                   onTap: _navigateToRegister,
-                  child: const Text(
+                  child: Text(
                     'Cadastre-se',
                     style: TextStyle(
-                      color: AppColors.darkNavy,
+                      color: palette.brandOrange,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),

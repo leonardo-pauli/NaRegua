@@ -35,6 +35,7 @@ class ActiveBookingTabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final date = booking.selectedDate!;
     final monthName = _months[date.month - 1];
     final dayOfWeek = _daysOfWeek[date.weekday - 1];
@@ -45,6 +46,7 @@ class ActiveBookingTabContent extends StatelessWidget {
         _buildBarbershopCard(context),
         const SizedBox(height: 24),
         _buildInfoSection(
+          palette,
           icon: Icons.calendar_month,
           title: 'Data & Horário',
           content:
@@ -52,6 +54,7 @@ class ActiveBookingTabContent extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _buildInfoSection(
+          palette,
           icon: Icons.content_cut,
           title: booking.selectedServices.length > 1
               ? 'Serviços selecionados'
@@ -64,6 +67,7 @@ class ActiveBookingTabContent extends StatelessWidget {
         const SizedBox(height: 20),
         if (booking.selectedBarber != null)
           _buildInfoSection(
+            palette,
             icon: Icons.person,
             title: 'Profissional',
             image: booking.selectedBarber!.imageUrl,
@@ -72,6 +76,7 @@ class ActiveBookingTabContent extends StatelessWidget {
           )
         else if (booking.anyBarber)
           _buildInfoSection(
+            palette,
             icon: Icons.person,
             title: 'Profissional',
             content: 'Primeiro profissional disponível',
@@ -79,6 +84,7 @@ class ActiveBookingTabContent extends StatelessWidget {
         if (booking.notes != null && booking.notes!.isNotEmpty) ...[
           const SizedBox(height: 20),
           _buildInfoSection(
+            palette,
             icon: Icons.notes,
             title: 'Observações',
             content: booking.notes!,
@@ -89,19 +95,21 @@ class ActiveBookingTabContent extends StatelessWidget {
   }
 
   Widget _buildBarbershopCard(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: palette.cardShadow,
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: const Color(0xFFF3F4F6)),
+        border: Border.all(color: palette.border),
       ),
       child: Column(
         children: [
@@ -125,7 +133,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                     : Container(
                         width: 64,
                         height: 64,
-                        color: Colors.grey[200],
+                        color: palette.surfaceElevated,
                         child: const Icon(
                           Icons.storefront,
                           size: 32,
@@ -140,10 +148,10 @@ class ActiveBookingTabContent extends StatelessWidget {
                   children: [
                     Text(
                       booking.barberShop.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
+                        color: palette.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -151,18 +159,18 @@ class ActiveBookingTabContent extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on,
                           size: 14,
-                          color: Color(0xFF9CA3AF),
+                          color: palette.textMuted,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             '${booking.barberShop.address} (${booking.barberShop.distance})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF9CA3AF),
+                              color: palette.textSecondary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -176,14 +184,14 @@ class ActiveBookingTabContent extends StatelessWidget {
                         const Icon(
                           Icons.star,
                           size: 14,
-                          color: Color(0xFF6B7280),
+                          color: Colors.amber,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '${booking.barberShop.rating.toStringAsFixed(1)} (${booking.barberShop.reviewsCount})',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF6B7280),
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -194,7 +202,7 @@ class ActiveBookingTabContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: Color(0xFFE5E7EB), height: 1),
+          Divider(color: palette.divider, height: 1),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -210,7 +218,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                   );
                 },
                 Colors.green,
-                const Color(0xFF6B7280),
+                palette.textSecondary,
               ),
               const SizedBox(width: 20),
               _buildActionButton(
@@ -229,7 +237,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                   );
                 },
                 const Color(0xFF25D366),
-                const Color(0xFF6B7280),
+                palette.textSecondary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -238,8 +246,8 @@ class ActiveBookingTabContent extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: onReschedule,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.darkNavy,
-                      side: const BorderSide(color: AppColors.darkNavy),
+                      foregroundColor: palette.brandPurple,
+                      side: BorderSide(color: palette.brandPurple),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -266,7 +274,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onCancel,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
+                      backgroundColor: AppColors.primaryOrange,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -321,7 +329,8 @@ class ActiveBookingTabContent extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoSection({
+  Widget _buildInfoSection(
+    AppPalette palette, {
     required IconData icon,
     required String title,
     String? image,
@@ -333,14 +342,14 @@ class ActiveBookingTabContent extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, color: const Color(0xFF111827), size: 18),
+            Icon(icon, color: palette.brandOrange, size: 18),
             const SizedBox(width: 8),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF111827),
+                color: palette.textPrimary,
               ),
             ),
           ],
@@ -365,7 +374,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                     : Container(
                         width: 48,
                         height: 48,
-                        color: Colors.grey[200],
+                        color: palette.surfaceElevated,
                         child: Icon(
                           icon,
                           size: 24,
@@ -380,19 +389,19 @@ class ActiveBookingTabContent extends StatelessWidget {
                   children: [
                     Text(
                       content,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF111827),
+                        color: palette.textPrimary,
                       ),
                     ),
                     if (subcontent != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         subcontent,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF6B7280),
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -404,7 +413,7 @@ class ActiveBookingTabContent extends StatelessWidget {
         else
           Text(
             content,
-            style: const TextStyle(fontSize: 15, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 15, color: palette.textSecondary),
           ),
       ],
     );

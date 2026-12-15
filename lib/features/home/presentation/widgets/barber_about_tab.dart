@@ -11,13 +11,15 @@ class BarberAboutTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
           text: TextSpan(
-            style: const TextStyle(
-              color: Color(0xFF4B5563),
+            style: TextStyle(
+              color: palette.textSecondary,
               height: 1.5,
               fontSize: 14,
             ),
@@ -28,10 +30,10 @@ class BarberAboutTab extends StatelessWidget {
                     : barberShop.aboutText,
               ),
               if (barberShop.aboutText.length > 100)
-                const TextSpan(
+                TextSpan(
                   text: 'Ler mais',
                   style: TextStyle(
-                    color: AppColors.darkNavy,
+                    color: palette.brandPurple,
                     fontWeight: FontWeight.bold,
                     decoration: TextDecoration.underline,
                   ),
@@ -40,23 +42,23 @@ class BarberAboutTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const Text(
+        Text(
           'Horário de Funcionamento',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.darkNavy,
+            color: palette.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Segunda - Sexta', style: TextStyle(color: Colors.grey[500])),
+            Text('Segunda - Sexta', style: TextStyle(color: palette.textSecondary)),
             Text(
               barberShop.weekdayHours,
-              style: const TextStyle(
-                color: AppColors.darkNavy,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -66,11 +68,11 @@ class BarberAboutTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Sábado - Domingo', style: TextStyle(color: Colors.grey[500])),
+            Text('Sábado - Domingo', style: TextStyle(color: palette.textSecondary)),
             Text(
               barberShop.weekendHours,
-              style: const TextStyle(
-                color: AppColors.darkNavy,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -79,22 +81,22 @@ class BarberAboutTab extends StatelessWidget {
         const SizedBox(height: 24),
 
         if (barberShop.isSoloBarber) ...[
-          const Text(
+          Text(
             'Atendimento Exclusivo',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.primaryOrange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: palette.brandOrange.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.primaryOrange.withValues(alpha: 0.3),
+                color: palette.brandOrange.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
@@ -102,16 +104,16 @@ class BarberAboutTab extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryOrange.withValues(alpha: 0.2),
+                    color: palette.brandOrange.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.person,
-                    color: AppColors.primaryOrange,
+                    color: palette.brandOrange,
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -119,15 +121,15 @@ class BarberAboutTab extends StatelessWidget {
                         'Barbeiro Solo',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
+                          color: palette.textPrimary,
                           fontSize: 16,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Este estabelecimento é operado por um único profissional dedicado.',
                         style: TextStyle(
-                          color: Color(0xFF4B5563),
+                          color: palette.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -138,12 +140,12 @@ class BarberAboutTab extends StatelessWidget {
             ),
           ),
         ] else ...[
-          const Text(
+          Text(
             'Nossa Equipe',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.darkNavy,
+              color: palette.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -151,6 +153,7 @@ class BarberAboutTab extends StatelessWidget {
             (member) => Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: _buildTeamMember(
+                context,
                 member.name,
                 member.role,
                 member.rating,
@@ -160,7 +163,7 @@ class BarberAboutTab extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 20),
-        Divider(color: Colors.grey[200], height: 1),
+        Divider(color: palette.divider, height: 1),
         const SizedBox(height: 24),
         BarberReviewTab(barberShop: barberShop),
       ],
@@ -168,21 +171,23 @@ class BarberAboutTab extends StatelessWidget {
   }
 
   Widget _buildTeamMember(
+    BuildContext context,
     String name,
     String role,
     double rating,
     String imageUrl,
   ) {
+    final palette = context.palette;
     final imageProvider = AppImageHelper.imageProvider(imageUrl);
     return Row(
       children: [
         CircleAvatar(
           radius: 24,
-          backgroundColor: AppColors.scaffoldBg,
+          backgroundColor: palette.surfaceElevated,
           backgroundImage: imageProvider,
           onBackgroundImageError: imageProvider != null ? (_, _) {} : null,
           child: imageProvider == null
-              ? const Icon(Icons.person, color: AppColors.textLightGray)
+              ? Icon(Icons.person, color: palette.textMuted)
               : null,
         ),
         const SizedBox(width: 16),
@@ -192,27 +197,27 @@ class BarberAboutTab extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: AppColors.darkNavy,
+                  color: palette.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 role,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                style: TextStyle(color: palette.textSecondary, fontSize: 12),
               ),
             ],
           ),
         ),
         Row(
           children: [
-            const Icon(Icons.star, color: Colors.amber, size: 16),
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
             const SizedBox(width: 4),
             Text(
               rating.toStringAsFixed(1),
-              style: TextStyle(color: Colors.grey[500], fontSize: 14),
+              style: TextStyle(color: palette.textSecondary, fontSize: 14),
             ),
           ],
         ),
