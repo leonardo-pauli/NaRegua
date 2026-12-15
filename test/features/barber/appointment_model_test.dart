@@ -51,16 +51,55 @@ void main() {
       expect(base.canCancel, isTrue);
 
       final confirmed = base.copyWith(status: BookingStatus.confirmed);
-      expect(confirmed.nextStatus, BookingStatus.inProgress);
-      expect(confirmed.nextActionLabel, 'Iniciar atendimento');
+      expect(confirmed.nextStatus, isNull);
+      expect(confirmed.nextActionLabel, isNull);
 
       final inProgress = base.copyWith(status: BookingStatus.inProgress);
       expect(inProgress.nextStatus, BookingStatus.completed);
-      expect(inProgress.nextActionLabel, 'Concluir');
+      expect(inProgress.nextActionLabel, 'Concluir agora');
 
       final completed = base.copyWith(status: BookingStatus.completed);
       expect(completed.nextStatus, isNull);
       expect(completed.canCancel, isFalse);
+    });
+
+    test('resolves automatic time-based status transitions', () {
+      final confirmed = AppointmentModel(
+        id: 'auto-1',
+        barberShopId: 'shop-1',
+        barberShopName: 'Dom Bigode',
+        clientId: 'c1',
+        clientName: 'Ana',
+        servicesSummary: 'Corte',
+        totalPrice: 40,
+        totalDurationMinutes: 30,
+        scheduledDate: DateTime(2026, 12, 7),
+        scheduledTime: '10:00',
+        status: BookingStatus.confirmed,
+      );
+
+      expect(
+        confirmed.effectiveStatus(DateTime(2026, 12, 7, 9, 59)),
+        BookingStatus.confirmed,
+      );
+      expect(
+        confirmed.effectiveStatus(DateTime(2026, 12, 7, 10, 0)),
+        BookingStatus.inProgress,
+      );
+      expect(
+        confirmed.effectiveStatus(DateTime(2026, 12, 7, 10, 15)),
+        BookingStatus.inProgress,
+      );
+      expect(
+        confirmed.effectiveStatus(DateTime(2026, 12, 7, 10, 30)),
+        BookingStatus.completed,
+      );
+
+      final pending = confirmed.copyWith(status: BookingStatus.pending);
+      expect(
+        pending.effectiveStatus(DateTime(2026, 12, 7, 11, 0)),
+        BookingStatus.pending,
+      );
     });
   });
 }

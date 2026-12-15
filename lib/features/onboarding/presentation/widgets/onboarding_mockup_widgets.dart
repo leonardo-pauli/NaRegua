@@ -358,8 +358,8 @@ class ClientBookingMockup extends StatelessWidget {
   }
 }
 
-class ClientPixReminderMockup extends StatelessWidget {
-  const ClientPixReminderMockup({super.key});
+class ClientPayOnSiteReminderMockup extends StatelessWidget {
+  const ClientPayOnSiteReminderMockup({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -370,20 +370,24 @@ class ClientPixReminderMockup extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.teal.shade50,
+              color: Colors.orange.shade50,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.teal.shade200),
+              border: Border.all(color: Colors.orange.shade200),
             ),
             child: Row(
               children: [
-                Icon(Icons.pix_rounded, size: 22, color: Colors.teal.shade700),
+                const Icon(
+                  Icons.storefront_rounded,
+                  size: 22,
+                  color: AppColors.primaryOrange,
+                ),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pix Copia e Cola',
+                        'Pagamento no local',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -391,7 +395,7 @@ class ClientPixReminderMockup extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Copie o código e pague em 1 toque',
+                        'Pague direto na barbearia, sem taxas no app',
                         style: TextStyle(
                           fontSize: 10,
                           color: AppColors.textGray,
@@ -400,7 +404,11 @@ class ClientPixReminderMockup extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.copy_rounded, size: 16, color: Colors.teal.shade700),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: AppColors.success,
+                ),
               ],
             ),
           ),
@@ -674,7 +682,7 @@ class BarberAgendaMockup extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: const Text(
-                    'Iniciar atendimento',
+                    'Inicia às 14:00',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.white,
@@ -890,7 +898,7 @@ class BarberToolsMockup extends StatelessWidget {
         childAspectRatio: 2.3,
         children: [
           _toolTile(Icons.event_busy_outlined, 'Folgas', 'Bloqueie dias'),
-          _toolTile(Icons.pix_rounded, 'Pix Copia e Cola', 'Receba direto'),
+          _toolTile(Icons.flash_on_rounded, 'Agendamento', 'Direto ou manual'),
           _toolTile(Icons.lock_clock_outlined, 'Cancelamento', 'Regra de horas'),
           _toolTile(Icons.share_outlined, 'Compartilhar', 'WhatsApp e Bio'),
         ],

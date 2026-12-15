@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
@@ -8,6 +9,7 @@ import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appoint
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_state.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -19,7 +21,13 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
   final RescheduleAppointment _rescheduleAppointment;
 
   StreamSubscription<List<AppointmentEntity>>? _appointmentsSub;
+  Timer? _statusSyncTimer;
   String? _activeShopId;
+  List<AppointmentEntity> _rawAppointments = const [];
+  final Map<String, BookingStatus> _syncedAutoStatuses = {};
+
+  @visibleForTesting
+  DateTime Function() clock = DateTime.now;
 
   BarberAgendaBloc(
     this._watchBarberAppointments,
@@ -30,6 +38,7 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
     on<WatchBarberAgendaEvent>(_onWatchAgenda);
     on<RefreshBarberAgendaEvent>(_onRefreshAgenda);
     on<AgendaAppointmentsUpdatedEvent>(_onAppointmentsUpdated);
+    on<SyncAgendaTimeStatusesEvent>(_onSyncTimeStatuses);
     on<AgendaStreamErrorEvent>(_onStreamError);
     on<ChangeAgendaDateFilterEvent>(_onChangeFilter);
     on<UpdateAppointmentStatusEvent>(_onUpdateStatus);
@@ -85,7 +94,50 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
     Emitter<BarberAgendaState> emit,
   ) async {
     emit(const BarberAgendaLoading());
+    _startStatusSyncTimer();
     _subscribeToShop(event.barberShopId);
+  }
+
+  bool get _isWidgetTestBinding {
+    try {
+      return WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _startStatusSyncTimer() {
+    if (_isWidgetTestBinding) return;
+    _statusSyncTimer?.cancel();
+    _statusSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!isClosed && _rawAppointments.isNotEmpty) {
+        add(const SyncAgendaTimeStatusesEvent());
+      }
+    });
+  }
+
+  List<AppointmentEntity> _applyAutomaticTimeStatuses(
+    List<AppointmentEntity> raw,
+    DateTime now,
+  ) {
+    return raw.map((appt) {
+      final resolved = appt.effectiveStatus(now);
+      if (resolved != appt.status) {
+        if (_syncedAutoStatuses[appt.id] != resolved) {
+          _syncedAutoStatuses[appt.id] = resolved;
+          unawaited(
+            _updateAppointmentStatus(
+              UpdateAppointmentStatusParams(
+                appointmentId: appt.id,
+                status: resolved,
+              ),
+            ),
+          );
+        }
+        return appt.copyWith(status: resolved);
+      }
+      return appt;
+    }).toList();
   }
 
   Future<void> _onRefreshAgenda(
@@ -100,16 +152,48 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
       return;
     }
 
-    if (state is! BarberAgendaLoaded) {
+    if (state is BarberAgendaLoaded && _rawAppointments.isNotEmpty) {
+      final now = clock();
+      final resolved = _applyAutomaticTimeStatuses(_rawAppointments, now);
+      emit(
+        (state as BarberAgendaLoaded).copyWith(
+          allAppointments: resolved,
+          referenceDate: now,
+        ),
+      );
+    } else if (state is! BarberAgendaLoaded) {
       emit(const BarberAgendaLoading());
     }
     _subscribeToShop(shopId, completer: event.completer);
+  }
+
+  void _onSyncTimeStatuses(
+    SyncAgendaTimeStatusesEvent event,
+    Emitter<BarberAgendaState> emit,
+  ) {
+    final current = state;
+    if (current is! BarberAgendaLoaded || _rawAppointments.isEmpty) return;
+    final now = clock();
+    final resolved = _applyAutomaticTimeStatuses(_rawAppointments, now);
+    emit(current.copyWith(allAppointments: resolved, referenceDate: now));
   }
 
   void _onAppointmentsUpdated(
     AgendaAppointmentsUpdatedEvent event,
     Emitter<BarberAgendaState> emit,
   ) {
+    _rawAppointments = event.appointments;
+    final now = clock();
+    final resolvedAppointments = _applyAutomaticTimeStatuses(
+      event.appointments,
+      now,
+    );
+    unawaited(
+      NotificationService.instance.syncBarberPendingNotifications(
+        resolvedAppointments,
+        now: now,
+      ),
+    );
     final current = state;
     final currentFilter = current is BarberAgendaLoaded
         ? current.dateFilter
@@ -122,10 +206,11 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
 
     emit(
       BarberAgendaLoaded(
-        allAppointments: event.appointments,
+        allAppointments: resolvedAppointments,
         dateFilter: currentFilter,
         updatingAppointmentId: updatingId,
         isCreating: isCreating,
+        referenceDate: now,
       ),
     );
   }
@@ -143,6 +228,7 @@ class BarberAgendaBloc extends Bloc<BarberAgendaEvent, BarberAgendaState> {
 
   @override
   Future<void> close() {
+    _statusSyncTimer?.cancel();
     _appointmentsSub?.cancel();
     return super.close();
   }

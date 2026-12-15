@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -139,6 +140,7 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
       ),
       body: Column(
         children: [
+          RulerProgressBar(currentStep: 1, totalSteps: totalSteps),
           Expanded(
             child: AppRefreshIndicator(
               onRefresh: _onRefresh,

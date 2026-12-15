@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -335,14 +336,13 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              _showHistory
+            LayeredEmptyMedallion(
+              icon: _showHistory
                   ? Icons.history_rounded
                   : Icons.event_available_rounded,
-              size: 54,
-              color: palette.textMuted,
+              size: 86,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               _showHistory
                   ? 'Nenhum atendimento no histórico'

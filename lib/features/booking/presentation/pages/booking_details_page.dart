@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
-import 'package:barber_flow/features/booking/presentation/widgets/pix_copy_card.dart';
 
 class BookingDetailsPage extends StatelessWidget {
   final BookingEntity booking;
@@ -112,12 +113,13 @@ class BookingDetailsPage extends StatelessWidget {
                           ),
                           onBackgroundImageError:
                               AppImageHelper.imageProvider(
-                                        currentBooking.barberShop.imageUrl,
-                                      ) !=
-                                      null
-                                  ? (_, _) {}
-                                  : null,
-                          child: AppImageHelper.imageProvider(
+                                    currentBooking.barberShop.imageUrl,
+                                  ) !=
+                                  null
+                              ? (_, _) {}
+                              : null,
+                          child:
+                              AppImageHelper.imageProvider(
                                     currentBooking.barberShop.imageUrl,
                                   ) ==
                                   null
@@ -163,7 +165,7 @@ class BookingDetailsPage extends StatelessWidget {
                                   );
                                 },
                                 icon: const Icon(
-                                  Icons.place,
+                                  Icons.location_on_rounded,
                                   color: Colors.blue,
                                 ),
                                 label: const Text('Abrir Mapa'),
@@ -191,10 +193,7 @@ class BookingDetailsPage extends StatelessWidget {
                                         'Olá! Tenho um agendamento na ${currentBooking.barberShop.name} (${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} às $time).',
                                   );
                                 },
-                                icon: const Icon(
-                                  Icons.chat,
-                                  color: Color(0xFF25D366),
-                                ),
+                                icon: AppIcons.whatsapp(size: 18),
                                 label: const Text('WhatsApp'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: palette.textPrimary,
@@ -213,7 +212,51 @@ class BookingDetailsPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
+                  if (currentBooking.isOverduePending()) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: context.isDarkMode
+                            ? Colors.red.shade900.withValues(alpha: 0.35)
+                            : Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: context.isDarkMode
+                              ? Colors.red.shade400.withValues(alpha: 0.45)
+                              : Colors.red.shade200,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            size: 20,
+                            color: context.isDarkMode
+                                ? Colors.red.shade200
+                                : Colors.red.shade700,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'A barbearia não confirmou este agendamento antes do horário marcado. Fale pelo WhatsApp ou remarque.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: context.isDarkMode
+                                    ? Colors.red.shade200
+                                    : Colors.red.shade800,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   Text(
                     'Informações',
                     style: TextStyle(
@@ -270,37 +313,36 @@ class BookingDetailsPage extends StatelessWidget {
                             currentBooking.notes!,
                           ),
                         ],
-                        const Divider(height: 24),
+                        const SizedBox(height: 10),
+                        TicketDivider(
+                          notchColor: palette.scaffold,
+                          dashColor: palette.border,
+                        ),
+                        const SizedBox(height: 10),
                         _buildRow(
                           palette,
                           'Status',
-                          currentBooking.status.label,
-                          valueColor:
-                              currentBooking.status == BookingStatus.cancelled
+                          currentBooking.statusLabel(),
+                          valueColor: currentBooking.isOverduePending()
+                              ? Colors.redAccent
+                              : currentBooking.status == BookingStatus.cancelled
                               ? Colors.red.shade400
                               : currentBooking.status == BookingStatus.noShow
                               ? Colors.amber.shade700
                               : AppColors.success,
+                        ),
+                        const Divider(height: 24),
+                        _buildRow(
+                          palette,
+                          'Pagamento',
+                          'No local (na barbearia)',
+                          valueColor: palette.textPrimary,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
                   if (currentBooking.isActive) ...[
-                    if (currentBooking.paymentMethod == 'pix' &&
-                        currentBooking.barberShop.hasPixKey) ...[
-                      PixCopyCard(
-                        pixKey: currentBooking.barberShop.pixKey,
-                        merchantName:
-                            currentBooking.barberShop.pixHolderName.isNotEmpty
-                            ? currentBooking.barberShop.pixHolderName
-                            : currentBooking.barberShop.name,
-                        amount: currentBooking.totalPrice,
-                        txId: currentBooking.id,
-                        barbershopPhone: currentBooking.barberShop.phoneNumber,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
                     _buildCancellationPolicySection(context, currentBooking),
                     const SizedBox(height: 16),
                     SizedBox(
@@ -393,9 +435,7 @@ class BookingDetailsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

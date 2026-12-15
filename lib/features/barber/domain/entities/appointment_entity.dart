@@ -33,7 +33,7 @@ class AppointmentEntity extends Equatable {
     required this.scheduledDate,
     required this.scheduledTime,
     this.professionalName = '',
-    this.paymentMethod = 'app',
+    this.paymentMethod = 'store',
     this.notes = '',
     this.status = BookingStatus.pending,
     this.reviewed = false,
@@ -60,6 +60,49 @@ class AppointmentEntity extends Equatable {
     return scheduledStartDateTime.add(Duration(minutes: duration));
   }
 
+  /// Automatically resolves time-driven status transitions:
+  /// - `confirmed` -> `inProgress` once [scheduledStartDateTime] is reached
+  /// - `confirmed` / `inProgress` -> `completed` once [scheduledEndDateTime] passes
+  BookingStatus effectiveStatus([DateTime? now]) {
+    if (status != BookingStatus.confirmed &&
+        status != BookingStatus.inProgress) {
+      return status;
+    }
+    final current = now ?? DateTime.now();
+    if (!current.isBefore(scheduledEndDateTime)) {
+      return BookingStatus.completed;
+    }
+    if (!current.isBefore(scheduledStartDateTime)) {
+      return BookingStatus.inProgress;
+    }
+    return status;
+  }
+
+  AppointmentEntity withEffectiveStatus([DateTime? now]) {
+    final resolved = effectiveStatus(now);
+    return resolved == status ? this : copyWith(status: resolved);
+  }
+
+  /// True when the scheduled start time has passed while still awaiting
+  /// barber confirmation.
+  bool isOverduePending([DateTime? now]) {
+    if (status != BookingStatus.pending) return false;
+    final current = now ?? DateTime.now();
+    return current.isAfter(scheduledStartDateTime);
+  }
+
+  /// True when an active appointment has already passed its scheduled start.
+  bool isPastScheduledTime([DateTime? now]) {
+    if (!isActive) return false;
+    final current = now ?? DateTime.now();
+    return current.isAfter(scheduledStartDateTime);
+  }
+
+  String statusLabel([DateTime? now]) {
+    if (isOverduePending(now)) return 'Sem confirmação • Expirado';
+    return status.label;
+  }
+
   bool isEligibleForReview(DateTime now) {
     if (status == BookingStatus.cancelled || status == BookingStatus.noShow) {
       return false;
@@ -72,7 +115,7 @@ class AppointmentEntity extends Equatable {
   BookingStatus? get nextStatus {
     return switch (status) {
       BookingStatus.pending => BookingStatus.confirmed,
-      BookingStatus.confirmed => BookingStatus.inProgress,
+      BookingStatus.confirmed => null,
       BookingStatus.inProgress => BookingStatus.completed,
       BookingStatus.completed => null,
       BookingStatus.cancelled => null,
@@ -83,8 +126,8 @@ class AppointmentEntity extends Equatable {
   String? get nextActionLabel {
     return switch (status) {
       BookingStatus.pending => 'Confirmar',
-      BookingStatus.confirmed => 'Iniciar atendimento',
-      BookingStatus.inProgress => 'Concluir',
+      BookingStatus.confirmed => null,
+      BookingStatus.inProgress => 'Concluir agora',
       BookingStatus.completed => null,
       BookingStatus.cancelled => null,
       BookingStatus.noShow => null,

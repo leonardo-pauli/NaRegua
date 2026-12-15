@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
+import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
+import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_about_tab.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_detail_header.dart';
@@ -69,52 +73,81 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Detalhes da Barbearia',
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: false,
-      ),
       body: Stack(
         children: [
           AppRefreshIndicator(
             onRefresh: _onRefresh,
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(left: 24, right: 24, bottom: 112),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  BarberDetailHeader(
-                    barberShop: currentShop,
-                    heroTag: widget.heroTag,
-                  ),
-                  const SizedBox(height: 24),
-                  _buildTabs(),
-                  const SizedBox(height: 24),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    child: KeyedSubtree(
-                      key: ValueKey(_selectedTabIndex),
-                      child: _buildTabContent(currentShop),
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 248,
+                  pinned: true,
+                  stretch: true,
+                  backgroundColor: AppColors.darkNavy,
+                  elevation: 0,
+                  leading: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: _FrostedCircleButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: 'Voltar',
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                ],
-              ),
+                  actions: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12, top: 8, bottom: 8),
+                      child: ValueListenableBuilder<Set<String>>(
+                        valueListenable: favoritesStore,
+                        builder: (context, _, _) {
+                          final isFav = favoritesStore.isFavorite(currentShop.id);
+                          return _FrostedCircleButton(
+                            icon: isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            iconColor: isFav
+                                ? const Color(0xFFFF4D67)
+                                : Colors.white,
+                            tooltip: isFav ? 'Remover favorito' : 'Favoritar',
+                            onPressed: () =>
+                                favoritesStore.toggleFavorite(currentShop.id),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                  flexibleSpace: FlexibleSpaceBar(
+                    collapseMode: CollapseMode.parallax,
+                    background: _buildParallaxCover(currentShop),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 112),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BarberDetailHeader(
+                          barberShop: currentShop,
+                          showCoverImage: false,
+                        ),
+                        const SizedBox(height: 24),
+                        _buildTabs(),
+                        const SizedBox(height: 24),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: KeyedSubtree(
+                            key: ValueKey(_selectedTabIndex),
+                            child: _buildTabContent(currentShop),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Positioned(
@@ -281,5 +314,113 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
       default:
         return BarberAboutTab(barberShop: shop);
     }
+  }
+
+  Widget _buildParallaxCover(BarberShop shop) {
+    final image = shop.imageUrl.isNotEmpty
+        ? AppNetworkImage(
+            imageUrl: shop.imageUrl,
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover,
+            errorWidget: (context, url, error) => const ShopCoverPlaceholder(
+              width: double.infinity,
+              height: double.infinity,
+              iconSize: 60,
+            ),
+          )
+        : const ShopCoverPlaceholder(
+            width: double.infinity,
+            height: double.infinity,
+            iconSize: 60,
+          );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.heroTag != null
+            ? Hero(tag: widget.heroTag!, child: image)
+            : image,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.35),
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.55),
+              ],
+              stops: const [0.0, 0.45, 1.0],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 20,
+          bottom: 16,
+          child: PulsingOpenBadge(
+            isOpen: shop.isCurrentlyOpen(),
+            solid: true,
+          ),
+        ),
+        Positioned(
+          right: 20,
+          bottom: 16,
+          child: GlassBadge(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.star_rounded, color: Colors.amber, size: 15),
+                const SizedBox(width: 4),
+                Text(
+                  shop.rating.toStringAsFixed(1),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FrostedCircleButton extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _FrostedCircleButton({
+    required this.icon,
+    this.iconColor = Colors.white,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.darkNavy.withValues(alpha: 0.58),
+        shape: CircleBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+        ),
+      ),
+    );
   }
 }

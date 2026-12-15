@@ -1,8 +1,10 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
@@ -89,9 +91,11 @@ class BarberDashboardPage extends StatelessWidget {
                           color: AppColors.primaryOrange.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
-                          Icons.content_cut_rounded,
-                          color: AppColors.primaryOrange,
+                        child: Center(
+                          child: AppIcons.scissorsComb(
+                            size: 24,
+                            color: AppColors.primaryOrange,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -283,14 +287,17 @@ class BarberDashboardPage extends StatelessWidget {
         }
 
         if (agendaState is! BarberAgendaLoaded) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: CircularProgressIndicator(color: AppColors.primaryOrange),
-            ),
+          return const Column(
+            children: [
+              AppShimmerCard(height: 112),
+              SizedBox(height: 14),
+              AppShimmerCard(height: 136),
+            ],
           );
         }
 
+        final nextInChair = agendaState.nextInChairAppointment;
+        final overduePending = agendaState.overduePendingAppointments;
         final nextToday = agendaState.todayActiveAppointments.take(3).toList();
         final todayFinance = FinancialSummaryCalculator.calculate(
           agendaState.allAppointments,
@@ -300,8 +307,34 @@ class BarberDashboardPage extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (overduePending.isNotEmpty) ...[
+              FadeSlideIn(
+                child: _OverduePendingAlertBanner(
+                  count: overduePending.length,
+                  onTap: () => context.read<NavigationCubit>().updateIndex(1),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (nextInChair != null) ...[
+              FadeSlideIn(
+                child: _NextInChairCard(
+                  appointment: nextInChair,
+                  onTap: () => context.read<NavigationCubit>().updateIndex(1),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             FadeSlideIn(
+              delay: const Duration(milliseconds: 50),
               child: _buildRevenueHighlightCard(context, todayFinance),
+            ),
+            const SizedBox(height: 16),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 90),
+              child: _WeeklyRevenueBarChart(
+                appointments: agendaState.allAppointments,
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -356,14 +389,19 @@ class BarberDashboardPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Próximos clientes de hoje',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: palette.textPrimary,
+                Expanded(
+                  child: Text(
+                    'Próximos clientes de hoje',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: palette.textPrimary,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: () {
                     context.read<NavigationCubit>().updateIndex(1);
@@ -632,8 +670,320 @@ class _MetricTile extends StatelessWidget {
               style: TextStyle(
                 color: palette.textPrimary,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: 12.5,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OverduePendingAlertBanner extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _OverduePendingAlertBanner({
+    required this.count,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
+    final bg = isDark
+        ? Colors.red.shade900.withValues(alpha: 0.35)
+        : Colors.red.shade50;
+    final border = isDark
+        ? Colors.red.shade400.withValues(alpha: 0.45)
+        : Colors.red.shade200;
+    final fg = isDark ? Colors.red.shade200 : Colors.red.shade800;
+
+    return BouncyTap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: Colors.red.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.notification_important_rounded,
+                color: fg,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    count == 1
+                        ? '1 agendamento passou sem confirmação'
+                        : '$count agendamentos passaram sem confirmação',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Toque para revisar, confirmar ou cancelar na agenda.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: fg.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: fg),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NextInChairCard extends StatelessWidget {
+  final AppointmentEntity appointment;
+  final VoidCallback onTap;
+
+  const _NextInChairCard({
+    required this.appointment,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BouncyTap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: AppColors.orangeAccentGradient,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryOrange.withValues(alpha: 0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.schedule_rounded,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    appointment.scheduledTime,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'PRÓXIMO DA CADEIRA',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    appointment.clientName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    appointment.servicesSummary.isEmpty
+                        ? 'Serviço agendado'
+                        : appointment.servicesSummary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyRevenueBarChart extends StatelessWidget {
+  final List<AppointmentEntity> appointments;
+
+  const _WeeklyRevenueBarChart({required this.appointments});
+
+  static const _dayLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final days = List.generate(7, (i) => today.subtract(Duration(days: 6 - i)));
+    final totals = List<double>.filled(7, 0);
+
+    for (final apt in appointments) {
+      if (apt.status.name == 'cancelled' || apt.status.name == 'noShow') {
+        continue;
+      }
+      final d = DateTime(
+        apt.scheduledDate.year,
+        apt.scheduledDate.month,
+        apt.scheduledDate.day,
+      );
+      final diff = today.difference(d).inDays;
+      if (diff >= 0 && diff < 7) {
+        totals[6 - diff] += apt.totalPrice;
+      }
+    }
+
+    final maxVal = totals.fold<double>(0, (m, v) => v > m ? v : m);
+    final weekSum = totals.fold<double>(0, (s, v) => s + v);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Últimos 7 dias',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+              Text(
+                'R\$ ${weekSum.toStringAsFixed(0)}',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: palette.brandOrange,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 86,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(7, (i) {
+                final val = totals[i];
+                final isToday = i == 6;
+                final ratio = maxVal > 0 ? (val / maxVal).clamp(0.08, 1.0) : 0.08;
+                final barHeight = 56 * ratio;
+                final weekdayIndex = (days[i].weekday - 1).clamp(0, 6);
+
+                return Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 360),
+                        curve: Curves.easeOutCubic,
+                        width: 22,
+                        height: barHeight,
+                        decoration: BoxDecoration(
+                          gradient: isToday
+                              ? AppColors.orangeAccentGradient
+                              : AppColors.purpleHeaderGradient,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _dayLabels[weekdayIndex],
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight:
+                              isToday ? FontWeight.w800 : FontWeight.w500,
+                          color: isToday
+                              ? palette.brandOrange
+                              : palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ),
           ),
         ],

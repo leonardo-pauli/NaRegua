@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -44,6 +46,12 @@ class ProfilePage extends StatelessWidget {
             ),
             child: const BarberPatternOverlay(),
           ),
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: DarkAmbientGlow(height: 220),
+          ),
           SafeArea(
             bottom: false,
             child: Column(
@@ -62,12 +70,12 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildAppBar() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          const Text(
             'Perfil',
             style: TextStyle(
               color: AppColors.white,
@@ -77,9 +85,9 @@ class ProfilePage extends StatelessWidget {
           ),
           Row(
             children: [
-              Icon(Icons.content_cut, color: AppColors.white, size: 20),
-              SizedBox(width: 6),
-              Text(
+              AppIcons.scissorsComb(color: AppColors.white, size: 20),
+              const SizedBox(width: 6),
+              const Text(
                 'Na Régua',
                 style: TextStyle(
                   color: AppColors.white,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
@@ -165,12 +166,12 @@ class ActiveBookingCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Divider(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      height: 1,
+                    const SizedBox(height: 10),
+                    TicketDivider(
+                      notchColor: context.palette.scaffold,
+                      dashColor: Colors.white.withValues(alpha: 0.28),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -228,6 +229,43 @@ class ActiveBookingCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (activeBooking.isOverduePending()) ...[
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.redAccent.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Color(0xFFFFB4A9),
+                              size: 18,
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Sem confirmação • O horário passou. Fale com a barbearia ou remarque.',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
 class EmptyBookingsView extends StatelessWidget {
@@ -25,8 +26,8 @@ class EmptyBookingsView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 64, color: palette.textMuted),
-          const SizedBox(height: 16),
+          LayeredEmptyMedallion(icon: icon, size: 92),
+          const SizedBox(height: 18),
           Text(
             title,
             style: TextStyle(

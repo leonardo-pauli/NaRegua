@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -78,6 +79,39 @@ class RecommendedBarbershop extends StatelessWidget {
                         top: Radius.circular(19),
                       ),
                       child: Hero(tag: heroTag, child: cover),
+                    ),
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: GlassBadge(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Colors.amber,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${shop.rating.toStringAsFixed(1)} • Top avaliada',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: PulsingOpenBadge(
+                        isOpen: shop.isCurrentlyOpen(),
+                        solid: true,
+                      ),
                     ),
                     Positioned(
                       bottom: 0,

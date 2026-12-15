@@ -6,9 +6,11 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_client_appointments.dart';
 import 'package:barber_flow/features/booking/data/mappers/appointment_to_booking_mapper.dart';
 import 'package:barber_flow/features/booking/data/services/review_service.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/domain/utils/post_service_review_checker.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 import 'package:barber_flow/features/booking/presentation/widgets/post_service_review_sheet.dart';
@@ -36,6 +38,7 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
   String _activeClientPhotoUrl = '';
   List<AppointmentEntity> _latestAppointments = const [];
   final Set<String> _handledReviewAppointmentIds = <String>{};
+  final Map<String, BookingStatus> _syncedClientAutoStatuses = {};
   bool _isShowingReviewSheet = false;
 
   @override
@@ -87,6 +90,7 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _activeClientId != null) {
+      _publishToStore();
       _evaluatePostServiceReviews();
     }
   }
@@ -129,12 +133,31 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
 
   void _publishToStore() {
     if (!mounted) return;
+    final now = DateTime.now();
     final barbersState = context.read<HomeBarbersCubit>().state;
     final knownShops = barbersState is HomeBarbersLoaded
         ? barbersState.shops
         : const <BarberShop>[];
 
-    final bookings = _latestAppointments
+    final resolvedAppointments = _latestAppointments.map((a) {
+      final resolved = a.effectiveStatus(now);
+      if (resolved != a.status && _syncedClientAutoStatuses[a.id] != resolved) {
+        _syncedClientAutoStatuses[a.id] = resolved;
+        if (sl.isRegistered<UpdateAppointmentStatus>()) {
+          unawaited(
+            sl<UpdateAppointmentStatus>()(
+              UpdateAppointmentStatusParams(
+                appointmentId: a.id,
+                status: resolved,
+              ),
+            ),
+          );
+        }
+      }
+      return resolved == a.status ? a : a.copyWith(status: resolved);
+    }).toList();
+
+    final bookings = resolvedAppointments
         .map(
           (a) => AppointmentToBookingMapper.toBooking(
             a,

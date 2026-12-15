@@ -72,10 +72,10 @@ class _BarberTourPageState extends State<BarberTourPage> {
       mockup: BarberCrmReviewsMockup(),
     ),
     BarberTourSlideData(
-      badge: '5 • Folgas, Pix e Divulgação',
+      badge: '5 • Folgas, Regras e Divulgação',
       title: 'Tudo pronto para receber clientes',
       description:
-          'Cadastre folgas pontuais, configure sua chave Pix Copia e Cola, defina a política de cancelamento e compartilhe o link da sua barbearia no WhatsApp e Instagram.',
+          'Cadastre folgas pontuais, defina se quer agendamento direto ou confirmação manual, configure a política de cancelamento e compartilhe o link da sua barbearia no WhatsApp e Instagram.',
       mockup: BarberToolsMockup(),
     ),
   ];

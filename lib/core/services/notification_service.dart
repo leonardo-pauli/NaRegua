@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:barber_flow/core/constants/app_constants.dart';
+import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -31,9 +33,16 @@ class NotificationService {
   String? _activeUid;
   StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<String>? _tokenRefreshSub;
+  final Set<String> _notifiedOverdueIds = <String>{};
 
   static int notificationIdForAppointment(String appointmentId) =>
       appointmentId.hashCode & 0x7FFFFFFF;
+
+  static int barberPendingReminderId(String appointmentId) =>
+      ('barber_pending_pre_$appointmentId').hashCode & 0x7FFFFFFF;
+
+  static int barberPendingOverdueId(String appointmentId) =>
+      ('barber_pending_due_$appointmentId').hashCode & 0x7FFFFFFF;
 
   static DateTime? computeReminderTime({
     required DateTime scheduledDate,
@@ -220,6 +229,95 @@ class NotificationService {
         id: notificationIdForAppointment(appointmentId),
       );
     } catch (_) {}
+  }
+
+  /// Schedules/cancels barber-side local notifications for unconfirmed
+  /// (pending) appointments: a 30-min pre-reminder, an on-time alert if still
+  /// unconfirmed, and a one-time immediate notice for already-overdue items.
+  Future<void> syncBarberPendingNotifications(
+    List<AppointmentEntity> appointments, {
+    DateTime? now,
+  }) async {
+    if (!_initialized || !notificationsEnabled.value || kIsWeb) return;
+
+    final currentNow = now ?? DateTime.now();
+
+    for (final apt in appointments) {
+      final preId = barberPendingReminderId(apt.id);
+      final dueId = barberPendingOverdueId(apt.id);
+
+      if (apt.status != BookingStatus.pending) {
+        try {
+          await _localNotifications.cancel(id: preId);
+          await _localNotifications.cancel(id: dueId);
+        } catch (_) {}
+        continue;
+      }
+
+      if (apt.isOverduePending(currentNow)) {
+        try {
+          await _localNotifications.cancel(id: preId);
+        } catch (_) {}
+        if (_notifiedOverdueIds.add(apt.id)) {
+          try {
+            await _localNotifications.show(
+              id: dueId,
+              title: 'Agendamento passou sem confirmação',
+              body:
+                  '${apt.clientName} (${apt.formattedDate} às ${apt.scheduledTime}) ainda não foi confirmado.',
+              notificationDetails: _defaultNotificationDetails,
+            );
+          } catch (e) {
+            debugPrint('NotificationService overdue show error: $e');
+          }
+        }
+        continue;
+      }
+
+      final preTime = computeReminderTime(
+        scheduledDate: apt.scheduledDate,
+        scheduledTime: apt.scheduledTime,
+        leadTime: const Duration(minutes: 30),
+        now: currentNow,
+      );
+      if (preTime != null) {
+        try {
+          await _localNotifications.zonedSchedule(
+            id: preId,
+            title: 'Confirmação pendente',
+            body:
+                '${apt.clientName} agendou para ${apt.scheduledTime}. Confirme antes do horário!',
+            scheduledDate: tz.TZDateTime.from(preTime, tz.local),
+            notificationDetails: _defaultNotificationDetails,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        } catch (e) {
+          debugPrint('NotificationService barber pre-reminder error: $e');
+        }
+      }
+
+      final dueTime = computeReminderTime(
+        scheduledDate: apt.scheduledDate,
+        scheduledTime: apt.scheduledTime,
+        leadTime: Duration.zero,
+        now: currentNow,
+      );
+      if (dueTime != null) {
+        try {
+          await _localNotifications.zonedSchedule(
+            id: dueId,
+            title: 'Horário chegou sem confirmação',
+            body:
+                'O agendamento de ${apt.clientName} (${apt.scheduledTime}) não foi confirmado.',
+            scheduledDate: tz.TZDateTime.from(dueTime, tz.local),
+            notificationDetails: _defaultNotificationDetails,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        } catch (e) {
+          debugPrint('NotificationService barber due-alert error: $e');
+        }
+      }
+    }
   }
 
   Future<void> cancelAllReminders() async {

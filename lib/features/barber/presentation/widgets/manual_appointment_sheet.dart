@@ -66,7 +66,6 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
   String? _selectedProfessionalName;
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
-  String _paymentMethod = 'person';
 
   @override
   void initState() {
@@ -247,7 +246,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
       scheduledTime: _formatTime(_selectedTime),
       professionalName:
           _selectedProfessionalName ?? widget.profile?.name ?? '',
-      paymentMethod: _paymentMethod,
+      paymentMethod: 'store',
       notes: _notesController.text.trim(),
       status: BookingStatus.confirmed,
     );
@@ -479,54 +478,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Forma de pagamento',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Center(child: Text('No local')),
-                          selected: _paymentMethod == 'person',
-                          selectedColor: AppColors.primaryOrange,
-                          backgroundColor: palette.surfaceElevated,
-                          labelStyle: TextStyle(
-                            color: _paymentMethod == 'person'
-                                ? AppColors.white
-                                : palette.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          onSelected: (_) =>
-                              setState(() => _paymentMethod = 'person'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Center(child: Text('Pix / App')),
-                          selected: _paymentMethod == 'app',
-                          selectedColor: AppColors.primaryOrange,
-                          backgroundColor: palette.surfaceElevated,
-                          labelStyle: TextStyle(
-                            color: _paymentMethod == 'app'
-                                ? AppColors.white
-                                : palette.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          onSelected: (_) =>
-                              setState(() => _paymentMethod = 'app'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   CustomTextField(
                     label: 'Observações (opcional)',
                     hintText: 'Ex: Encaixe WhatsApp, degradê navalhado...',

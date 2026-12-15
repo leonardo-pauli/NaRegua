@@ -51,10 +51,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
     ),
     ClientOnboardingSlideData(
       badge: '3 • Facilidade',
-      title: 'Pix Copia e Cola, lembretes e mapa',
+      title: 'Pague no local, lembretes e mapa',
       description:
-          'Pague rápido pelo Pix da barbearia, receba lembrete 1 hora antes do corte e abra a rota ou WhatsApp em um toque.',
-      mockup: ClientPixReminderMockup(),
+          'Pague diretamente na barbearia sem taxas no app, receba lembrete 1 hora antes do corte e abra a rota ou WhatsApp em um toque.',
+      mockup: ClientPayOnSiteReminderMockup(),
     ),
     ClientOnboardingSlideData(
       badge: '4 • Vamos começar',

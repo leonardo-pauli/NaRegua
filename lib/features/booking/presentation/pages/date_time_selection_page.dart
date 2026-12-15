@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
@@ -256,6 +257,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
       ),
       body: Column(
         children: [
+          if (!widget.isRescheduling)
+            RulerProgressBar(currentStep: currentStep, totalSteps: totalSteps),
           Expanded(
             child: AppRefreshIndicator(
               onRefresh: _onRefresh,

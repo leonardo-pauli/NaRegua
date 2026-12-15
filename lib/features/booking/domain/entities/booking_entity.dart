@@ -53,7 +53,7 @@ class BookingEntity {
     this.anyBarber = false,
     this.selectedDate,
     this.selectedTime,
-    this.paymentMethod = 'app',
+    this.paymentMethod = 'store',
     this.notes,
     this.status = BookingStatus.confirmed,
   }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -98,6 +98,40 @@ class BookingEntity {
     final hour = parts.length == 2 ? (int.tryParse(parts[0]) ?? 9) : 9;
     final minute = parts.length == 2 ? (int.tryParse(parts[1]) ?? 0) : 0;
     return DateTime(date.year, date.month, date.day, hour, minute);
+  }
+
+  DateTime? get scheduledEndDateTime {
+    final start = scheduledStartDateTime;
+    if (start == null) return null;
+    final duration = totalDurationMinutes > 0 ? totalDurationMinutes : 30;
+    return start.add(Duration(minutes: duration));
+  }
+
+  BookingStatus effectiveStatus([DateTime? now]) {
+    if (status != BookingStatus.confirmed &&
+        status != BookingStatus.inProgress) {
+      return status;
+    }
+    final start = scheduledStartDateTime;
+    final end = scheduledEndDateTime;
+    if (start == null || end == null) return status;
+    final current = now ?? DateTime.now();
+    if (!current.isBefore(end)) return BookingStatus.completed;
+    if (!current.isBefore(start)) return BookingStatus.inProgress;
+    return status;
+  }
+
+  /// True when the scheduled start time has passed without barber confirmation.
+  bool isOverduePending([DateTime? now]) {
+    if (status != BookingStatus.pending) return false;
+    final start = scheduledStartDateTime;
+    if (start == null) return false;
+    return (now ?? DateTime.now()).isAfter(start);
+  }
+
+  String statusLabel([DateTime? now]) {
+    if (isOverduePending(now)) return 'Sem confirmação • Horário passou';
+    return status.label;
   }
 
   bool canCancelWithPolicy(DateTime now) {

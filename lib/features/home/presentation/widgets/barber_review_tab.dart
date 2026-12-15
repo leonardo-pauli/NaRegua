@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -188,10 +189,20 @@ class BarberReviewTab extends StatelessWidget {
         if (barberShop.reviews.isEmpty)
           Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'Seja o primeiro a avaliar após seu atendimento.',
-                style: TextStyle(color: palette.textSecondary, fontSize: 13),
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Column(
+                children: [
+                  const LayeredEmptyMedallion(
+                    icon: Icons.star_outline_rounded,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Seja o primeiro a avaliar após seu atendimento.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: palette.textSecondary, fontSize: 13),
+                  ),
+                ],
               ),
             ),
           )

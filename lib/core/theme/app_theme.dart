@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Smooth fade + gentle upward slide transition with subtle depth scale on
 /// outgoing routes, used across all app routes.
@@ -58,11 +59,59 @@ class AppTheme {
     },
   );
 
+  static bool get _isTestBinding {
+    try {
+      return WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static String? get _brandFontFamily =>
+      _isTestBinding ? null : GoogleFonts.plusJakartaSans().fontFamily;
+
+  static TextTheme _buildTextTheme(AppPalette p) {
+    final base = TextTheme(
+      headlineLarge: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.w800,
+        color: p.textPrimary,
+        letterSpacing: -0.6,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w800,
+        color: p.textPrimary,
+        letterSpacing: -0.4,
+      ),
+      titleLarge: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: p.textPrimary,
+        letterSpacing: -0.2,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: p.textPrimary,
+      ),
+      bodyLarge: TextStyle(fontSize: 16, color: p.textSecondary, height: 1.5),
+      bodyMedium: TextStyle(fontSize: 14, color: p.textSecondary, height: 1.4),
+      labelLarge: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+      ),
+    );
+    return _isTestBinding ? base : GoogleFonts.plusJakartaSansTextTheme(base);
+  }
+
   static ThemeData get lightTheme {
     const p = AppPalette.light;
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: _brandFontFamily,
       scaffoldBackgroundColor: p.scaffold,
       extensions: const [AppPalette.light],
       pageTransitionsTheme: _pageTransitions,
@@ -115,41 +164,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      textTheme: TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: p.textPrimary,
-          letterSpacing: -0.5,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: p.textPrimary,
-          letterSpacing: -0.3,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: p.textPrimary,
-        ),
-        titleSmall: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: p.textPrimary,
-        ),
-        bodyLarge: TextStyle(fontSize: 16, color: p.textSecondary, height: 1.5),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          color: p.textSecondary,
-          height: 1.4,
-        ),
-        labelLarge: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
-        ),
-      ),
+      textTheme: _buildTextTheme(p),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.darkNavy,
@@ -220,6 +235,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: _brandFontFamily,
       scaffoldBackgroundColor: p.scaffold,
       extensions: const [AppPalette.dark],
       pageTransitionsTheme: _pageTransitions,
@@ -276,41 +292,7 @@ class AppTheme {
           side: BorderSide(color: p.border),
         ),
       ),
-      textTheme: TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: p.textPrimary,
-          letterSpacing: -0.5,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: p.textPrimary,
-          letterSpacing: -0.3,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: p.textPrimary,
-        ),
-        titleSmall: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: p.textPrimary,
-        ),
-        bodyLarge: TextStyle(fontSize: 16, color: p.textSecondary, height: 1.5),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          color: p.textSecondary,
-          height: 1.4,
-        ),
-        labelLarge: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
-        ),
-      ),
+      textTheme: _buildTextTheme(p),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryOrange,

@@ -156,8 +156,7 @@ class BarberShopModel {
       timeBlocks: timeBlocks,
       cancellationPolicyHours:
           (map['cancellationPolicyHours'] as num?)?.toInt() ?? 2,
-      pixKey: (map['pixKey'] as String? ?? '').trim(),
-      pixHolderName: (map['pixHolderName'] as String? ?? '').trim(),
+      requireConfirmation: map['requireConfirmation'] as bool? ?? false,
       manualStatusOverride: manualOverride,
       manualStatusDate: manualOverrideDate,
     );

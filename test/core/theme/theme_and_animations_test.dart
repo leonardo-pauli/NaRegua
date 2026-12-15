@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
@@ -242,6 +243,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
     });
+
+    testWidgets(
+      'Creative UI primitives render RulerProgressBar, TicketDivider, PulsingOpenBadge, and LayeredEmptyMedallion',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const Scaffold(
+              body: Column(
+                children: [
+                  DarkAmbientGlow(height: 80),
+                  RulerProgressBar(currentStep: 2, totalSteps: 4),
+                  TicketDivider(
+                    notchColor: AppColors.darkScaffold,
+                    dashColor: Colors.white24,
+                  ),
+                  PulsingOpenBadge(isOpen: true),
+                  LayeredEmptyMedallion(icon: Icons.event_available_rounded),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        expect(find.byType(RulerProgressBar), findsOneWidget);
+        expect(find.byType(TicketDivider), findsOneWidget);
+        expect(find.text('Aberto'), findsOneWidget);
+        expect(find.byIcon(Icons.event_available_rounded), findsOneWidget);
+      },
+    );
   });
 
   group('ProfilePage Appearance Selector', () {

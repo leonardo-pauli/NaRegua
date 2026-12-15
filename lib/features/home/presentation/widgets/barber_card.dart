@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -143,28 +144,7 @@ class BarberCard extends StatelessWidget {
                       ),
                       if (barberShop != null) ...[
                         const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isOpen
-                                ? const Color(0xFF10B981).withValues(alpha: 0.14)
-                                : Colors.red.withValues(alpha: 0.13),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            isOpen ? 'Aberto' : 'Fechado',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: isOpen
-                                  ? const Color(0xFF10B981)
-                                  : Colors.redAccent,
-                            ),
-                          ),
-                        ),
+                        PulsingOpenBadge(isOpen: isOpen),
                       ],
                     ],
                   ),

@@ -183,7 +183,7 @@ class FinancialSummaryCalculator {
         completedRevenue += appt.totalPrice;
         completedCount++;
         completedList.add(appt);
-        if (appt.paymentMethod == 'app' || appt.paymentMethod == 'pix') {
+        if (appt.paymentMethod == 'app') {
           appPaymentRevenue += appt.totalPrice;
         } else {
           inPersonPaymentRevenue += appt.totalPrice;

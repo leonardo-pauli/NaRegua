@@ -28,8 +28,7 @@ class BarberProfileEntity extends Equatable {
   final List<TimeBlockEntity> timeBlocks;
   final Map<String, String> clientNotes;
   final int cancellationPolicyHours;
-  final String pixKey;
-  final String pixHolderName;
+  final bool requireConfirmation;
   final String? manualStatusOverride;
   final String? manualStatusDate;
   final double rating;
@@ -59,8 +58,7 @@ class BarberProfileEntity extends Equatable {
     this.timeBlocks = const [],
     this.clientNotes = const {},
     this.cancellationPolicyHours = 2,
-    this.pixKey = '',
-    this.pixHolderName = '',
+    this.requireConfirmation = false,
     this.manualStatusOverride,
     this.manualStatusDate,
     this.rating = 0.0,
@@ -153,8 +151,7 @@ class BarberProfileEntity extends Equatable {
     List<TimeBlockEntity>? timeBlocks,
     Map<String, String>? clientNotes,
     int? cancellationPolicyHours,
-    String? pixKey,
-    String? pixHolderName,
+    bool? requireConfirmation,
     String? manualStatusOverride,
     String? manualStatusDate,
     bool clearManualOverride = false,
@@ -186,8 +183,7 @@ class BarberProfileEntity extends Equatable {
       clientNotes: clientNotes ?? this.clientNotes,
       cancellationPolicyHours:
           cancellationPolicyHours ?? this.cancellationPolicyHours,
-      pixKey: pixKey ?? this.pixKey,
-      pixHolderName: pixHolderName ?? this.pixHolderName,
+      requireConfirmation: requireConfirmation ?? this.requireConfirmation,
       manualStatusOverride: clearManualOverride
           ? null
           : (manualStatusOverride ?? this.manualStatusOverride),
@@ -224,8 +220,7 @@ class BarberProfileEntity extends Equatable {
     timeBlocks,
     clientNotes,
     cancellationPolicyHours,
-    pixKey,
-    pixHolderName,
+    requireConfirmation,
     manualStatusOverride,
     manualStatusDate,
     rating,

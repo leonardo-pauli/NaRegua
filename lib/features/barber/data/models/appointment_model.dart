@@ -68,7 +68,7 @@ class AppointmentModel extends AppointmentEntity {
       scheduledDate: parsedDate,
       scheduledTime: map['scheduledTime'] as String? ?? '09:00',
       professionalName: map['professionalName'] as String? ?? '',
-      paymentMethod: map['paymentMethod'] as String? ?? 'app',
+      paymentMethod: map['paymentMethod'] as String? ?? 'store',
       notes: map['notes'] as String? ?? '',
       status: status,
       reviewed: map['reviewed'] == true,

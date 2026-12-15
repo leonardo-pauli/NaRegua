@@ -1,5 +1,4 @@
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
-import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
@@ -35,8 +34,6 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   late final TextEditingController _neighborhoodController;
   late final TextEditingController _cityController;
   late final TextEditingController _imageUrlController;
-  late final TextEditingController _pixKeyController;
-  late final TextEditingController _pixHolderNameController;
 
   final _phoneFormatter = MaskTextInputFormatter(
     mask: '(##) #####-####',
@@ -53,6 +50,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   late Set<String> _selectedCategories;
   late Map<String, DayWorkingHours> _workingHours;
   late int _cancellationPolicyHours;
+  late bool _requireConfirmation;
   bool _submitted = false;
 
   @override
@@ -67,8 +65,6 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _neighborhoodController = TextEditingController(text: p.neighborhood);
     _cityController = TextEditingController(text: p.city);
     _imageUrlController = TextEditingController(text: p.imageUrl);
-    _pixKeyController = TextEditingController(text: p.pixKey);
-    _pixHolderNameController = TextEditingController(text: p.pixHolderName);
 
     final digits = p.phoneNumber.replaceAll(RegExp(r'\D'), '');
     final localDigits =
@@ -83,6 +79,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _selectedCategories = Set<String>.from(p.categories);
     _workingHours = Map<String, DayWorkingHours>.from(p.workingHours);
     _cancellationPolicyHours = p.cancellationPolicyHours;
+    _requireConfirmation = p.requireConfirmation;
   }
 
   @override
@@ -96,8 +93,6 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _neighborhoodController.dispose();
     _cityController.dispose();
     _imageUrlController.dispose();
-    _pixKeyController.dispose();
-    _pixHolderNameController.dispose();
     super.dispose();
   }
 
@@ -153,8 +148,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       categories: _selectedCategories.toList(),
       workingHours: _workingHours,
       cancellationPolicyHours: _cancellationPolicyHours,
-      pixKey: _pixKeyController.text.trim(),
-      pixHolderName: _pixHolderNameController.text.trim(),
+      requireConfirmation: _requireConfirmation,
     );
 
     _submitted = true;
@@ -269,6 +263,55 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                           child: Divider(),
                         ),
                         Text(
+                          'Confirmação de agendamentos',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: palette.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: palette.border),
+                          ),
+                          child: SwitchListTile(
+                            value: _requireConfirmation,
+                            activeThumbColor: AppColors.white,
+                            activeTrackColor: AppColors.primaryOrange,
+                            title: Text(
+                              'Exigir confirmação manual',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                _requireConfirmation
+                                    ? 'Novos agendamentos entram como pendentes até você confirmar na agenda.'
+                                    : 'Agendamento direto ativo: o horário já entra confirmado na hora para o cliente.',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: palette.textSecondary,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                            onChanged: (value) {
+                              setState(() => _requireConfirmation = value);
+                            },
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        Text(
                           'Política de cancelamento',
                           style: TextStyle(
                             fontSize: 20,
@@ -308,48 +351,6 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                               ),
                             );
                           }).toList(),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
-                        ),
-                        Text(
-                          'Pagamento via Pix (opcional)',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Cadastre sua chave Pix para liberar o Pix Copia e Cola aos clientes na confirmação do agendamento.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        CustomTextField(
-                          label: 'Chave Pix',
-                          hintText: 'CPF, CNPJ, e-mail, celular ou chave aleatória',
-                          controller: _pixKeyController,
-                          prefixIcon: const Icon(
-                            Icons.pix_rounded,
-                            color: AppColors.primaryOrange,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        CustomTextField(
-                          label: 'Nome do titular (opcional)',
-                          hintText: 'Ex: Barbearia Dom Bigode',
-                          controller: _pixHolderNameController,
-                          prefixIcon: const Icon(
-                            Icons.person_outline,
-                            color: AppColors.primaryOrange,
-                            size: 20,
-                          ),
                         ),
                       ],
                     ),

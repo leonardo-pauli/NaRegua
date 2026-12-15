@@ -30,8 +30,7 @@ class BarberShop {
   final Map<String, DayWorkingHours> workingHours;
   final List<TimeBlockEntity> timeBlocks;
   final int cancellationPolicyHours;
-  final String pixKey;
-  final String pixHolderName;
+  final bool requireConfirmation;
   final String? manualStatusOverride;
   final String? manualStatusDate;
 
@@ -61,13 +60,10 @@ class BarberShop {
     this.workingHours = const {},
     this.timeBlocks = const [],
     this.cancellationPolicyHours = 2,
-    this.pixKey = '',
-    this.pixHolderName = '',
+    this.requireConfirmation = false,
     this.manualStatusOverride,
     this.manualStatusDate,
   });
-
-  bool get hasPixKey => pixKey.trim().isNotEmpty;
 
   bool isCurrentlyOpen([DateTime? now]) =>
       DayWorkingHours.resolveEffectiveOpenStatus(
@@ -114,8 +110,7 @@ class BarberShop {
       workingHours: workingHours,
       timeBlocks: timeBlocks,
       cancellationPolicyHours: cancellationPolicyHours,
-      pixKey: pixKey,
-      pixHolderName: pixHolderName,
+      requireConfirmation: requireConfirmation,
       manualStatusOverride: manualStatusOverride,
       manualStatusDate: manualStatusDate,
     );

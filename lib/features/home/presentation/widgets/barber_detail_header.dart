@@ -10,11 +10,13 @@ import 'package:barber_flow/features/home/presentation/state/favorites_state.dar
 class BarberDetailHeader extends StatelessWidget {
   final BarberShop barberShop;
   final String? heroTag;
+  final bool showCoverImage;
 
   const BarberDetailHeader({
     super.key,
     required this.barberShop,
     this.heroTag,
+    this.showCoverImage = true,
   });
 
   @override
@@ -22,8 +24,7 @@ class BarberDetailHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildCoverImage(),
-        const SizedBox(height: 16),
+        if (showCoverImage) ...[_buildCoverImage(), const SizedBox(height: 16)],
         _buildTitleAndInfo(context),
         const SizedBox(height: 22),
         _buildActionButtons(context),

@@ -54,6 +54,15 @@ class BarberShopProfilePage extends StatelessWidget {
                     label: 'Modelo',
                     value: profile.operationModelLabel,
                   ),
+                  _InfoRow(
+                    icon: profile.requireConfirmation
+                        ? Icons.how_to_reg_outlined
+                        : Icons.flash_on_rounded,
+                    label: 'Agendamentos',
+                    value: profile.requireConfirmation
+                        ? 'Confirmação manual'
+                        : 'Agendamento direto (automático)',
+                  ),
                   if (profile.subtitle.isNotEmpty)
                     _InfoRow(
                       icon: Icons.auto_awesome_outlined,

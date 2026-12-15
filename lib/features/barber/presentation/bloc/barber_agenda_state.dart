@@ -44,6 +44,19 @@ class BarberAgendaLoaded extends BarberAgendaState {
   List<AppointmentEntity> get todayActiveAppointments =>
       todayAppointments.where((a) => a.isActive).toList();
 
+  /// Next client expected in the chair today (excludes overdue unconfirmed
+  /// appointments so expired requests never sit in "Próximo da cadeira").
+  AppointmentEntity? get nextInChairAppointment {
+    for (final a in todayActiveAppointments) {
+      if (!a.isOverduePending(referenceDate)) return a;
+    }
+    return null;
+  }
+
+  /// Appointments that passed their scheduled time without barber confirmation.
+  List<AppointmentEntity> get overduePendingAppointments =>
+      allAppointments.where((a) => a.isOverduePending(referenceDate)).toList();
+
   int get pendingTodayCount => todayAppointments
       .where((a) => a.status == BookingStatus.pending)
       .length;

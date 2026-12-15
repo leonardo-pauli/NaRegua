@@ -44,6 +44,50 @@ class ActiveBookingTabContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (booking.isOverduePending()) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: context.isDarkMode
+                  ? Colors.red.shade900.withValues(alpha: 0.35)
+                  : Colors.red.shade50,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: context.isDarkMode
+                    ? Colors.red.shade400.withValues(alpha: 0.45)
+                    : Colors.red.shade200,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20,
+                  color: context.isDarkMode
+                      ? Colors.red.shade200
+                      : Colors.red.shade700,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'O horário passou sem confirmação da barbearia. Você pode chamar no WhatsApp, remarcar ou cancelar.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: context.isDarkMode
+                          ? Colors.red.shade200
+                          : Colors.red.shade800,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         _buildBarbershopCard(context),
         const SizedBox(height: 24),
         _buildInfoSection(
@@ -63,7 +107,7 @@ class ActiveBookingTabContent extends StatelessWidget {
           image: booking.selectedService?.imageUrl,
           content: booking.servicesSummary,
           subcontent:
-              'Total: R\$ ${booking.totalPrice.toStringAsFixed(2)} • ${booking.status.label}',
+              'Total: R\$ ${booking.totalPrice.toStringAsFixed(2)} • ${booking.statusLabel()}',
         ),
         const SizedBox(height: 20),
         if (booking.selectedBarber != null)
@@ -182,11 +226,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.star,
-                          size: 14,
-                          color: Colors.amber,
-                        ),
+                        const Icon(Icons.star, size: 14, color: Colors.amber),
                         const SizedBox(width: 4),
                         Text(
                           '${booking.barberShop.rating.toStringAsFixed(1)} (${booking.barberShop.reviewsCount})',

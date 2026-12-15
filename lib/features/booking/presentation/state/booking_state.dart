@@ -45,7 +45,6 @@ class BookingStore extends ValueNotifier<List<BookingEntity>> {
   }
 
   void addBooking(BookingEntity booking) {
-    booking.status = BookingStatus.confirmed;
     value = [booking, ...value.where((b) => b.id != booking.id)];
   }
 

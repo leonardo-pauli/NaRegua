@@ -114,8 +114,6 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                 _buildKpiRow(palette, summary),
                 const SizedBox(height: 20),
                 _buildSevenDayChart(palette, summary.lastSevenDays),
-                const SizedBox(height: 20),
-                _buildPaymentBreakdownCard(palette, summary),
                 if (showTeamCommissions) ...[
                   const SizedBox(height: 20),
                   _buildCommissionsCard(palette, summary),
@@ -596,57 +594,6 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
     );
   }
 
-  Widget _buildPaymentBreakdownCard(
-    AppPalette palette,
-    FinancialSummaryEntity summary,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Por forma de pagamento',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _PaymentRow(
-                  icon: Icons.smartphone_rounded,
-                  label: 'Pelo App',
-                  value: FinancialSummaryEntity.formatCurrency(
-                    summary.appPaymentRevenue,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _PaymentRow(
-                  icon: Icons.storefront_outlined,
-                  label: 'Na Barbearia',
-                  value: FinancialSummaryEntity.formatCurrency(
-                    summary.inPersonPaymentRevenue,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildEmptyStatement(AppPalette palette) {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -750,51 +697,6 @@ class _SmallKpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: palette.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PaymentRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _PaymentRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: palette.surfaceElevated,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: palette.brandOrange),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: palette.textSecondary),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: palette.textPrimary,
-            ),
           ),
         ],
       ),

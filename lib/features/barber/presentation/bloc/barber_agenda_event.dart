@@ -52,6 +52,10 @@ class ChangeAgendaDateFilterEvent extends BarberAgendaEvent {
   const ChangeAgendaDateFilterEvent(this.filter);
 }
 
+class SyncAgendaTimeStatusesEvent extends BarberAgendaEvent {
+  const SyncAgendaTimeStatusesEvent();
+}
+
 class UpdateAppointmentStatusEvent extends BarberAgendaEvent {
   final String appointmentId;
   final BookingStatus newStatus;

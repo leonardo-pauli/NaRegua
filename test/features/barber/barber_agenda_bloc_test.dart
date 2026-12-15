@@ -97,6 +97,7 @@ void main() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = today.add(const Duration(days: 1));
+    bloc.clock = () => DateTime(today.year, today.month, today.day, 9, 30);
 
     bloc.add(const WatchBarberAgendaEvent('shop-1'));
     await Future<void>.delayed(Duration.zero);
@@ -181,4 +182,47 @@ void main() {
       ),
     );
   });
+
+  test(
+    'automatically advances confirmed appointments to inProgress at start and completed after end',
+    () async {
+      final today = DateTime(2026, 12, 15);
+      bloc.clock = () => DateTime(2026, 12, 15, 10, 10);
+
+      bloc.add(const WatchBarberAgendaEvent('shop-1'));
+      await Future<void>.delayed(Duration.zero);
+
+      repo.controller.add([
+        _appt(id: 'ongoing', date: today, status: BookingStatus.confirmed, time: '10:00'),
+        _appt(id: 'finished', date: today, status: BookingStatus.confirmed, time: '09:00'),
+      ]);
+
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          isA<BarberAgendaLoaded>()
+              .having((s) => s.inProgressTodayCount, 'inProgress', 1)
+              .having((s) => s.completedTodayCount, 'completed', 1)
+              .having((s) => s.activeAppointments.length, 'active', 1)
+              .having((s) => s.historyAppointments.length, 'history', 1),
+        ),
+      );
+
+      // Advance clock past 10:30 and trigger time status sync
+      bloc.clock = () => DateTime(2026, 12, 15, 10, 35);
+      bloc.add(const SyncAgendaTimeStatusesEvent());
+
+      await expectLater(
+        bloc.stream,
+        emitsThrough(
+          isA<BarberAgendaLoaded>()
+              .having((s) => s.inProgressTodayCount, 'inProgress after end', 0)
+              .having((s) => s.completedTodayCount, 'completed after end', 2)
+              .having((s) => s.activeAppointments.length, 'active after end', 0)
+              .having((s) => s.historyAppointments.length, 'history after end', 2),
+        ),
+      );
+      expect(repo.lastUpdatedStatus, BookingStatus.completed);
+    },
+  );
 }

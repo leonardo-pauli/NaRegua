@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -10,7 +11,6 @@ import 'package:barber_flow/features/barber/domain/entities/appointment_entity.d
 import 'package:barber_flow/features/barber/domain/usecases/create_appointment.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
-import 'package:barber_flow/features/booking/presentation/widgets/pix_copy_card.dart';
 
 class PaymentSummaryPage extends StatefulWidget {
   final BookingEntity booking;
@@ -22,16 +22,12 @@ class PaymentSummaryPage extends StatefulWidget {
 }
 
 class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
-  String _selectedPaymentMethod = 'app';
   bool _isSubmitting = false;
   late final TextEditingController _notesController;
 
   @override
   void initState() {
     super.initState();
-    _selectedPaymentMethod = widget.booking.barberShop.hasPixKey
-        ? 'pix'
-        : widget.booking.paymentMethod;
     _notesController = TextEditingController(text: widget.booking.notes ?? '');
   }
 
@@ -78,11 +74,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(
-                Icons.lock_outline,
-                size: 40,
-                color: palette.brandOrange,
-              ),
+              Icon(Icons.lock_outline, size: 40, color: palette.brandOrange),
               const SizedBox(height: 16),
               Text(
                 'Entre para confirmar',
@@ -138,9 +130,15 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   Future<void> _completeBooking() async {
     setState(() => _isSubmitting = true);
 
-    widget.booking.paymentMethod = _selectedPaymentMethod;
+    widget.booking.paymentMethod = 'store';
     final trimmedNotes = _notesController.text.trim();
     widget.booking.notes = trimmedNotes.isEmpty ? null : trimmedNotes;
+    final requiresManualConfirmation =
+        widget.booking.barberShop.requireConfirmation;
+    final initialStatus = requiresManualConfirmation
+        ? BookingStatus.pending
+        : BookingStatus.confirmed;
+    widget.booking.status = initialStatus;
 
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthSuccess && sl.isRegistered<CreateAppointment>()) {
@@ -157,9 +155,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         scheduledDate: widget.booking.selectedDate ?? DateTime.now(),
         scheduledTime: widget.booking.selectedTime ?? '09:00',
         professionalName: widget.booking.professionalLabel,
-        paymentMethod: widget.booking.paymentMethod,
+        paymentMethod: 'store',
         notes: trimmedNotes,
-        status: BookingStatus.pending,
+        status: initialStatus,
       );
 
       final result = await sl<CreateAppointment>()(appointment);
@@ -195,37 +193,45 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     if (!mounted) return;
     setState(() => _isSubmitting = false);
 
-    final showPixInDialog =
-        _selectedPaymentMethod == 'pix' && widget.booking.barberShop.hasPixKey;
-    final shop = widget.booking.barberShop;
-
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Icon(Icons.check_circle, color: Colors.green, size: 64),
+        title: Icon(
+          requiresManualConfirmation
+              ? Icons.hourglass_top_rounded
+              : Icons.check_circle,
+          color: requiresManualConfirmation
+              ? AppColors.primaryOrange
+              : Colors.green,
+          size: 64,
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Agendamento Confirmado!',
+              Text(
+                requiresManualConfirmation
+                    ? 'Solicitação Enviada!'
+                    : 'Agendamento Confirmado!',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              if (showPixInDialog) ...[
-                const SizedBox(height: 14),
-                PixCopyCard(
-                  pixKey: shop.pixKey,
-                  merchantName: shop.pixHolderName.isNotEmpty
-                      ? shop.pixHolderName
-                      : shop.name,
-                  amount: widget.booking.totalPrice,
-                  txId: widget.booking.id,
-                  barbershopPhone: shop.phoneNumber,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                requiresManualConfirmation
+                    ? 'Aguardando confirmação da barbearia. O pagamento será feito diretamente no local.'
+                    : 'Seu horário já está garantido na agenda da barbearia. O pagamento será feito diretamente no local.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: context.palette.textSecondary,
+                ),
+              ),
             ],
           ),
         ),
@@ -265,9 +271,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
     final time = widget.booking.selectedTime!;
     final totalSteps = widget.booking.barberShop.isSoloBarber ? 3 : 4;
 
-    final subtotal = widget.booking.totalPrice;
-    const serviceFee = 2.0;
-    final total = subtotal + serviceFee;
+    final total = widget.booking.totalPrice;
 
     return Scaffold(
       backgroundColor: palette.scaffold,
@@ -281,7 +285,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         title: Column(
           children: [
             Text(
-              'Resumo e Pagamento',
+              'Resumo do Agendamento',
               style: TextStyle(
                 color: palette.textPrimary,
                 fontSize: 18,
@@ -302,6 +306,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       ),
       body: Column(
         children: [
+          RulerProgressBar(currentStep: totalSteps, totalSteps: totalSteps),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -360,7 +365,10 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     style: TextStyle(color: palette.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Ex.: degradê na zero, barba desenhada...',
-                      hintStyle: TextStyle(color: palette.textMuted, fontSize: 14),
+                      hintStyle: TextStyle(
+                        color: palette.textMuted,
+                        fontSize: 14,
+                      ),
                       filled: true,
                       fillColor: palette.surface,
                       border: OutlineInputBorder(
@@ -380,42 +388,66 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                   ...services.map(
                     (service) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildPriceRow(palette, service.name, service.price),
+                      child: _buildPriceRow(
+                        palette,
+                        service.name,
+                        service.price,
+                      ),
                     ),
                   ),
-                  _buildPriceRow(palette, 'Taxa de Serviço', serviceFee),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(),
                   ),
                   _buildPriceRow(palette, 'Total', total, isTotal: true),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
 
-                  _buildSectionTitle(palette, 'Método de Pagamento'),
-                  const SizedBox(height: 16),
-                  if (widget.booking.barberShop.hasPixKey) ...[
-                    _buildPaymentOption(
-                      palette,
-                      'pix',
-                      'Pix (Copia e Cola)',
-                      Icons.pix_rounded,
+                  _buildSectionTitle(palette, 'Forma de Pagamento'),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: palette.brandPurple.withValues(alpha: 0.1),
+                      border: Border.all(
+                        color: palette.brandOrange,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    const SizedBox(height: 12),
-                  ] else ...[
-                    _buildPaymentOption(
-                      palette,
-                      'app',
-                      'Pagar agora pelo App',
-                      Icons.credit_card,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.storefront_rounded,
+                          color: palette.brandOrange,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Pagamento no local',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Pague diretamente na barbearia na hora do atendimento. Sem taxas no app.',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: palette.textSecondary,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                  ],
-                  _buildPaymentOption(
-                    palette,
-                    'person',
-                    'Pagar no local',
-                    Icons.storefront,
                   ),
 
                   const SizedBox(height: 24),
@@ -437,7 +469,8 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            widget.booking.barberShop.cancellationPolicyHours > 0
+                            widget.booking.barberShop.cancellationPolicyHours >
+                                    0
                                 ? 'Cancelamento ou remarcação gratuita até ${widget.booking.barberShop.cancellationPolicyHours}h antes do horário marcado.'
                                 : 'Cancelamento ou remarcação livre pelo aplicativo.',
                             style: TextStyle(
@@ -548,59 +581,6 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildPaymentOption(
-    AppPalette palette,
-    String value,
-    String title,
-    IconData icon,
-  ) {
-    final isSelected = _selectedPaymentMethod == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedPaymentMethod = value;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? palette.brandPurple.withValues(alpha: 0.12)
-              : palette.surface,
-          border: Border.all(
-            color: isSelected ? palette.brandOrange : palette.border,
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? palette.brandOrange : palette.textSecondary,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? palette.textPrimary : palette.textSecondary,
-                ),
-              ),
-            ),
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: isSelected ? palette.brandOrange : palette.textMuted,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
