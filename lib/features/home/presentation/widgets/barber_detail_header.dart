@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -8,8 +9,13 @@ import 'package:barber_flow/features/home/presentation/state/favorites_state.dar
 
 class BarberDetailHeader extends StatelessWidget {
   final BarberShop barberShop;
+  final String? heroTag;
 
-  const BarberDetailHeader({super.key, required this.barberShop});
+  const BarberDetailHeader({
+    super.key,
+    required this.barberShop,
+    this.heroTag,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,29 +32,31 @@ class BarberDetailHeader extends StatelessWidget {
   }
 
   Widget _buildCoverImage() {
+    final image = barberShop.imageUrl.isNotEmpty
+        ? AppNetworkImage(
+            imageUrl: barberShop.imageUrl,
+            height: 220,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorWidget: (context, url, error) {
+              return const ShopCoverPlaceholder(
+                height: 220,
+                width: double.infinity,
+                iconSize: 56,
+              );
+            },
+          )
+        : const ShopCoverPlaceholder(
+            height: 220,
+            width: double.infinity,
+            iconSize: 56,
+          );
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Stack(
         children: [
-          barberShop.imageUrl.isNotEmpty
-              ? AppNetworkImage(
-                  imageUrl: barberShop.imageUrl,
-                  height: 220,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorWidget: (context, url, error) {
-                    return const ShopCoverPlaceholder(
-                      height: 220,
-                      width: double.infinity,
-                      iconSize: 56,
-                    );
-                  },
-                )
-              : const ShopCoverPlaceholder(
-                  height: 220,
-                  width: double.infinity,
-                  iconSize: 56,
-                ),
+          heroTag != null ? Hero(tag: heroTag!, child: image) : image,
           Positioned(
             top: 16,
             right: 16,
@@ -142,7 +150,7 @@ class BarberDetailHeader extends StatelessWidget {
       children: [
         _buildActionButton(
           context,
-          Icons.place,
+          Icons.location_on_rounded,
           'Mapa',
           Colors.blue,
           onTap: () {
@@ -159,6 +167,7 @@ class BarberDetailHeader extends StatelessWidget {
           Icons.chat,
           'WhatsApp',
           const Color(0xFF25D366),
+          iconWidget: AppIcons.whatsapp(size: 23),
           onTap: () {
             ExternalLauncher.openWhatsApp(
               context,
@@ -208,6 +217,7 @@ class BarberDetailHeader extends StatelessWidget {
     IconData icon,
     String label,
     Color iconColor, {
+    Widget? iconWidget,
     VoidCallback? onTap,
   }) {
     final palette = context.palette;
@@ -227,7 +237,7 @@ class BarberDetailHeader extends StatelessWidget {
                   border: Border.all(color: palette.border),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: iconWidget ?? Icon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(height: 8),
               Text(

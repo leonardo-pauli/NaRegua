@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:flutter/material.dart';
 
 /// Custom purple gradient placeholder shown for barbershops without a cover photo.
@@ -29,10 +30,9 @@ class ShopCoverPlaceholder extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Icon(
-          Icons.content_cut_rounded,
+        child: AppIcons.scissorsComb(
           size: iconSize,
-          color: Colors.white.withValues(alpha: 0.72),
+          color: Colors.white.withValues(alpha: 0.78),
         ),
       ),
     );

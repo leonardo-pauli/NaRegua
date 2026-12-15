@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/social_login_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -223,7 +224,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 28),
             SocialLoginButton(
               text: 'Continuar com Google',
-              icon: Icons.g_mobiledata,
+              iconWidget: AppIcons.google(size: 22),
               onPressed: _onGoogleLoginPressed,
             ),
             const SizedBox(height: 12),

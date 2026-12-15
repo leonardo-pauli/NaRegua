@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -103,25 +104,30 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: Material(
-              color: _anyBarber
-                  ? palette.brandPurple.withValues(alpha: 0.12)
-                  : palette.surface,
-              shape: RoundedRectangleBorder(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              decoration: BoxDecoration(
+                color: _anyBarber
+                    ? palette.brandPurple.withValues(alpha: 0.12)
+                    : palette.surface,
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
+                border: Border.all(
                   color: _anyBarber ? palette.brandOrange : palette.border,
                   width: _anyBarber ? 2 : 1,
                 ),
               ),
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    _anyBarber = true;
-                    _selectedBarber = null;
-                  });
-                },
-                borderRadius: BorderRadius.circular(16),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() {
+                      _anyBarber = true;
+                      _selectedBarber = null;
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(16),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -160,18 +166,25 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                           ],
                         ),
                       ),
-                      Icon(
-                        _anyBarber
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        color: _anyBarber
-                            ? palette.brandOrange
-                            : palette.textMuted,
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        transitionBuilder: (child, anim) =>
+                            ScaleTransition(scale: anim, child: child),
+                        child: Icon(
+                          _anyBarber
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          key: ValueKey<bool>(_anyBarber),
+                          color: _anyBarber
+                              ? palette.brandOrange
+                              : palette.textMuted,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
+            ),
             ),
           ),
           Expanded(
@@ -192,27 +205,32 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                   final isSelected =
                       !_anyBarber && _selectedBarber?.id == member.id;
 
-                  return Material(
-                    color: isSelected
-                        ? palette.brandPurple.withValues(alpha: 0.12)
-                        : palette.surface,
-                    shape: RoundedRectangleBorder(
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? palette.brandPurple.withValues(alpha: 0.12)
+                          : palette.surface,
                       borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
+                      border: Border.all(
                         color: isSelected
                             ? palette.brandOrange
                             : palette.border,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
-                    child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          _anyBarber = false;
-                          _selectedBarber = member;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(16),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            _anyBarber = false;
+                            _selectedBarber = member;
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(16),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(
@@ -289,7 +307,8 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                         ),
                       ),
                     ),
-                  );
+                  ),
+                );
                 },
               ),
             ),

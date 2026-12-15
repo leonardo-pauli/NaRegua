@@ -200,10 +200,22 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       ),
                     )
                   else
-                    _buildBarbersList(
-                      context,
-                      _filterShops(
-                        state is HomeBarbersLoaded ? state.shops : const [],
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: KeyedSubtree(
+                        key: ValueKey(
+                          '${_searchController.text}|${_criteria.category}|${_criteria.onlyOpenNow}|${_criteria.minRating}|${_criteria.maxDistanceKm}',
+                        ),
+                        child: _buildBarbersList(
+                          context,
+                          _filterShops(
+                            state is HomeBarbersLoaded
+                                ? state.shops
+                                : const [],
+                          ),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 32),
@@ -397,6 +409,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
           delay: Duration(milliseconds: (index.clamp(0, 6)) * 45),
           child: BarberCard(
             barberShop: shop,
+            heroTag: 'explore-list-${shop.id}',
             name: '${shop.name} - ${shop.subtitle}',
             address: shop.address,
             rating: shop.rating,

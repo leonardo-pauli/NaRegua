@@ -110,7 +110,7 @@ class ActiveBookingCard extends StatelessWidget {
                               Row(
                                 children: [
                                   Icon(
-                                    Icons.location_on,
+                                    Icons.location_on_rounded,
                                     color: Colors.grey[400],
                                     size: 16,
                                   ),
@@ -146,7 +146,7 @@ class ActiveBookingCard extends StatelessWidget {
                               child: Column(
                                 children: [
                                   const Icon(
-                                    Icons.place,
+                                    Icons.location_on_rounded,
                                     color: Colors.blue,
                                     size: 28,
                                   ),

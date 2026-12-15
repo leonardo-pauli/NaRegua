@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
@@ -73,7 +74,7 @@ class _BarberShellView extends StatelessWidget {
       child: BlocBuilder<NavigationCubit, int>(
         builder: (context, currentIndex) {
           return Scaffold(
-            body: IndexedStack(
+            body: AnimatedTabStack(
               index: currentIndex,
               children: [
                 BarberDashboardPage(profile: profile),

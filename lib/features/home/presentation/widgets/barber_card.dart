@@ -3,6 +3,7 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +14,7 @@ class BarberCard extends StatelessWidget {
   final double rating;
   final String distance;
   final String imageUrl;
+  final String? heroTag;
 
   const BarberCard({
     super.key,
@@ -22,6 +24,7 @@ class BarberCard extends StatelessWidget {
     required this.rating,
     required this.distance,
     required this.imageUrl,
+    this.heroTag,
   });
 
   @override
@@ -29,12 +32,35 @@ class BarberCard extends StatelessWidget {
     final palette = context.palette;
     final isOpen = barberShop?.isCurrentlyOpen() ?? true;
 
+    final cover = SizedBox(
+      width: 82,
+      height: 82,
+      child: imageUrl.isNotEmpty
+          ? AppNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              errorWidget: (context, url, error) =>
+                  const ShopCoverPlaceholder(
+                    width: 82,
+                    height: 82,
+                    iconSize: 32,
+                  ),
+            )
+          : const ShopCoverPlaceholder(
+              width: 82,
+              height: 82,
+              iconSize: 32,
+            ),
+    );
+
     return BouncyTap(
       onTap: () {
         Navigator.pushNamed(
           context,
           '/barber_detail',
-          arguments: barberShop,
+          arguments: barberShop != null && heroTag != null
+              ? BarberDetailArgs(barberShop: barberShop!, heroTag: heroTag)
+              : barberShop,
         );
       },
       child: Container(
@@ -57,26 +83,9 @@ class BarberCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 82,
-                height: 82,
-                child: imageUrl.isNotEmpty
-                    ? AppNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (context, url, error) =>
-                            const ShopCoverPlaceholder(
-                              width: 82,
-                              height: 82,
-                              iconSize: 32,
-                            ),
-                      )
-                    : const ShopCoverPlaceholder(
-                        width: 82,
-                        height: 82,
-                        iconSize: 32,
-                      ),
-              ),
+              child: heroTag != null
+                  ? Hero(tag: heroTag!, child: cover)
+                  : cover,
             ),
             const SizedBox(width: 14),
             Expanded(

@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
 import 'package:barber_flow/features/booking/presentation/pages/my_bookings_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
@@ -44,7 +45,7 @@ class MainShellView extends StatelessWidget {
     return BlocBuilder<NavigationCubit, int>(
       builder: (context, currentIndex) {
         return Scaffold(
-          body: IndexedStack(
+          body: AnimatedTabStack(
             index: currentIndex,
             children: const [
               HomePage(),

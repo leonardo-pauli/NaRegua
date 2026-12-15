@@ -1,7 +1,9 @@
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:flutter/material.dart';
 
 class ExploreFeaturedCarousel extends StatefulWidget {
@@ -46,12 +48,33 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
             },
             itemBuilder: (context, index) {
               final shop = featured[index];
-              return GestureDetector(
+              final heroTag = 'explore-feat-${shop.id}';
+              final cover = shop.imageUrl.trim().isNotEmpty
+                  ? AppNetworkImage(
+                      imageUrl: shop.imageUrl,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) => const ShopCoverPlaceholder(
+                        height: 200,
+                        width: double.infinity,
+                        iconSize: 48,
+                      ),
+                    )
+                  : const ShopCoverPlaceholder(
+                      height: 200,
+                      width: double.infinity,
+                      iconSize: 48,
+                    );
+              return BouncyTap(
                 onTap: () {
                   Navigator.pushNamed(
                     context,
                     '/barber_detail',
-                    arguments: shop,
+                    arguments: BarberDetailArgs(
+                      barberShop: shop,
+                      heroTag: heroTag,
+                    ),
                   );
                 },
                 child: Column(
@@ -61,24 +84,7 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: shop.imageUrl.trim().isNotEmpty
-                              ? AppNetworkImage(
-                                  imageUrl: shop.imageUrl,
-                                  height: 200,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, _, _) =>
-                                      const ShopCoverPlaceholder(
-                                        height: 200,
-                                        width: double.infinity,
-                                        iconSize: 48,
-                                      ),
-                                )
-                              : const ShopCoverPlaceholder(
-                                  height: 200,
-                                  width: double.infinity,
-                                  iconSize: 48,
-                                ),
+                          child: Hero(tag: heroTag, child: cover),
                         ),
                         Positioned(
                           bottom: 0,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
@@ -204,22 +205,12 @@ class _HomeHeaderState extends State<HomeHeader> {
                   child: SizedBox(
                     width: 44,
                     height: 44,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 240),
-                      transitionBuilder: (child, anim) => RotationTransition(
-                        turns: Tween(begin: 0.75, end: 1.0).animate(anim),
-                        child: FadeTransition(opacity: anim, child: child),
-                      ),
-                      child: Icon(
-                        isDark
-                            ? Icons.light_mode_rounded
-                            : Icons.dark_mode_rounded,
-                        key: ValueKey(isDark),
-                        size: 20,
-                        color: isDark
-                            ? AppColors.orangeLight
-                            : AppColors.darkNavy,
-                      ),
+                    child: AnimatedThemeIcon(
+                      isDark: isDark,
+                      size: 20,
+                      color: isDark
+                          ? AppColors.orangeLight
+                          : AppColors.darkNavy,
                     ),
                   ),
                 ),

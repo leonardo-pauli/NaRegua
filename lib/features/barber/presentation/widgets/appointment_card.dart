@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
@@ -208,10 +209,7 @@ class AppointmentCard extends StatelessWidget {
                           'Olá ${appointment.clientName}! Sobre seu agendamento na ${appointment.barberShopName} (${appointment.formattedDate} às ${appointment.scheduledTime}).',
                     );
                   },
-                  icon: const Icon(
-                    Icons.chat_rounded,
-                    color: Color(0xFF25D366),
-                  ),
+                  icon: AppIcons.whatsapp(size: 24),
                   tooltip: 'Falar no WhatsApp',
                 ),
               if (appointment.isActive && onReschedule != null)

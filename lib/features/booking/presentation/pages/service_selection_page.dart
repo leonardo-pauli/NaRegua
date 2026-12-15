@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -150,24 +152,33 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                     (s) => s.id == service.id,
                   );
 
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Material(
-                      color: isSelected
-                          ? palette.brandPurple.withValues(alpha: 0.12)
-                          : palette.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
+                  return FadeSlideIn(
+                    delay: Duration(milliseconds: (index.clamp(0, 6)) * 35),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        decoration: BoxDecoration(
                           color: isSelected
-                              ? palette.brandOrange
-                              : palette.border,
-                          width: isSelected ? 2 : 1,
+                              ? palette.brandPurple.withValues(alpha: 0.12)
+                              : palette.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected
+                                ? palette.brandOrange
+                                : palette.border,
+                            width: isSelected ? 2 : 1,
+                          ),
                         ),
-                      ),
-                      child: InkWell(
-                        onTap: () => _toggleService(service),
-                        borderRadius: BorderRadius.circular(16),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              _toggleService(service);
+                            },
+                            borderRadius: BorderRadius.circular(16),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(
@@ -250,13 +261,25 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                                     ),
                                   ),
                                   const SizedBox(height: 8),
-                                  Icon(
-                                    isSelected
-                                        ? Icons.check_box
-                                        : Icons.check_box_outline_blank,
-                                    color: isSelected
-                                        ? palette.brandOrange
-                                        : palette.textMuted,
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 180),
+                                    transitionBuilder: (child, anim) =>
+                                        ScaleTransition(
+                                          scale: anim,
+                                          child: FadeTransition(
+                                            opacity: anim,
+                                            child: child,
+                                          ),
+                                        ),
+                                    child: Icon(
+                                      isSelected
+                                          ? Icons.check_box
+                                          : Icons.check_box_outline_blank,
+                                      key: ValueKey<bool>(isSelected),
+                                      color: isSelected
+                                          ? palette.brandOrange
+                                          : palette.textMuted,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -265,7 +288,9 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                         ),
                       ),
                     ),
-                  );
+                  ),
+                  ),
+                );
                 },
               ),
             ),

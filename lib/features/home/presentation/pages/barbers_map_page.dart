@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -500,10 +501,11 @@ class _BarberPinMarker extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.content_cut_rounded,
-                color: AppColors.white,
-                size: isSelected ? 20 : 16,
+              child: Center(
+                child: AppIcons.scissorsComb(
+                  color: AppColors.white,
+                  size: isSelected ? 20 : 16,
+                ),
               ),
             ),
             Positioned(

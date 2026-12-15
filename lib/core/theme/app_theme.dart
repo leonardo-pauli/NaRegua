@@ -2,7 +2,8 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Smooth fade + gentle upward slide transition used across all app routes.
+/// Smooth fade + gentle upward slide transition with subtle depth scale on
+/// outgoing routes, used across all app routes.
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder();
 
@@ -14,7 +15,17 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (route.isFirst) return child;
+    final secondaryCurved = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final depthChild = ScaleTransition(
+      scale: Tween<double>(begin: 1.0, end: 0.975).animate(secondaryCurved),
+      child: child,
+    );
+
+    if (route.isFirst) return depthChild;
     final curved = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,
@@ -27,7 +38,7 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
           begin: const Offset(0, 0.035),
           end: Offset.zero,
         ).animate(curved),
-        child: child,
+        child: depthChild,
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -85,10 +86,11 @@ class PromoBanner extends StatelessWidget {
                               width: 1.5,
                             ),
                           ),
-                          child: const Icon(
-                            Icons.content_cut_rounded,
-                            color: Colors.white,
-                            size: 38,
+                          child: Center(
+                            child: AppIcons.scissorsComb(
+                              size: 40,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),

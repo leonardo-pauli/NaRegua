@@ -263,3 +263,153 @@ class _AppShimmerCardState extends State<AppShimmerCard>
     );
   }
 }
+
+/// Preserves each tab's state like [IndexedStack], while animating tab switches
+/// with a subtle directional slide + cross-fade.
+class AnimatedTabStack extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+  final Duration duration;
+
+  const AnimatedTabStack({
+    super.key,
+    required this.index,
+    required this.children,
+    this.duration = const Duration(milliseconds: 220),
+  });
+
+  @override
+  State<AnimatedTabStack> createState() => _AnimatedTabStackState();
+}
+
+class _AnimatedTabStackState extends State<AnimatedTabStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _curved;
+  int? _previousIndex;
+  int _direction = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+      value: 1.0,
+    );
+    _curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && _previousIndex != null) {
+        setState(() => _previousIndex = null);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant AnimatedTabStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _previousIndex = oldWidget.index;
+      _direction = widget.index > oldWidget.index ? 1 : -1;
+      _controller.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _curved,
+      builder: (context, _) {
+        final t = _curved.value;
+        return Stack(
+          fit: StackFit.expand,
+          children: List.generate(widget.children.length, (i) {
+            final isCurrent = i == widget.index;
+            final isOutgoing = i == _previousIndex && t < 1.0;
+            final visible = isCurrent || isOutgoing;
+
+            Widget child = widget.children[i];
+            if (isCurrent && _previousIndex != null) {
+              child = Opacity(
+                opacity: t.clamp(0.0, 1.0),
+                child: FractionalTranslation(
+                  translation: Offset(_direction * 0.03 * (1.0 - t), 0),
+                  child: child,
+                ),
+              );
+            } else if (isOutgoing) {
+              child = Opacity(
+                opacity: (1.0 - t).clamp(0.0, 1.0),
+                child: FractionalTranslation(
+                  translation: Offset(-_direction * 0.02 * t, 0),
+                  child: child,
+                ),
+              );
+            }
+
+            return Offstage(
+              offstage: !visible,
+              child: TickerMode(
+                enabled: isCurrent,
+                child: IgnorePointer(
+                  ignoring: !isCurrent,
+                  child: child,
+                ),
+              ),
+            );
+          }),
+        );
+      },
+    );
+  }
+}
+
+/// Smooth rotating + fading sun/moon icon for theme toggles.
+class AnimatedThemeIcon extends StatelessWidget {
+  final bool isDark;
+  final double size;
+  final Color color;
+
+  const AnimatedThemeIcon({
+    super.key,
+    required this.isDark,
+    this.size = 20,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 260),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        return RotationTransition(
+          turns: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
+          child: FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.78, end: 1.0).animate(animation),
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: Icon(
+        isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+        key: ValueKey<bool>(isDark),
+        size: size,
+        color: color,
+      ),
+    );
+  }
+}

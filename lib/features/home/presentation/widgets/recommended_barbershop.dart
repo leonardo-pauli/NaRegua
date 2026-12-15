@@ -3,6 +3,7 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
+import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:flutter/material.dart';
 
 class RecommendedBarbershop extends StatelessWidget {
@@ -13,6 +14,24 @@ class RecommendedBarbershop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final heroTag = 'recommended-${shop.id}';
+    final cover = shop.imageUrl.trim().isNotEmpty
+        ? AppNetworkImage(
+            imageUrl: shop.imageUrl,
+            height: 176,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorWidget: (_, _, _) => const ShopCoverPlaceholder(
+              height: 176,
+              width: double.infinity,
+              iconSize: 48,
+            ),
+          )
+        : const ShopCoverPlaceholder(
+            height: 176,
+            width: double.infinity,
+            iconSize: 48,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,7 +47,11 @@ class RecommendedBarbershop extends StatelessWidget {
         const SizedBox(height: 14),
         BouncyTap(
           onTap: () {
-            Navigator.pushNamed(context, '/barber_detail', arguments: shop);
+            Navigator.pushNamed(
+              context,
+              '/barber_detail',
+              arguments: BarberDetailArgs(barberShop: shop, heroTag: heroTag),
+            );
           },
           child: Container(
             width: double.infinity,
@@ -54,24 +77,7 @@ class RecommendedBarbershop extends StatelessWidget {
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(19),
                       ),
-                      child: shop.imageUrl.trim().isNotEmpty
-                          ? AppNetworkImage(
-                              imageUrl: shop.imageUrl,
-                              height: 176,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, _, _) =>
-                                  const ShopCoverPlaceholder(
-                                    height: 176,
-                                    width: double.infinity,
-                                    iconSize: 48,
-                                  ),
-                            )
-                          : const ShopCoverPlaceholder(
-                              height: 176,
-                              width: double.infinity,
-                              iconSize: 48,
-                            ),
+                      child: Hero(tag: heroTag, child: cover),
                     ),
                     Positioned(
                       bottom: 0,

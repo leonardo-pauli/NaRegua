@@ -37,6 +37,7 @@ class NearestBarbershops extends StatelessWidget {
               delay: Duration(milliseconds: 50 * index),
               child: BarberCard(
                 barberShop: shop,
+                heroTag: 'nearest-${shop.id}',
                 name: '${shop.name} - ${shop.subtitle}',
                 address: shop.address,
                 rating: shop.rating,

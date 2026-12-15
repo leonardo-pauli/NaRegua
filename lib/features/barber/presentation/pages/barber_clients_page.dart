@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -513,11 +514,7 @@ class _ClientCard extends StatelessWidget {
                     IconButton(
                       tooltip: 'WhatsApp',
                       onPressed: onWhatsApp,
-                      icon: const Icon(
-                        Icons.chat_rounded,
-                        color: Color(0xFF25D366),
-                        size: 22,
-                      ),
+                      icon: AppIcons.whatsapp(size: 24),
                     ),
                 ],
               ),
@@ -697,10 +694,7 @@ class _ClientDetailSheetState extends State<_ClientDetailSheet> {
                               'Olá ${client.name}! Aqui é da ${widget.shopName}.',
                         );
                       },
-                      icon: const Icon(
-                        Icons.chat_rounded,
-                        color: Color(0xFF25D366),
-                      ),
+                      icon: AppIcons.whatsapp(size: 24),
                     ),
                 ],
               ),

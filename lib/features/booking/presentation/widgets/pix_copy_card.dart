@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/core/utils/pix_payload_generator.dart';
@@ -154,11 +155,7 @@ class _PixCopyCardState extends State<PixCopyCard> {
                       'Olá! Segue o comprovante do Pix referente ao meu agendamento.',
                 );
               },
-              icon: const Icon(
-                Icons.chat_rounded,
-                size: 16,
-                color: Color(0xFF25D366),
-              ),
+              icon: AppIcons.whatsapp(size: 18),
               label: Text(
                 'Enviar comprovante no WhatsApp',
                 style: TextStyle(

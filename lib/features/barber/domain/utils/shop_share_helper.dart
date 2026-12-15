@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:flutter/material.dart';
@@ -133,7 +134,7 @@ class ShopShareHelper {
                       );
                     }
                   },
-                  icon: const Icon(Icons.chat_rounded, size: 18),
+                  icon: AppIcons.whatsapp(size: 20),
                   label: const Text(
                     'Enviar no WhatsApp',
                     style: TextStyle(fontWeight: FontWeight.bold),

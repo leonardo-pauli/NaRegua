@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
@@ -161,6 +162,85 @@ void main() {
       await tester.tap(find.byType(AnimatedFavoriteHeart));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    });
+
+    testWidgets(
+      'AnimatedTabStack switches tabs smoothly and keeps inactive tabs offstage',
+      (tester) async {
+        var currentIndex = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: StatefulBuilder(
+              builder: (context, setState) => Scaffold(
+                body: AnimatedTabStack(
+                  index: currentIndex,
+                  children: const [
+                    Center(child: Text('Tab Um')),
+                    Center(child: Text('Tab Dois')),
+                  ],
+                ),
+                bottomNavigationBar: AppBottomNavBar(
+                  currentIndex: currentIndex,
+                  onTap: (i) => setState(() => currentIndex = i),
+                  items: const [
+                    AppBottomNavItem(
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home_rounded,
+                      label: 'Início',
+                    ),
+                    AppBottomNavItem(
+                      icon: Icons.person_outline_rounded,
+                      activeIcon: Icons.person_rounded,
+                      label: 'Perfil',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('Tab Um'), findsOneWidget);
+        expect(find.text('Tab Dois'), findsNothing);
+        expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+
+        await tester.tap(find.text('Perfil'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tab Dois'), findsOneWidget);
+        expect(find.text('Tab Um'), findsNothing);
+        expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+      },
+    );
+
+    testWidgets('AnimatedThemeIcon transitions between dark and light icons', (
+      tester,
+    ) async {
+      var isDark = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: IconButton(
+                onPressed: () => setState(() => isDark = !isDark),
+                icon: AnimatedThemeIcon(
+                  isDark: isDark,
+                  color: AppColors.darkNavy,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
     });
   });
 

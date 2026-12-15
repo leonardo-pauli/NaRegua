@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -183,8 +184,15 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           }
 
           if (state is! BarberAgendaLoaded) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryOrange),
+            return ListView(
+              padding: const EdgeInsets.all(20),
+              children: const [
+                AppShimmerCard(height: 112),
+                SizedBox(height: 14),
+                AppShimmerCard(height: 112),
+                SizedBox(height: 14),
+                AppShimmerCard(height: 112),
+              ],
             );
           }
 
@@ -257,16 +265,24 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
               Expanded(
                 child: AppRefreshIndicator(
                   onRefresh: () => _onRefresh(context),
-                  child: items.isEmpty
-                      ? ScrollableRefreshEmpty(
-                          child: _buildEmptyState(state.dateFilter),
-                        )
-                      : _buildList(
-                          context,
-                          items,
-                          state.allAppointments,
-                          state.updatingAppointmentId,
-                        ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: KeyedSubtree(
+                      key: ValueKey('${state.dateFilter.name}-$_showHistory'),
+                      child: items.isEmpty
+                          ? ScrollableRefreshEmpty(
+                              child: _buildEmptyState(state.dateFilter),
+                            )
+                          : _buildList(
+                              context,
+                              items,
+                              state.allAppointments,
+                              state.updatingAppointmentId,
+                            ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -288,20 +304,23 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return AppointmentCard(
-          key: ValueKey(item.id),
-          appointment: item,
-          isUpdating: updatingId == item.id,
-          onReschedule: () =>
-              _openRescheduleSheet(context, item, allAppointments),
-          onStatusChange: (newStatus) {
-            context.read<BarberAgendaBloc>().add(
-              UpdateAppointmentStatusEvent(
-                appointmentId: item.id,
-                newStatus: newStatus,
-              ),
-            );
-          },
+        return FadeSlideIn(
+          delay: Duration(milliseconds: (index.clamp(0, 5)) * 35),
+          child: AppointmentCard(
+            key: ValueKey(item.id),
+            appointment: item,
+            isUpdating: updatingId == item.id,
+            onReschedule: () =>
+                _openRescheduleSheet(context, item, allAppointments),
+            onStatusChange: (newStatus) {
+              context.read<BarberAgendaBloc>().add(
+                UpdateAppointmentStatusEvent(
+                  appointmentId: item.id,
+                  newStatus: newStatus,
+                ),
+              );
+            },
+          ),
         );
       },
     );

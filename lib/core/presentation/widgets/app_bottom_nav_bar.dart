@@ -49,75 +49,117 @@ class AppBottomNavBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final selected = index == currentIndex;
-              return Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: selected,
-                  label: item.label,
-                  child: InkWell(
-                    onTap: () {
-                      if (!selected) {
-                        HapticFeedback.selectionClick();
-                        onTap(index);
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: selected ? 18 : 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? palette.brandOrange.withValues(alpha: 0.16)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: AnimatedScale(
-                              scale: selected ? 1.08 : 1.0,
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOutBack,
-                              child: Icon(
-                                selected ? item.activeIcon : item.icon,
-                                size: 22,
-                                color: selected
-                                    ? palette.brandOrange
-                                    : palette.textMuted,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected
-                                  ? palette.brandOrange
-                                  : palette.textMuted,
-                            ),
-                          ),
-                        ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final count = items.length;
+              final itemWidth = count > 0 ? constraints.maxWidth / count : 0.0;
+              const pillWidth = 56.0;
+              final pillLeft =
+                  (currentIndex * itemWidth) + ((itemWidth - pillWidth) / 2);
+
+              return Stack(
+                alignment: Alignment.topLeft,
+                children: [
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    left: pillLeft.clamp(0.0, constraints.maxWidth),
+                    top: 4,
+                    child: Container(
+                      width: pillWidth,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: palette.brandOrange.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                   ),
-                ),
+                  Row(
+                    children: List.generate(items.length, (index) {
+                      final item = items[index];
+                      final selected = index == currentIndex;
+                      return Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: selected,
+                          label: item.label,
+                          child: InkWell(
+                            onTap: () {
+                              if (!selected) {
+                                HapticFeedback.selectionClick();
+                                onTap(index);
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    height: 32,
+                                    child: Center(
+                                      child: AnimatedSwitcher(
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
+                                        switchInCurve: Curves.easeOutCubic,
+                                        switchOutCurve: Curves.easeInCubic,
+                                        transitionBuilder: (child, anim) {
+                                          return FadeTransition(
+                                            opacity: anim,
+                                            child: ScaleTransition(
+                                              scale: Tween<double>(
+                                                begin: 0.84,
+                                                end: 1.0,
+                                              ).animate(anim),
+                                              child: child,
+                                            ),
+                                          );
+                                        },
+                                        child: Icon(
+                                          selected
+                                              ? item.activeIcon
+                                              : item.icon,
+                                          key: ValueKey<bool>(selected),
+                                          size: selected ? 23 : 21.5,
+                                          color: selected
+                                              ? palette.brandOrange
+                                              : palette.textMuted,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  AnimatedDefaultTextStyle(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeOutCubic,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: selected
+                                          ? palette.brandOrange
+                                          : palette.textMuted,
+                                    ),
+                                    child: Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               );
-            }),
+            },
           ),
         ),
       ),

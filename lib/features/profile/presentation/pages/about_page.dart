@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
 class AboutPage extends StatelessWidget {
@@ -44,8 +45,7 @@ class AboutPage extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.white, width: 3),
                       ),
-                      child: const Icon(
-                        Icons.content_cut,
+                      child: AppIcons.scissorsComb(
                         size: 64,
                         color: AppColors.white,
                       ),

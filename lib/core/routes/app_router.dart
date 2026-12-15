@@ -146,7 +146,19 @@ class AppRouter {
           builder: (_) => const BarbersMapPage(),
         );
       case barberDetail:
-        final barberShop = settings.arguments as BarberShop?;
+        final args = settings.arguments;
+        final BarberShop? barberShop;
+        final String? heroTag;
+        if (args is BarberDetailArgs) {
+          barberShop = args.barberShop;
+          heroTag = args.heroTag;
+        } else if (args is BarberShop) {
+          barberShop = args;
+          heroTag = null;
+        } else {
+          barberShop = null;
+          heroTag = null;
+        }
         if (barberShop == null) {
           return MaterialPageRoute(
             builder: (_) => Scaffold(
@@ -158,7 +170,10 @@ class AppRouter {
           );
         }
         return MaterialPageRoute(
-          builder: (_) => BarberDetailPage(barberShop: barberShop),
+          builder: (_) => BarberDetailPage(
+            barberShop: barberShop!,
+            heroTag: heroTag,
+          ),
         );
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfilePage());

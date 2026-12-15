@@ -11,10 +11,22 @@ import 'package:barber_flow/features/home/presentation/widgets/barber_detail_hea
 import 'package:barber_flow/features/home/presentation/widgets/barber_services_tab.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_schedule_tab.dart';
 
+class BarberDetailArgs {
+  final BarberShop barberShop;
+  final String? heroTag;
+
+  const BarberDetailArgs({required this.barberShop, this.heroTag});
+}
+
 class BarberDetailPage extends StatefulWidget {
   final BarberShop barberShop;
+  final String? heroTag;
 
-  const BarberDetailPage({super.key, required this.barberShop});
+  const BarberDetailPage({
+    super.key,
+    required this.barberShop,
+    this.heroTag,
+  });
 
   @override
   State<BarberDetailPage> createState() => _BarberDetailPageState();
@@ -85,7 +97,10 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 16),
-                  BarberDetailHeader(barberShop: currentShop),
+                  BarberDetailHeader(
+                    barberShop: currentShop,
+                    heroTag: widget.heroTag,
+                  ),
                   const SizedBox(height: 24),
                   _buildTabs(),
                   const SizedBox(height: 24),

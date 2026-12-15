@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -158,10 +159,11 @@ class _SplashPageState extends State<SplashPage>
                             color: AppColors.primaryOrange,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.content_cut_rounded,
-                            color: AppColors.white,
-                            size: 40,
+                          child: Center(
+                            child: AppIcons.scissorsComb(
+                              size: 40,
+                              color: AppColors.white,
+                            ),
                           ),
                         ),
                       ),

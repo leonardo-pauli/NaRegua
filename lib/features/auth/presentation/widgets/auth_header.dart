@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
 /// Seção hero (cabeçalho laranja) usada nas telas de autenticação.
@@ -59,10 +60,11 @@ class AuthHeader extends StatelessWidget {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.content_cut_rounded,
-            size: 42,
-            color: Colors.white,
+          child: Center(
+            child: AppIcons.scissorsComb(
+              size: 44,
+              color: Colors.white,
+            ),
           ),
         ),
       ),

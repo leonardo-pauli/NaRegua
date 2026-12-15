@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
@@ -207,7 +208,7 @@ class ActiveBookingTabContent extends StatelessWidget {
           Row(
             children: [
               _buildActionButton(
-                Icons.place,
+                Icons.location_on_rounded,
                 'Maps',
                 () {
                   ExternalLauncher.openMaps(
@@ -238,6 +239,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                 },
                 const Color(0xFF25D366),
                 palette.textSecondary,
+                iconWidget: AppIcons.whatsapp(size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -308,13 +310,14 @@ class ActiveBookingTabContent extends StatelessWidget {
     String label,
     VoidCallback onTap,
     Color iconColor,
-    Color textColor,
-  ) {
+    Color textColor, {
+    Widget? iconWidget,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Column(
         children: [
-          Icon(icon, color: iconColor, size: 24),
+          iconWidget ?? Icon(icon, color: iconColor, size: 24),
           const SizedBox(height: 4),
           Text(
             label,

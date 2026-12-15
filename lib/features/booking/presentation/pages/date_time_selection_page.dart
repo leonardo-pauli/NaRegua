@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -341,50 +342,68 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                         final isUnavailable = unavailableSlots.contains(time);
                         final isSelected =
                             !isUnavailable && effectiveSelectedTime == time;
-                        return Material(
-                          color: isUnavailable
-                              ? palette.surfaceElevated
-                              : isSelected
-                              ? AppColors.primaryOrange
-                              : palette.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          child: InkWell(
-                            onTap: isUnavailable
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _selectedTime = time;
-                                    });
-                                  },
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 190),
+                          curve: Curves.easeOutCubic,
+                          decoration: BoxDecoration(
+                            color: isUnavailable
+                                ? palette.surfaceElevated
+                                : isSelected
+                                ? AppColors.primaryOrange
+                                : palette.surface,
                             borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              width: 80,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isUnavailable
-                                      ? palette.border.withValues(alpha: 0.6)
-                                      : isSelected
-                                      ? AppColors.primaryOrange
-                                      : palette.border,
+                            border: Border.all(
+                              color: isUnavailable
+                                  ? palette.border.withValues(alpha: 0.6)
+                                  : isSelected
+                                  ? AppColors.primaryOrange
+                                  : palette.border,
+                            ),
+                            boxShadow: [
+                              if (isSelected)
+                                BoxShadow(
+                                  color: AppColors.primaryOrange.withValues(
+                                    alpha: 0.28,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
                                 ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                time,
-                                style: TextStyle(
-                                  color: isUnavailable
-                                      ? palette.textMuted
-                                      : isSelected
-                                      ? Colors.white
-                                      : palette.textPrimary,
-                                  fontWeight: isSelected
-                                      ? FontWeight.bold
-                                      : FontWeight.w500,
-                                  decoration: isUnavailable
-                                      ? TextDecoration.lineThrough
-                                      : null,
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: isUnavailable
+                                  ? null
+                                  : () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _selectedTime = time;
+                                      });
+                                    },
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                width: 80,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                alignment: Alignment.center,
+                                child: AnimatedDefaultTextStyle(
+                                  duration: const Duration(milliseconds: 180),
+                                  style: TextStyle(
+                                    color: isUnavailable
+                                        ? palette.textMuted
+                                        : isSelected
+                                        ? Colors.white
+                                        : palette.textPrimary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+                                    decoration: isUnavailable
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                  ),
+                                  child: Text(time),
                                 ),
                               ),
                             ),

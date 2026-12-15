@@ -146,6 +146,7 @@ class HomePage extends StatelessWidget {
                                           final shop = favorites[index];
                                           return BarberCard(
                                             barberShop: shop,
+                                            heroTag: 'favorite-${shop.id}',
                                             name:
                                                 '${shop.name} - ${shop.subtitle}',
                                             address: shop.address,
