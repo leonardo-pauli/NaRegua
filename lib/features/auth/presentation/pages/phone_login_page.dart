@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -70,13 +72,11 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
   }
 
   void _showSnackBar(String message, {bool isError = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
-        behavior: SnackBarBehavior.fixed,
-      ),
-    );
+    if (isError) {
+      AppToast.error(context, message);
+    } else {
+      AppToast.success(context, message);
+    }
   }
 
   @override
@@ -91,7 +91,6 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
           if (state is AuthSuccess) {
             final greetingName = state.user.displayName;
             _showSnackBar('Bem-vindo, $greetingName!', isError: false);
-            // Navegação global para Home é gerenciada pelo App
           } else if (state is AuthError) {
             _showSnackBar(state.message);
           } else if (state is AuthOtpSent) {
@@ -102,6 +101,21 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
           }
         },
         builder: (context, state) {
+          final isLoading = state is AuthLoading;
+          if (ResponsiveLayout.isDesktopWeb(context)) {
+            return WebSplitAuthScaffold(
+              headline: 'Entre rápido\ncom seu celular.',
+              subtitle:
+                  'Receba um código SMS de 6 dígitos para acessar seus agendamentos e barbearias favoritas sem precisar decorar senhas.',
+              highlights: const [
+                'Código de verificação único enviado por SMS',
+                'Acesso sincronizado entre computador e celular',
+                'Segurança garantida pelo Firebase Auth',
+              ],
+              formChild: _buildFormContent(isLoading),
+            );
+          }
+
           return Scaffold(
             appBar: AppBar(
               backgroundColor: Colors.transparent,
@@ -117,7 +131,7 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
                   child: Column(
                     children: [
                       SizedBox(height: heroHeight - 30),
-                      _buildFormCard(screenHeight, state is AuthLoading),
+                      _buildFormCard(screenHeight, isLoading),
                     ],
                   ),
                 ),
@@ -142,7 +156,14 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
         ),
       ),
       padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
-      child: Form(
+      child: _buildFormContent(isLoading),
+    );
+  }
+
+  Widget _buildFormContent(bool isLoading) {
+    final palette = context.palette;
+
+    return Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -243,7 +264,6 @@ class _PhoneLoginPageState extends State<PhoneLoginPage> {
             ],
           ],
         ),
-      ),
-    );
+      );
   }
 }

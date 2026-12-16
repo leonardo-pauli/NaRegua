@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
@@ -116,19 +118,13 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
         reply: replyText,
       );
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Resposta publicada com sucesso!')),
-        );
+        AppToast.success(context, 'Resposta publicada com sucesso!');
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Não foi possível salvar a resposta. Tente novamente.',
-            ),
-            backgroundColor: Colors.red.shade700,
-          ),
+        AppToast.error(
+          context,
+          'Não foi possível salvar a resposta. Tente novamente.',
         );
       }
     }
@@ -159,9 +155,309 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
 
   Widget _buildContent(BuildContext context, List<BarberReview> reviews) {
     final palette = context.palette;
+    final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
     final averageRating = reviews.isEmpty
         ? widget.profile.rating
         : reviews.fold<double>(0.0, (s, r) => s + r.rating) / reviews.length;
+
+    final summaryCard = Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: AppColors.purpleHeaderGradient,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.amber.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Colors.amber,
+              size: 30,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  averageRating > 0
+                      ? '${averageRating.toStringAsFixed(1)} de 5,0'
+                      : 'Sem nota ainda',
+                  style: const TextStyle(
+                    color: AppColors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${reviews.length} ${reviews.length == 1 ? 'avaliação recebida' : 'avaliações recebidas'}',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final emptyWidget = Container(
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.rate_review_outlined,
+            size: 42,
+            color: palette.textMuted,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Nenhuma avaliação ainda',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: palette.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Quando os clientes avaliarem seus atendimentos, você poderá responder aqui.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: palette.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    Widget buildReviewCard(BarberReview review) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    review.authorName,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    ...List.generate(5, (index) {
+                      return Icon(
+                        index < review.rating.floor()
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 16,
+                        color: Colors.amber,
+                      );
+                    }),
+                    const SizedBox(width: 4),
+                    Text(
+                      review.rating.toStringAsFixed(1),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (review.comment.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                review.comment,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: palette.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ],
+            if (review.hasReply) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: palette.surfaceElevated,
+                  borderRadius: BorderRadius.circular(12),
+                  border: const Border(
+                    left: BorderSide(
+                      color: AppColors.primaryOrange,
+                      width: 3,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sua resposta',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      review.barberReply!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _openReplySheet(context, review),
+                icon: Icon(
+                  Icons.reply_rounded,
+                  size: 16,
+                  color: palette.brandOrange,
+                ),
+                label: Text(
+                  review.hasReply ? 'Editar resposta' : 'Responder',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: palette.brandOrange,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (isDesktopWeb) {
+      final repliedCount = reviews.where((r) => r.hasReply).length;
+      return AppRefreshIndicator(
+        onRefresh: _onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          child: WebContentContainer(
+            maxWidth: 1120,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 330,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      summaryCard,
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: palette.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Engajamento',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Respondidas',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: palette.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  '$repliedCount de ${reviews.length}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: palette.brandOrange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Responder aos clientes aumenta a confiança e melhora a conversão de agendamentos.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  child: reviews.isEmpty
+                      ? emptyWidget
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: reviews.map(buildReviewCard).toList(),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return AppRefreshIndicator(
       onRefresh: _onRefresh,
@@ -169,219 +465,15 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: AppColors.purpleHeaderGradient,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.star_rounded,
-                        color: Colors.amber,
-                        size: 30,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            averageRating > 0
-                                ? '${averageRating.toStringAsFixed(1)} de 5,0'
-                                : 'Sem nota ainda',
-                            style: const TextStyle(
-                              color: AppColors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${reviews.length} ${reviews.length == 1 ? 'avaliação recebida' : 'avaliações recebidas'}',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              if (reviews.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: palette.border),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.rate_review_outlined,
-                        size: 42,
-                        color: palette.textMuted,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Nenhuma avaliação ainda',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: palette.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Quando os clientes avaliarem seus atendimentos, você poderá responder aqui.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                ...reviews.map(
-                  (review) => Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: palette.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                review.authorName,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                  color: palette.textPrimary,
-                                ),
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                ...List.generate(5, (index) {
-                                  return Icon(
-                                    index < review.rating.floor()
-                                        ? Icons.star_rounded
-                                        : Icons.star_border_rounded,
-                                    size: 16,
-                                    color: Colors.amber,
-                                  );
-                                }),
-                                const SizedBox(width: 4),
-                                Text(
-                                  review.rating.toStringAsFixed(1),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: palette.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        if (review.comment.trim().isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            review.comment,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: palette.textSecondary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                        if (review.hasReply) ...[
-                          const SizedBox(height: 12),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: palette.surfaceElevated,
-                              borderRadius: BorderRadius.circular(12),
-                              border: const Border(
-                                left: BorderSide(
-                                  color: AppColors.primaryOrange,
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Sua resposta',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: palette.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  review.barberReply!,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: palette.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            onPressed: () => _openReplySheet(context, review),
-                            icon: Icon(
-                              Icons.reply_rounded,
-                              size: 16,
-                              color: palette.brandOrange,
-                            ),
-                            label: Text(
-                              review.hasReply ? 'Editar resposta' : 'Responder',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: palette.brandOrange,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
+          summaryCard,
+          const SizedBox(height: 20),
+          if (reviews.isEmpty)
+            emptyWidget
+          else
+            ...reviews.map(buildReviewCard),
+        ],
+      ),
+    );
   }
 }
 

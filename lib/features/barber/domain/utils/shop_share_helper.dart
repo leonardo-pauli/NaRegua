@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -195,12 +196,9 @@ class ShopShareHelper {
                       webOnlyWindowName: openInNewTab ? '_blank' : null,
                     );
                     if (!launched && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Não foi possível abrir o WhatsApp no dispositivo.',
-                          ),
-                        ),
+                      AppToast.error(
+                        context,
+                        'Não foi possível abrir o WhatsApp no dispositivo.',
                       );
                     }
                   },
@@ -228,12 +226,9 @@ class ShopShareHelper {
                       Navigator.pop(sheetContext);
                     }
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Mensagem e link copiados! Cole no Instagram ou WhatsApp.',
-                          ),
-                        ),
+                      AppToast.success(
+                        context,
+                        'Mensagem e link copiados! Cole no Instagram ou WhatsApp.',
                       );
                     }
                   },

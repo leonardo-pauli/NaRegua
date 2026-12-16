@@ -1,4 +1,6 @@
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/domain/entities/user_entity.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -85,15 +87,7 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red.shade700,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    AppToast.error(context, message);
   }
 
   void _onNextPressed() {
@@ -187,6 +181,98 @@ class _BarberOnboardingPageState extends State<BarberOnboardingPage> {
       builder: (context, state) {
         final palette = context.palette;
         final isSaving = state is BarberShopNeedsOnboarding && state.isSaving;
+        final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
+        if (isDesktopWeb) {
+          return Scaffold(
+            backgroundColor: palette.scaffold,
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
+                  ),
+                  child: WebContentContainer(
+                    maxWidth: 780,
+                    child: Container(
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: palette.border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: palette.cardShadow,
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(28, 20, 20, 12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Configurar Barbearia • Passo ${_currentStep + 1} de 4',
+                                  style: TextStyle(
+                                    color: palette.textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: isSaving
+                                    ? null
+                                    : () => context.read<AuthBloc>().add(
+                                        const SignOutEvent(),
+                                      ),
+                                child: Text(
+                                  'Sair',
+                                  style: TextStyle(
+                                    color: palette.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: (_currentStep + 1) / 4,
+                              minHeight: 6,
+                              backgroundColor: palette.surfaceElevated,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppColors.primaryOrange,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+                            child: _buildCurrentStep(),
+                          ),
+                        ),
+                        _buildBottomBar(palette, isSaving),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        }
 
         return Scaffold(
           backgroundColor: palette.scaffold,

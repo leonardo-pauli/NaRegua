@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
@@ -97,6 +98,7 @@ class ManageTeamPage extends StatelessWidget {
 
         final palette = context.palette;
         final profile = state.profile;
+        final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
 
         return Scaffold(
           backgroundColor: palette.scaffold,
@@ -107,6 +109,34 @@ class ManageTeamPage extends StatelessWidget {
               'Gestão de Equipe',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
+            actions: [
+              if (isDesktopWeb && !profile.isSoloBarber)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: state.isSaving
+                          ? null
+                          : () => _openForm(context, profile),
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                      label: Text(
+                        state.isSaving
+                            ? 'Salvando...'
+                            : 'Adicionar Profissional',
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryOrange,
+                        foregroundColor: AppColors.white,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           body: SafeArea(
             child: profile.isSoloBarber
@@ -115,10 +145,13 @@ class ManageTeamPage extends StatelessWidget {
                       profile.ownerId,
                     ),
                     child: ScrollableRefreshEmpty(
-                      child: _buildSoloModeNotice(
-                        context,
-                        profile,
-                        state.isSaving,
+                      child: WebContentContainer(
+                        maxWidth: 620,
+                        child: _buildSoloModeNotice(
+                          context,
+                          profile,
+                          state.isSaving,
+                        ),
                       ),
                     ),
                   )
@@ -131,7 +164,57 @@ class ManageTeamPage extends StatelessWidget {
                               .refresh(profile.ownerId),
                           child: profile.team.isEmpty
                               ? ScrollableRefreshEmpty(
-                                  child: _buildEmptyState(palette),
+                                  child: WebContentContainer(
+                                    maxWidth: 620,
+                                    child: _buildEmptyState(palette),
+                                  ),
+                                )
+                              : isDesktopWeb
+                              ? SingleChildScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 28,
+                                    vertical: 24,
+                                  ),
+                                  child: WebContentContainer(
+                                    maxWidth: 1120,
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        const spacing = 16.0;
+                                        final columns =
+                                            constraints.maxWidth >= 700 ? 2 : 1;
+                                        final cardWidth =
+                                            (constraints.maxWidth -
+                                                spacing * (columns - 1)) /
+                                            columns;
+                                        return Wrap(
+                                          spacing: spacing,
+                                          runSpacing: 4,
+                                          children: profile.team.map((member) {
+                                            return SizedBox(
+                                              width: cardWidth,
+                                              child: _TeamMemberCard(
+                                                key: ValueKey(member.id),
+                                                member: member,
+                                                disabled: state.isSaving,
+                                                onEdit: () => _openForm(
+                                                  context,
+                                                  profile,
+                                                  member: member,
+                                                ),
+                                                onDelete: () => _confirmDelete(
+                                                  context,
+                                                  profile,
+                                                  member,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 )
                               : ListView.builder(
                                   physics:
@@ -159,23 +242,24 @@ class ManageTeamPage extends StatelessWidget {
                                 ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                        decoration: BoxDecoration(
-                          color: palette.surface,
-                          border: Border(
-                            top: BorderSide(color: palette.border),
+                      if (!isDesktopWeb)
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                          decoration: BoxDecoration(
+                            color: palette.surface,
+                            border: Border(
+                              top: BorderSide(color: palette.border),
+                            ),
+                          ),
+                          child: CustomButton(
+                            text: state.isSaving
+                                ? 'Salvando...'
+                                : 'Adicionar Profissional',
+                            onPressed: state.isSaving
+                                ? null
+                                : () => _openForm(context, profile),
                           ),
                         ),
-                        child: CustomButton(
-                          text: state.isSaving
-                              ? 'Salvando...'
-                              : 'Adicionar Profissional',
-                          onPressed: state.isSaving
-                              ? null
-                              : () => _openForm(context, profile),
-                        ),
-                      ),
                     ],
                   ),
           ),

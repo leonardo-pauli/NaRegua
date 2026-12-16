@@ -199,6 +199,7 @@ class BarberDashboardPage extends StatelessWidget {
                         Expanded(
                           flex: 4,
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               ShopStatusCard(
                                 isOpen: effectiveOpen,
@@ -209,13 +210,13 @@ class BarberDashboardPage extends StatelessWidget {
                                 onResetToAutomatic: handleResetAutomatic,
                               ),
                               const SizedBox(height: 16),
-                              _SummaryInfoCard(
+                              _DesktopInfoTile(
                                 icon: Icons.schedule_rounded,
                                 label: 'Horário hoje',
                                 value: currentProfile.todayHoursLabel,
                               ),
                               const SizedBox(height: 12),
-                              _SummaryInfoCard(
+                              _DesktopInfoTile(
                                 icon: currentProfile.isSoloBarber
                                     ? Icons.person_outline
                                     : Icons.groups_outlined,
@@ -225,7 +226,7 @@ class BarberDashboardPage extends StatelessWidget {
                                     : 'Barbearia com Equipe',
                               ),
                               const SizedBox(height: 12),
-                              _SummaryInfoCard(
+                              _DesktopInfoTile(
                                 icon: Icons.star_rounded,
                                 label: 'Avaliação da Barbearia',
                                 value: currentProfile.reviewsCount > 0
@@ -1169,6 +1170,74 @@ class _WeeklyRevenueBarChart extends StatelessWidget {
                   ),
                 );
               }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _DesktopInfoTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _DesktopInfoTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: palette.brandOrange.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 20, color: palette.brandOrange),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

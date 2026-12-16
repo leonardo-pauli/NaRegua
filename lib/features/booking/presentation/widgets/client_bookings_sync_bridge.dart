@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -269,11 +270,7 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
 
       if (submitted == true) {
         if (navContext.mounted) {
-          ScaffoldMessenger.of(navContext).showSnackBar(
-            const SnackBar(
-              content: Text('Obrigado pela sua avaliação!'),
-            ),
-          );
+          AppToast.success(navContext, 'Obrigado pela sua avaliação!');
         }
       } else {
         await ReviewService.instance.dismissReview(appointment.id);

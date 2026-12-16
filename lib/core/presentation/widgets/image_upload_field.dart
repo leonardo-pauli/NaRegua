@@ -1,5 +1,7 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -82,20 +84,10 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
       }
     } on ImageUploadException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
+      AppToast.error(context, e.message);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Não foi possível selecionar ou enviar a imagem.'),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
+      AppToast.error(context, 'Não foi possível selecionar ou enviar a imagem.');
     } finally {
       if (mounted) {
         setState(() => _isUploading = false);
@@ -209,64 +201,76 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
             _buildPreview(palette, imageUrl, hasImage),
             const SizedBox(width: 14),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      onPressed: _isUploading ? null : _showSourceSheet,
-                      icon: _isUploading
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.upload_rounded, size: 18),
-                      label: Text(
-                        _isUploading
-                            ? 'Enviando...'
-                            : hasImage
-                            ? 'Trocar foto'
-                            : 'Enviar foto',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: palette.brandPurple,
-                        side: BorderSide(color: palette.brandPurple),
-                        minimumSize: const Size(0, 44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: ResponsiveLayout.isDesktopWeb(context)
+                        ? 220
+                        : double.infinity,
                   ),
-                  if (hasImage && !_isUploading) ...[
-                    const SizedBox(height: 6),
-                    TextButton.icon(
-                      onPressed: () {
-                        setState(() => widget.controller.clear());
-                      },
-                      icon: Icon(
-                        Icons.delete_outline,
-                        size: 16,
-                        color: Colors.red.shade400,
-                      ),
-                      label: Text(
-                        'Remover foto',
-                        style: TextStyle(
-                          color: Colors.red.shade400,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 44,
+                        child: OutlinedButton.icon(
+                          onPressed: _isUploading ? null : _showSourceSheet,
+                          icon: _isUploading
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.upload_rounded, size: 18),
+                          label: Text(
+                            _isUploading
+                                ? 'Enviando...'
+                                : hasImage
+                                ? 'Trocar foto'
+                                : 'Enviar foto',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.brandPurple,
+                            side: BorderSide(color: palette.brandPurple),
+                            minimumSize: const Size(0, 44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         ),
                       ),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 32),
-                      ),
-                    ),
-                  ],
-                ],
+                      if (hasImage && !_isUploading) ...[
+                        const SizedBox(height: 6),
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() => widget.controller.clear());
+                          },
+                          icon: Icon(
+                            Icons.delete_outline,
+                            size: 16,
+                            color: Colors.red.shade400,
+                          ),
+                          label: Text(
+                            'Remover foto',
+                            style: TextStyle(
+                              color: Colors.red.shade400,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 32),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

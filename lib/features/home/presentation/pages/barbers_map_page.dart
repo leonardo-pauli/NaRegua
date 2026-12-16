@@ -1,5 +1,7 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
@@ -136,12 +138,9 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
       if (loc != null) {
         _mapController.move(LatLng(loc.latitude, loc.longitude), 15.0);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Não foi possível acessar seu GPS. Verifique as permissões de localização.',
-            ),
-          ),
+        AppToast.warning(
+          context,
+          'Não foi possível acessar seu GPS. Verifique as permissões de localização.',
         );
       }
     } finally {
@@ -223,32 +222,396 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
         ),
     ];
 
+    final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
+    final mapWidget = FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: initialCenter,
+        initialZoom: 13.5,
+        minZoom: 4,
+        maxZoom: 18,
+        onTap: (_, _) {
+          if (_selectedShopId != null) {
+            setState(() => _selectedShopId = null);
+          }
+        },
+      ),
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.barberflow.naregua',
+          tileProvider: widget.tileProvider,
+        ),
+        MarkerLayer(markers: markers),
+      ],
+    );
+
+    if (isDesktopWeb) {
+      return Scaffold(
+        backgroundColor: palette.scaffold,
+        body: Row(
+          children: [
+            Container(
+              width: 380,
+              decoration: BoxDecoration(
+                color: palette.surface,
+                border: Border(right: BorderSide(color: palette.border)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                    decoration: BoxDecoration(
+                      color: AppColors.darkNavy,
+                      border: Border(
+                        bottom: BorderSide(color: palette.border),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.white,
+                          ),
+                          tooltip: 'Voltar',
+                        ),
+                        const SizedBox(width: 4),
+                        const Expanded(
+                          child: Text(
+                            'Mapa de Barbearias',
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.pushReplacementNamed(
+                              context,
+                              AppRouter.exploreBarbers,
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.list_rounded,
+                            size: 18,
+                            color: AppColors.orangeLight,
+                          ),
+                          label: const Text(
+                            'Lista',
+                            style: TextStyle(
+                              color: AppColors.orangeLight,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${pinnedShops.length} ${pinnedShops.length == 1 ? 'barbearia' : 'barbearias'}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        FilterChip(
+                          label: const Text('Aberto agora'),
+                          selected: _onlyOpenNow,
+                          selectedColor: AppColors.primaryOrange,
+                          checkmarkColor: AppColors.white,
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _onlyOpenNow
+                                ? AppColors.white
+                                : palette.textPrimary,
+                          ),
+                          backgroundColor: palette.surfaceElevated,
+                          onSelected: (v) => setState(() => _onlyOpenNow = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: palette.divider),
+                  Expanded(
+                    child: filteredShops.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: _EmptyMapNotice(
+                                onlyOpenNow: _onlyOpenNow,
+                                onClearFilter: _onlyOpenNow
+                                    ? () => setState(() => _onlyOpenNow = false)
+                                    : null,
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(14),
+                            itemCount: filteredShops.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final shop = filteredShops[index];
+                              final isSelected = selectedShop?.id == shop.id;
+                              final isOpen = shop.isCurrentlyOpen();
+                              final pos = _coordsFor(shop);
+
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () {
+                                  setState(() => _selectedShopId = shop.id);
+                                  if (pos != null) {
+                                    _mapController.move(
+                                      pos,
+                                      _mapController.camera.zoom
+                                          .clamp(14.5, 18.0),
+                                    );
+                                  }
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? AppColors.primaryOrange
+                                            .withValues(alpha: 0.08)
+                                        : palette.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.primaryOrange
+                                          : palette.border,
+                                      width: isSelected ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: SizedBox(
+                                          width: 54,
+                                          height: 54,
+                                          child: shop.imageUrl.trim().isNotEmpty
+                                              ? AppNetworkImage(
+                                                  imageUrl: shop.imageUrl,
+                                                  fit: BoxFit.cover,
+                                                  errorWidget: (_, _, _) =>
+                                                      const ShopCoverPlaceholder(
+                                                        width: 54,
+                                                        height: 54,
+                                                        iconSize: 22,
+                                                      ),
+                                                )
+                                              : const ShopCoverPlaceholder(
+                                                  width: 54,
+                                                  height: 54,
+                                                  iconSize: 22,
+                                                ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    shop.name,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color:
+                                                          palette.textPrimary,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Container(
+                                                  width: 8,
+                                                  height: 8,
+                                                  decoration: BoxDecoration(
+                                                    color: isOpen
+                                                        ? const Color(
+                                                            0xFF10B981,
+                                                          )
+                                                        : Colors.red.shade400,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              shop.address,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: palette.textSecondary,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.star_rounded,
+                                                  size: 14,
+                                                  color: Colors.amber,
+                                                ),
+                                                const SizedBox(width: 3),
+                                                Text(
+                                                  shop.rating
+                                                      .toStringAsFixed(1),
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: palette.textPrimary,
+                                                  ),
+                                                ),
+                                                const Spacer(),
+                                                Text(
+                                                  isOpen ? 'Aberto' : 'Fechado',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: isOpen
+                                                        ? const Color(
+                                                            0xFF10B981,
+                                                          )
+                                                        : Colors.red.shade400,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  mapWidget,
+                  Positioned(
+                    right: 20,
+                    top: 20,
+                    child: Column(
+                      children: [
+                        _FloatingCircleButton(
+                          icon: Icons.add_rounded,
+                          tooltip: 'Aumentar zoom',
+                          onTap: () => _zoomBy(1.2),
+                        ),
+                        const SizedBox(height: 8),
+                        _FloatingCircleButton(
+                          icon: Icons.remove_rounded,
+                          tooltip: 'Diminuir zoom',
+                          onTap: () => _zoomBy(-1.2),
+                        ),
+                        const SizedBox(height: 12),
+                        _FloatingCircleButton(
+                          icon: _locatingUser
+                              ? Icons.hourglass_top_rounded
+                              : Icons.my_location_rounded,
+                          iconColor: AppColors.primaryOrange,
+                          tooltip: 'Minha localização',
+                          onTap: _centerOnUserLocation,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 16,
+                    bottom: 16,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.surface.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '© OpenStreetMap',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (selectedShop != null)
+                    Positioned(
+                      right: 20,
+                      bottom: 20,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 400),
+                        child: _SelectedShopCard(
+                          shop: selectedShop,
+                          resolvedCoords: _coordsFor(selectedShop),
+                          onOpenDetails: () {
+                            Navigator.pushNamed(
+                              context,
+                              AppRouter.barberDetail,
+                              arguments: selectedShop,
+                            );
+                          },
+                          onOpenRoute: () {
+                            final coords = _coordsFor(selectedShop!);
+                            ExternalLauncher.openMaps(
+                              context,
+                              address: selectedShop.address,
+                              latitude:
+                                  coords?.latitude ?? selectedShop.latitude,
+                              longitude:
+                                  coords?.longitude ?? selectedShop.longitude,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: palette.scaffold,
       body: Stack(
         children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: initialCenter,
-              initialZoom: 13.5,
-              minZoom: 4,
-              maxZoom: 18,
-              onTap: (_, _) {
-                if (_selectedShopId != null) {
-                  setState(() => _selectedShopId = null);
-                }
-              },
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.barberflow.naregua',
-                tileProvider: widget.tileProvider,
-              ),
-              MarkerLayer(markers: markers),
-            ],
-          ),
+          mapWidget,
 
           // Top floating controls
           Positioned(

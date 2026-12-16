@@ -89,12 +89,16 @@ class ProfileHeaderSection extends StatelessWidget {
                                 size: 14,
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                role,
-                                style: const TextStyle(
-                                  color: AppColors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                              Flexible(
+                                child: Text(
+                                  role,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
@@ -140,11 +144,15 @@ class ProfileHeaderSection extends StatelessWidget {
                     size: 18,
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    email,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontSize: 14,
+                  Expanded(
+                    child: Text(
+                      email,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ],

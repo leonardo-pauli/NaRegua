@@ -1,5 +1,7 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -106,15 +108,11 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   }
 
   void _showSnackBar(String message, {bool isError = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    if (isError) {
+      AppToast.error(context, message);
+    } else {
+      AppToast.success(context, message);
+    }
   }
 
   void _onSavePressed() {
@@ -419,6 +417,170 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       builder: (context, state) {
         final palette = context.palette;
         final isSaving = state is BarberShopLoaded && state.isSaving;
+        final isDesktop = ResponsiveLayout.isDesktopWeb(context);
+
+        Widget buildBusinessAndAddress() => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OnboardingStepBusiness(
+              formKey: _businessFormKey,
+              nameController: _nameController,
+              subtitleController: _subtitleController,
+              aboutController: _aboutController,
+              isSoloBarber: _isSoloBarber,
+              onSoloChanged: (val) => setState(() => _isSoloBarber = val),
+              selectedCategories: _selectedCategories,
+              onToggleCategory: (category) {
+                setState(() {
+                  if (_selectedCategories.contains(category)) {
+                    _selectedCategories.remove(category);
+                  } else {
+                    _selectedCategories.add(category);
+                  }
+                });
+              },
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Divider(),
+            ),
+            OnboardingStepAddress(
+              formKey: _addressFormKey,
+              phoneController: _phoneController,
+              cepController: _cepController,
+              addressController: _addressController,
+              neighborhoodController: _neighborhoodController,
+              cityController: _cityController,
+              imageUrlController: _imageUrlController,
+              phoneFormatter: _phoneFormatter,
+              cepFormatter: _cepFormatter,
+              latitude: _latitude,
+              longitude: _longitude,
+              onCoordinatesChanged: (lat, lng) {
+                setState(() {
+                  _latitude = lat;
+                  _longitude = lng;
+                });
+              },
+            ),
+          ],
+        );
+
+        Widget buildPortfolioHoursAndPolicies() => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildPortfolioSection(palette),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Divider(),
+            ),
+            Text(
+              'Horários de funcionamento',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            WorkingHoursEditor(
+              schedule: _workingHours,
+              onChanged: (updated) => setState(() => _workingHours = updated),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Divider(),
+            ),
+            Text(
+              'Confirmação de agendamentos',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: palette.border),
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: SwitchListTile(
+                value: _requireConfirmation,
+                activeThumbColor: AppColors.white,
+                activeTrackColor: AppColors.primaryOrange,
+                title: Text(
+                  'Exigir confirmação manual',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    _requireConfirmation
+                        ? 'Novos agendamentos entram como pendentes até você confirmar na agenda.'
+                        : 'Agendamento direto ativo: o horário já entra confirmado na hora para o cliente.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: palette.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() => _requireConfirmation = value);
+                },
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Divider(),
+            ),
+            Text(
+              'Política de cancelamento',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Defina a antecedência mínima para o cliente cancelar ou remarcar pelo aplicativo.',
+              style: TextStyle(fontSize: 13, color: palette.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: const [0, 1, 2, 4, 12, 24].map((hours) {
+                final selected = _cancellationPolicyHours == hours;
+                final label = hours == 0 ? 'Sem restrição' : '${hours}h antes';
+                return ChoiceChip(
+                  label: Text(label),
+                  selected: selected,
+                  selectedColor: AppColors.primaryOrange,
+                  labelStyle: TextStyle(
+                    color: selected ? AppColors.white : palette.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  backgroundColor: palette.surfaceElevated,
+                  onSelected: (_) =>
+                      setState(() => _cancellationPolicyHours = hours),
+                );
+              }).toList(),
+            ),
+          ],
+        );
 
         return Scaffold(
           backgroundColor: palette.scaffold,
@@ -429,192 +591,105 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
               'Editar Barbearia',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        OnboardingStepBusiness(
-                          formKey: _businessFormKey,
-                          nameController: _nameController,
-                          subtitleController: _subtitleController,
-                          aboutController: _aboutController,
-                          isSoloBarber: _isSoloBarber,
-                          onSoloChanged: (val) =>
-                              setState(() => _isSoloBarber = val),
-                          selectedCategories: _selectedCategories,
-                          onToggleCategory: (category) {
-                            setState(() {
-                              if (_selectedCategories.contains(category)) {
-                                _selectedCategories.remove(category);
-                              } else {
-                                _selectedCategories.add(category);
-                              }
-                            });
-                          },
+            actions: [
+              if (isDesktop)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: isSaving ? null : _onSavePressed,
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: Text(
+                        isSaving ? 'Salvando...' : 'Salvar Alterações',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryOrange,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        OnboardingStepAddress(
-                          formKey: _addressFormKey,
-                          phoneController: _phoneController,
-                          cepController: _cepController,
-                          addressController: _addressController,
-                          neighborhoodController: _neighborhoodController,
-                          cityController: _cityController,
-                          imageUrlController: _imageUrlController,
-                          phoneFormatter: _phoneFormatter,
-                          cepFormatter: _cepFormatter,
-                          latitude: _latitude,
-                          longitude: _longitude,
-                          onCoordinatesChanged: (lat, lng) {
-                            setState(() {
-                              _latitude = lat;
-                              _longitude = lng;
-                            });
-                          },
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
-                        ),
-                        _buildPortfolioSection(palette),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
-                        ),
-                        Text(
-                          'Horários de funcionamento',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        WorkingHoursEditor(
-                          schedule: _workingHours,
-                          onChanged: (updated) =>
-                              setState(() => _workingHours = updated),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
-                        ),
-                        Text(
-                          'Confirmação de agendamentos',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: palette.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: palette.border),
-                          ),
-                          child: SwitchListTile(
-                            value: _requireConfirmation,
-                            activeThumbColor: AppColors.white,
-                            activeTrackColor: AppColors.primaryOrange,
-                            title: Text(
-                              'Exigir confirmação manual',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                _requireConfirmation
-                                    ? 'Novos agendamentos entram como pendentes até você confirmar na agenda.'
-                                    : 'Agendamento direto ativo: o horário já entra confirmado na hora para o cliente.',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: palette.textSecondary,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ),
-                            onChanged: (value) {
-                              setState(() => _requireConfirmation = value);
-                            },
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Divider(),
-                        ),
-                        Text(
-                          'Política de cancelamento',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Defina a antecedência mínima para o cliente cancelar pelo aplicativo.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: const [0, 1, 2, 4, 12, 24].map((hours) {
-                            final selected = _cancellationPolicyHours == hours;
-                            final label =
-                                hours == 0 ? 'Sem restrição' : '${hours}h antes';
-                            return ChoiceChip(
-                              label: Text(label),
-                              selected: selected,
-                              selectedColor: AppColors.primaryOrange,
-                              labelStyle: TextStyle(
-                                color: selected
-                                    ? AppColors.white
-                                    : palette.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              backgroundColor: palette.surfaceElevated,
-                              onSelected: (_) => setState(
-                                () => _cancellationPolicyHours = hours,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    border: Border(top: BorderSide(color: palette.border)),
+            ],
+          ),
+          body: SafeArea(
+            child: isDesktop
+                ? SingleChildScrollView(
+                    child: WebContentContainer(
+                      maxWidth: 1180,
+                      desktopPadding: const EdgeInsets.all(28),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: palette.surface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: buildBusinessAndAddress(),
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: palette.surface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: buildPortfolioHoursAndPolicies(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              buildBusinessAndAddress(),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 28),
+                                child: Divider(),
+                              ),
+                              buildPortfolioHoursAndPolicies(),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          border: Border(
+                            top: BorderSide(color: palette.border),
+                          ),
+                        ),
+                        child: CustomButton(
+                          text: isSaving ? 'Salvando...' : 'Salvar Alterações',
+                          onPressed: isSaving ? null : _onSavePressed,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: CustomButton(
-                    text: isSaving ? 'Salvando...' : 'Salvar Alterações',
-                    onPressed: isSaving ? null : _onSavePressed,
-                  ),
-                ),
-              ],
-            ),
           ),
         );
       },

@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -212,12 +213,7 @@ class _ManualAppointmentSheetState extends State<ManualAppointmentSheet> {
     } else {
       final selected = _selectedServices;
       if (selected.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Selecione pelo menos um serviço.'),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        AppToast.error(context, 'Selecione pelo menos um serviço.');
         return;
       }
       servicesSummary = selected.map((s) => s.name).join(' + ');

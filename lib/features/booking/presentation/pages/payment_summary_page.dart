@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
@@ -173,13 +174,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       );
       if (errorMessage != null) {
         setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
-            backgroundColor: Colors.red.shade700,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppToast.error(context, errorMessage);
         return;
       }
     }
@@ -311,217 +306,220 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       body: WebContentContainer(
         maxWidth: ResponsiveLayout.maxFormWidth,
         child: Column(
-        children: [
-          RulerProgressBar(currentStep: totalSteps, totalSteps: totalSteps),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSectionTitle(palette, 'Detalhes do Agendamento'),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: palette.border),
-                    ),
-                    child: Column(
-                      children: [
-                        _buildSummaryRow(
-                          palette,
-                          services.length > 1 ? 'Serviços' : 'Serviço',
-                          widget.booking.servicesSummary,
-                        ),
-                        const Divider(height: 24),
-                        _buildSummaryRow(
-                          palette,
-                          'Duração estimada',
-                          widget.booking.formattedTotalDuration,
-                        ),
-                        if (!widget.booking.barberShop.isSoloBarber) ...[
+          children: [
+            RulerProgressBar(currentStep: totalSteps, totalSteps: totalSteps),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle(palette, 'Detalhes do Agendamento'),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildSummaryRow(
+                            palette,
+                            services.length > 1 ? 'Serviços' : 'Serviço',
+                            widget.booking.servicesSummary,
+                          ),
                           const Divider(height: 24),
                           _buildSummaryRow(
                             palette,
-                            'Profissional',
-                            widget.booking.professionalLabel,
+                            'Duração estimada',
+                            widget.booking.formattedTotalDuration,
                           ),
+                          if (!widget.booking.barberShop.isSoloBarber) ...[
+                            const Divider(height: 24),
+                            _buildSummaryRow(
+                              palette,
+                              'Profissional',
+                              widget.booking.professionalLabel,
+                            ),
+                          ],
+                          const Divider(height: 24),
+                          _buildSummaryRow(
+                            palette,
+                            'Data',
+                            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+                          ),
+                          const Divider(height: 24),
+                          _buildSummaryRow(palette, 'Hora', time),
                         ],
-                        const Divider(height: 24),
-                        _buildSummaryRow(
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    _buildSectionTitle(palette, 'Observações (opcional)'),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _notesController,
+                      maxLines: 2,
+                      maxLength: 140,
+                      style: TextStyle(color: palette.textPrimary),
+                      decoration: InputDecoration(
+                        hintText: 'Ex.: degradê na zero, barba desenhada...',
+                        hintStyle: TextStyle(
+                          color: palette.textMuted,
+                          fontSize: 14,
+                        ),
+                        filled: true,
+                        fillColor: palette.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: palette.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: palette.border),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    _buildSectionTitle(palette, 'Resumo de Valores'),
+                    const SizedBox(height: 16),
+                    ...services.map(
+                      (service) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _buildPriceRow(
                           palette,
-                          'Data',
-                          '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+                          service.name,
+                          service.price,
                         ),
-                        const Divider(height: 24),
-                        _buildSummaryRow(palette, 'Hora', time),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  _buildSectionTitle(palette, 'Observações (opcional)'),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _notesController,
-                    maxLines: 2,
-                    maxLength: 140,
-                    style: TextStyle(color: palette.textPrimary),
-                    decoration: InputDecoration(
-                      hintText: 'Ex.: degradê na zero, barba desenhada...',
-                      hintStyle: TextStyle(
-                        color: palette.textMuted,
-                        fontSize: 14,
-                      ),
-                      filled: true,
-                      fillColor: palette.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: palette.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: palette.border),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  _buildSectionTitle(palette, 'Resumo de Valores'),
-                  const SizedBox(height: 16),
-                  ...services.map(
-                    (service) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildPriceRow(
-                        palette,
-                        service.name,
-                        service.price,
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Divider(),
                     ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Divider(),
-                  ),
-                  _buildPriceRow(palette, 'Total', total, isTotal: true),
+                    _buildPriceRow(palette, 'Total', total, isTotal: true),
 
-                  const SizedBox(height: 28),
+                    const SizedBox(height: 28),
 
-                  _buildSectionTitle(palette, 'Forma de Pagamento'),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: palette.brandPurple.withValues(alpha: 0.1),
-                      border: Border.all(
-                        color: palette.brandOrange,
-                        width: 1.5,
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.storefront_rounded,
+                    _buildSectionTitle(palette, 'Forma de Pagamento'),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: palette.brandPurple.withValues(alpha: 0.1),
+                        border: Border.all(
                           color: palette.brandOrange,
+                          width: 1.5,
                         ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Pagamento no local',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                  color: palette.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                'Pague diretamente na barbearia na hora do atendimento. Sem taxas no app.',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: palette.textSecondary,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ],
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.storefront_rounded,
+                            color: palette.brandOrange,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: palette.surfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: palette.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: palette.brandOrange,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            widget.booking.barberShop.cancellationPolicyHours >
-                                    0
-                                ? 'Cancelamento ou remarcação gratuita até ${widget.booking.barberShop.cancellationPolicyHours}h antes do horário marcado.'
-                                : 'Cancelamento ou remarcação livre pelo aplicativo.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: palette.textSecondary,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Pagamento no local',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: palette.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Pague diretamente na barbearia na hora do atendimento. Sem taxas no app.',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: palette.textSecondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: palette.surfaceElevated,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: palette.brandOrange,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              widget
+                                          .booking
+                                          .barberShop
+                                          .cancellationPolicyHours >
+                                      0
+                                  ? 'Cancelamento ou remarcação gratuita até ${widget.booking.barberShop.cancellationPolicyHours}h antes do horário marcado.'
+                                  : 'Cancelamento ou remarcação livre pelo aplicativo.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                border: Border(top: BorderSide(color: palette.border)),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: _onConfirm,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryOrange,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              border: Border(top: BorderSide(color: palette.border)),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _onConfirm,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryOrange,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Text(
-                  'Confirmar R\$ ${total.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                  child: Text(
+                    'Confirmar R\$ ${total.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

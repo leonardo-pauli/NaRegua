@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
@@ -200,16 +201,17 @@ class BarberDetailHeader extends StatelessWidget {
               isFav ? const Color(0xFFFF4D67) : context.palette.textSecondary,
               onTap: () {
                 favoritesStore.toggleFavorite(barberShop.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isFav
-                          ? '${barberShop.name} removida dos favoritos.'
-                          : '${barberShop.name} salva nos favoritos!',
-                    ),
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
+                if (isFav) {
+                  AppToast.info(
+                    context,
+                    '${barberShop.name} removida dos favoritos.',
+                  );
+                } else {
+                  AppToast.success(
+                    context,
+                    '${barberShop.name} salva nos favoritos!',
+                  );
+                }
               },
             );
           },

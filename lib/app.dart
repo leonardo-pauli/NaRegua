@@ -1,8 +1,10 @@
 import 'package:barber_flow/core/constants/app_constants.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/platform/app_scroll_behavior.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -66,6 +68,34 @@ class App extends StatelessWidget {
                 themeMode: themeMode,
                 themeAnimationDuration: const Duration(milliseconds: 280),
                 themeAnimationCurve: Curves.easeOutCubic,
+                builder: (context, child) {
+                  if (!ResponsiveLayout.isDesktopWeb(context) ||
+                      child == null) {
+                    return child ?? const SizedBox.shrink();
+                  }
+                  final baseTheme = Theme.of(context);
+                  final palette = context.palette;
+                  return Theme(
+                    data: baseTheme.copyWith(
+                      snackBarTheme: SnackBarThemeData(
+                        behavior: SnackBarBehavior.floating,
+                        width: 400,
+                        elevation: 10,
+                        backgroundColor: palette.surface,
+                        contentTextStyle: TextStyle(
+                          color: palette.textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(color: palette.border),
+                        ),
+                      ),
+                    ),
+                    child: child,
+                  );
+                },
                 onGenerateRoute: AppRouter.onGenerateRoute,
                 initialRoute: AppRouter.splash,
               );

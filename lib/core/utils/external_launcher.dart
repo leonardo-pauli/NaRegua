@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -96,8 +97,6 @@ class ExternalLauncher {
   }
 
   static void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.error(context, message);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
@@ -89,6 +90,7 @@ class ManageTimeBlocksPage extends StatelessWidget {
         final palette = context.palette;
         final profile = state is BarberShopLoaded ? state.profile : null;
         final isSaving = state is BarberShopLoaded && state.isSaving;
+        final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
 
         return Scaffold(
           backgroundColor: palette.scaffold,
@@ -99,8 +101,32 @@ class ManageTimeBlocksPage extends StatelessWidget {
               'Folgas',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
+            actions: [
+              if (isDesktopWeb && profile != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: isSaving
+                          ? null
+                          : () => _addBlock(context, profile),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Nova Folga'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryOrange,
+                        foregroundColor: AppColors.white,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          floatingActionButton: profile == null
+          floatingActionButton: (profile == null || isDesktopWeb)
               ? null
               : FloatingActionButton.extended(
                   onPressed: isSaving
@@ -179,6 +205,121 @@ class ManageTimeBlocksPage extends StatelessWidget {
     }
 
     final now = DateTime.now();
+    final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
+    Widget buildBlockCard(TimeBlockEntity block) {
+      final isUpcoming = block.isUpcomingFrom(now);
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isUpcoming
+                ? palette.brandOrange.withValues(alpha: 0.35)
+                : palette.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: (isUpcoming
+                        ? AppColors.primaryOrange
+                        : palette.textMuted)
+                    .withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                block.isFullDay
+                    ? Icons.event_busy_rounded
+                    : Icons.schedule_rounded,
+                color: isUpcoming ? palette.brandOrange : palette.textMuted,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${block.formattedDate} • ${block.formattedPeriod}',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isUpcoming
+                          ? palette.textPrimary
+                          : palette.textSecondary,
+                    ),
+                  ),
+                  if (block.professionalName.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Profissional: ${block.professionalName}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                  ],
+                  if (block.reason.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      block.reason,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: isSaving
+                  ? null
+                  : () => _removeBlock(context, profile, block),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: Colors.red.shade400,
+              ),
+              tooltip: 'Remover bloqueio',
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (isDesktopWeb) {
+      return AppRefreshIndicator(
+        onRefresh: () => context.read<BarberShopBloc>().refresh(profile.ownerId),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          child: WebContentContainer(
+            maxWidth: 1080,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const spacing = 16.0;
+                final columns = constraints.maxWidth >= 700 ? 2 : 1;
+                final cardWidth =
+                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: blocks
+                      .map((b) => SizedBox(width: cardWidth, child: buildBlockCard(b)))
+                      .toList(),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
     return AppRefreshIndicator(
       onRefresh: () => context.read<BarberShopBloc>().refresh(profile.ownerId),
       child: ListView.separated(
@@ -186,94 +327,7 @@ class ManageTimeBlocksPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
         itemCount: blocks.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final block = blocks[index];
-          final isUpcoming = block.isUpcomingFrom(now);
-
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isUpcoming
-                    ? palette.brandOrange.withValues(alpha: 0.35)
-                    : palette.border,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: (isUpcoming
-                            ? AppColors.primaryOrange
-                            : palette.textMuted)
-                        .withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    block.isFullDay
-                        ? Icons.event_busy_rounded
-                        : Icons.schedule_rounded,
-                    color: isUpcoming
-                        ? palette.brandOrange
-                        : palette.textMuted,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${block.formattedDate} • ${block.formattedPeriod}',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: isUpcoming
-                              ? palette.textPrimary
-                              : palette.textSecondary,
-                        ),
-                      ),
-                      if (block.professionalName.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'Profissional: ${block.professionalName}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                      ],
-                      if (block.reason.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          block.reason,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: isSaving
-                      ? null
-                      : () => _removeBlock(context, profile, block),
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    color: Colors.red.shade400,
-                  ),
-                  tooltip: 'Remover bloqueio',
-                ),
-              ],
-            ),
-          );
-        },
+        itemBuilder: (context, index) => buildBlockCard(blocks[index]),
       ),
     );
   }

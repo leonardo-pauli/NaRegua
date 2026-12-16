@@ -4,6 +4,7 @@ import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/main_shell_page.dart';
 import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -22,9 +23,11 @@ import 'package:barber_flow/features/auth/domain/usecases/update_phone_number.da
 import 'package:barber_flow/features/auth/domain/usecases/update_profile.dart';
 import 'package:barber_flow/features/auth/domain/usecases/verify_otp.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:barber_flow/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:barber_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
 import 'package:barber_flow/features/barber/domain/repositories/barber_repository.dart';
@@ -36,8 +39,13 @@ import 'package:barber_flow/features/barber/domain/usecases/toggle_shop_open_sta
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_event.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
+import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_event.dart';
+import 'package:barber_flow/features/barber/presentation/pages/barber_agenda_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/barber_shell_page.dart';
+import 'package:barber_flow/features/barber/presentation/pages/edit_barber_shop_page.dart';
+import 'package:barber_flow/features/barber/presentation/pages/manage_services_page.dart';
 import 'package:barber_flow/features/barber/presentation/widgets/web_barber_sidebar.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
@@ -48,6 +56,7 @@ import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/home/presentation/widgets/web_barber_grid_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/web_home_view.dart';
+import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -176,6 +185,7 @@ BarberShop _sampleShop() {
 
 void main() {
   tearDown(() async {
+    AppToast.dismissActive();
     PlatformCapabilities.resetOverrides();
     await sl.reset();
   });
@@ -409,6 +419,223 @@ void main() {
       expect(find.byType(WebSplitAuthScaffold), findsOneWidget);
       expect(find.text('Seu estilo merece\nhorário marcado.'), findsOneWidget);
       expect(find.text('Entrar'), findsOneWidget);
+    });
+
+    testWidgets(
+      'ForgotPasswordPage renders WebSplitAuthScaffold on Desktop Web',
+      (tester) async {
+        PlatformCapabilities.debugOverrideIsWeb = true;
+        PlatformCapabilities.debugOverridePlatform = TargetPlatform.windows;
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final authBloc = _createAuthBloc();
+        addTearDown(authBloc.close);
+
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: authBloc,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const ForgotPasswordPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(WebSplitAuthScaffold), findsOneWidget);
+        expect(find.text('Esqueceu a senha?'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'BarberAgendaPage, ManageServicesPage and EditBarberShopPage render bespoke Desktop Web layouts without overflow',
+      (tester) async {
+        PlatformCapabilities.debugOverrideIsWeb = true;
+        PlatformCapabilities.debugOverridePlatform = TargetPlatform.windows;
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final profile = BarberProfileEntity(
+          id: 'barber-2',
+          ownerId: 'barber-2',
+          name: 'Zé Ruela BarberShop',
+          onboardingCompleted: true,
+          workingHours: DayWorkingHours.defaultSchedule(),
+          services: const [
+            ShopServiceEntity(
+              id: 'srv-1',
+              name: 'Corte + Barba',
+              description: 'Combo completo',
+              price: 65,
+              durationMinutes: 60,
+            ),
+          ],
+        );
+        final barberRepo = _FakeBarberRepo(profile);
+        final apptRepo = _FakeAppointmentRepo();
+        final shopBloc = BarberShopBloc(
+          GetMyBarberShop(barberRepo),
+          SaveBarberShop(barberRepo),
+          ToggleShopOpenStatus(barberRepo),
+        )..add(LoadMyBarberShopEvent(profile.ownerId));
+        final agendaBloc = BarberAgendaBloc(
+          WatchBarberAppointments(apptRepo),
+          UpdateAppointmentStatus(apptRepo),
+          CreateAppointment(apptRepo),
+          RescheduleAppointment(apptRepo),
+        )..add(WatchBarberAgendaEvent(profile.id));
+        addTearDown(() {
+          shopBloc.close();
+          agendaBloc.close();
+        });
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: shopBloc),
+              BlocProvider.value(value: agendaBloc),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: BarberAgendaPage(barberShopId: profile.id),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Agenda de Clientes'), findsOneWidget);
+        expect(find.text('Novo encaixe'), findsOneWidget);
+        expect(find.byType(FloatingActionButton), findsNothing);
+
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: shopBloc,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const ManageServicesPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Gestão de Serviços'), findsOneWidget);
+        expect(find.text('Novo Serviço'), findsOneWidget);
+        expect(find.text('Corte + Barba'), findsOneWidget);
+
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: shopBloc,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: EditBarberShopPage(profile: profile),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Editar Barbearia'), findsOneWidget);
+        expect(find.text('Salvar Alterações'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ProfilePage renders 2-column Desktop Web Account Overview without overflow',
+      (tester) async {
+        PlatformCapabilities.debugOverrideIsWeb = true;
+        PlatformCapabilities.debugOverridePlatform = TargetPlatform.windows;
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final authBloc = _createAuthBloc();
+        addTearDown(authBloc.close);
+
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: authBloc,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const ProfilePage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Meu Perfil'), findsOneWidget);
+        expect(find.text('Aparência'), findsOneWidget);
+        expect(find.text('Configurações'), findsOneWidget);
+      },
+    );
+  });
+
+  group('AppToast — Desktop Web Floating Toast vs Mobile SnackBar', () {
+    testWidgets(
+      'Desktop Web displays floating top-right Overlay Toast instead of bottom SnackBar',
+      (tester) async {
+        PlatformCapabilities.debugOverrideIsWeb = true;
+        PlatformCapabilities.debugOverridePlatform = TargetPlatform.windows;
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => ElevatedButton(
+                  onPressed: () => AppToast.success(
+                    context,
+                    'Alterações salvas com sucesso!',
+                  ),
+                  child: const Text('Disparar'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Disparar'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(find.text('Tudo certo'), findsOneWidget);
+        expect(find.text('Alterações salvas com sucesso!'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+
+        AppToast.dismissActive();
+        await tester.pump();
+      },
+    );
+
+    testWidgets('Mobile displays native SnackBar', (tester) async {
+      PlatformCapabilities.debugOverrideIsWeb = false;
+      PlatformCapabilities.debugOverridePlatform = TargetPlatform.android;
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () =>
+                    AppToast.success(context, 'Salvo no aplicativo!'),
+                child: const Text('Disparar'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Disparar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Salvo no aplicativo!'), findsOneWidget);
     });
   });
 }

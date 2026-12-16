@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
@@ -96,6 +97,139 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
           );
           final showTeamCommissions =
               team.isNotEmpty && summary.professionalCommissions.isNotEmpty;
+          final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
+          if (isDesktopWeb) {
+            return AppRefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 24,
+                ),
+                child: WebContentContainer(
+                  maxWidth: 1160,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        alignment: WrapAlignment.spaceBetween,
+                        children: [
+                          _buildPeriodSelector(palette),
+                          if (team.isNotEmpty)
+                            _buildProfessionalSelector(palette, team),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildHeroRevenueCard(summary),
+                                const SizedBox(height: 18),
+                                _buildKpiRow(palette, summary),
+                                const SizedBox(height: 18),
+                                _buildSevenDayChart(
+                                  palette,
+                                  summary.lastSevenDays,
+                                ),
+                                if (showTeamCommissions) ...[
+                                  const SizedBox(height: 18),
+                                  _buildCommissionsCard(palette, summary),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 22),
+                          Expanded(
+                            flex: 5,
+                            child: Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: palette.surface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: palette.border),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: palette.cardShadow,
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.receipt_long_outlined,
+                                        size: 20,
+                                        color: palette.brandOrange,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Extrato de Atendimentos',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: palette.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: palette.surfaceElevated,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '${summary.completedAppointments.length}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: palette.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  if (summary.completedAppointments.isEmpty)
+                                    _buildEmptyStatement(palette)
+                                  else
+                                    ...summary.completedAppointments.map(
+                                      (appt) => _StatementTile(
+                                        key: ValueKey(appt.id),
+                                        appointment: appt,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
 
           return AppRefreshIndicator(
             onRefresh: () => _onRefresh(context),

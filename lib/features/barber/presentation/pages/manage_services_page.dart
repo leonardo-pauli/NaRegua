@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -102,6 +103,7 @@ class ManageServicesPage extends StatelessWidget {
         final palette = context.palette;
         final profile = state.profile;
         final services = profile.services;
+        final isDesktop = ResponsiveLayout.isDesktopWeb(context);
 
         return Scaffold(
           backgroundColor: palette.scaffold,
@@ -112,54 +114,121 @@ class ManageServicesPage extends StatelessWidget {
               'Gestão de Serviços',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
+            actions: [
+              if (isDesktop)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: state.isSaving
+                          ? null
+                          : () => _openForm(context, profile),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(
+                        state.isSaving ? 'Salvando...' : 'Novo Serviço',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryOrange,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           body: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: AppRefreshIndicator(
-                    onRefresh: () => context.read<BarberShopBloc>().refresh(
-                      profile.ownerId,
+            child: WebContentContainer(
+              maxWidth: 1120,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: AppRefreshIndicator(
+                      onRefresh: () => context.read<BarberShopBloc>().refresh(
+                        profile.ownerId,
+                      ),
+                      child: services.isEmpty
+                          ? ScrollableRefreshEmpty(
+                              child: _buildEmptyState(palette),
+                            )
+                          : isDesktop
+                          ? LayoutBuilder(
+                              builder: (context, constraints) {
+                                final cardWidth =
+                                    (constraints.maxWidth - 48 - 18) / 2;
+                                return SingleChildScrollView(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Wrap(
+                                    spacing: 18,
+                                    runSpacing: 6,
+                                    children: services.map((item) {
+                                      return SizedBox(
+                                        width: cardWidth.clamp(320, 540),
+                                        child: _ServiceCard(
+                                          key: ValueKey(item.id),
+                                          service: item,
+                                          disabled: state.isSaving,
+                                          onEdit: () => _openForm(
+                                            context,
+                                            profile,
+                                            service: item,
+                                          ),
+                                          onDelete: () => _confirmDelete(
+                                            context,
+                                            profile,
+                                            item,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                );
+                              },
+                            )
+                          : ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.all(20),
+                              itemCount: services.length,
+                              itemBuilder: (context, index) {
+                                final item = services[index];
+                                return _ServiceCard(
+                                  key: ValueKey(item.id),
+                                  service: item,
+                                  disabled: state.isSaving,
+                                  onEdit: () =>
+                                      _openForm(context, profile, service: item),
+                                  onDelete: () =>
+                                      _confirmDelete(context, profile, item),
+                                );
+                              },
+                            ),
                     ),
-                    child: services.isEmpty
-                        ? ScrollableRefreshEmpty(
-                            child: _buildEmptyState(palette),
-                          )
-                        : ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(20),
-                            itemCount: services.length,
-                            itemBuilder: (context, index) {
-                              final item = services[index];
-                              return _ServiceCard(
-                                key: ValueKey(item.id),
-                                service: item,
-                                disabled: state.isSaving,
-                                onEdit: () =>
-                                    _openForm(context, profile, service: item),
-                                onDelete: () =>
-                                    _confirmDelete(context, profile, item),
-                              );
-                            },
-                          ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    border: Border(
-                      top: BorderSide(color: palette.border),
+                  if (!isDesktop)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        border: Border(top: BorderSide(color: palette.border)),
+                      ),
+                      child: CustomButton(
+                        text: state.isSaving ? 'Salvando...' : 'Novo Serviço',
+                        onPressed: state.isSaving
+                            ? null
+                            : () => _openForm(context, profile),
+                      ),
                     ),
-                  ),
-                  child: CustomButton(
-                    text: state.isSaving ? 'Salvando...' : 'Novo Serviço',
-                    onPressed: state.isSaving
-                        ? null
-                        : () => _openForm(context, profile),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

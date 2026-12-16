@@ -1,4 +1,6 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -49,18 +51,22 @@ class BarberReviewTab extends StatelessWidget {
   ) async {
     final user = _resolveCurrentUser(context);
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Faça login para responder aos comentários.'),
-          action: SnackBarAction(
-            label: 'Entrar',
-            textColor: AppColors.primaryOrange,
-            onPressed: () {
-              Navigator.pushNamed(context, AppRouter.login);
-            },
+      if (ResponsiveLayout.isDesktopWeb(context)) {
+        AppToast.info(context, 'Faça login para responder aos comentários.');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Faça login para responder aos comentários.'),
+            action: SnackBarAction(
+              label: 'Entrar',
+              textColor: AppColors.primaryOrange,
+              onPressed: () {
+                Navigator.pushNamed(context, AppRouter.login);
+              },
+            ),
           ),
-        ),
-      );
+        );
+      }
       return;
     }
 
@@ -97,18 +103,12 @@ class BarberReviewTab extends StatelessWidget {
       } catch (_) {}
 
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Resposta enviada!')),
-      );
+      AppToast.success(context, 'Resposta enviada!');
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Não foi possível enviar sua resposta. Tente novamente.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
+      AppToast.error(
+        context,
+        'Não foi possível enviar sua resposta. Tente novamente.',
       );
     }
   }

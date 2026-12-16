@@ -1,5 +1,7 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -82,64 +84,52 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final isDesktop = ResponsiveLayout.isDesktopWeb(context);
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openManualAppointmentSheet(context),
-        backgroundColor: AppColors.primaryOrange,
-        foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Novo encaixe',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
-      appBar: AppBar(
-        backgroundColor: AppColors.darkNavy,
-        foregroundColor: AppColors.white,
-        automaticallyImplyLeading: false,
-        title: const Text(
-          'Agenda de Clientes',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.pushNamed(context, AppRouter.barberManageTimeBlocks);
-            },
-            icon: const Icon(Icons.event_busy_outlined),
-            tooltip: 'Folgas e bloqueios',
-          ),
-        ],
-      ),
+      floatingActionButton: isDesktop
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _openManualAppointmentSheet(context),
+              backgroundColor: AppColors.primaryOrange,
+              foregroundColor: AppColors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                'Novo encaixe',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+      appBar: isDesktop
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.darkNavy,
+              foregroundColor: AppColors.white,
+              automaticallyImplyLeading: false,
+              title: const Text(
+                'Agenda de Clientes',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRouter.barberManageTimeBlocks,
+                    );
+                  },
+                  icon: const Icon(Icons.event_busy_outlined),
+                  tooltip: 'Folgas e bloqueios',
+                ),
+              ],
+            ),
       body: BlocConsumer<BarberAgendaBloc, BarberAgendaState>(
         listener: (context, state) {
           if (state is BarberAgendaLoaded) {
             if (state.actionError != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.actionError!),
-                  backgroundColor: Colors.red.shade700,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  margin: const EdgeInsets.all(16),
-                ),
-              );
+              AppToast.error(context, state.actionError!);
             } else if (state.actionSuccessMessage != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.actionSuccessMessage!),
-                  backgroundColor: Colors.green.shade700,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  margin: const EdgeInsets.all(16),
-                ),
-              );
+              AppToast.success(context, state.actionSuccessMessage!);
             }
           }
         },
@@ -200,6 +190,177 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           final items = _showHistory
               ? state.historyAppointments
               : state.activeAppointments;
+
+          if (isDesktop) {
+            return WebContentContainer(
+              maxWidth: 1160,
+              desktopPadding: const EdgeInsets.fromLTRB(32, 28, 32, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Agenda de Clientes',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                color: palette.textPrimary,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Gerencie atendimentos, reagendamentos e encaixes em tempo real.',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRouter.barberManageTimeBlocks,
+                          );
+                        },
+                        icon: const Icon(Icons.event_busy_outlined, size: 17),
+                        label: const Text(
+                          'Folgas',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: palette.textPrimary,
+                          side: BorderSide(color: palette.border),
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton.icon(
+                        onPressed: () => _openManualAppointmentSheet(context),
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text(
+                          'Novo encaixe',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryOrange,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  // Compact single-row filter bar
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: palette.border),
+                    ),
+                    child: Row(
+                      children: [
+                        ...AgendaDateFilter.values.map((filter) {
+                          final selected = state.dateFilter == filter;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(filter.label),
+                              selected: selected,
+                              selectedColor: AppColors.primaryOrange,
+                              labelStyle: TextStyle(
+                                color: selected
+                                    ? AppColors.white
+                                    : palette.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              backgroundColor: palette.surfaceElevated,
+                              onSelected: (_) {
+                                context.read<BarberAgendaBloc>().add(
+                                  ChangeAgendaDateFilterEvent(filter),
+                                );
+                              },
+                            ),
+                          );
+                        }),
+                        const Spacer(),
+                        SizedBox(
+                          width: 280,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: palette.surfaceElevated,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _SegmentTab(
+                                    label:
+                                        'Ativos (${state.activeAppointments.length})',
+                                    selected: !_showHistory,
+                                    onTap: () =>
+                                        setState(() => _showHistory = false),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _SegmentTab(
+                                    label:
+                                        'Histórico (${state.historyAppointments.length})',
+                                    selected: _showHistory,
+                                    onTap: () =>
+                                        setState(() => _showHistory = true),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: items.isEmpty
+                        ? _buildEmptyState(state.dateFilter)
+                        : _buildDesktopGrid(
+                            context,
+                            items,
+                            state.allAppointments,
+                            state.updatingAppointmentId,
+                          ),
+                  ),
+                ],
+              ),
+            );
+          }
 
           return Column(
             children: [
@@ -290,6 +451,46 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildDesktopGrid(
+    BuildContext context,
+    List<AppointmentEntity> items,
+    List<AppointmentEntity> allAppointments,
+    String? updatingId,
+  ) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final colWidth = (constraints.maxWidth - 20) / 2;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 32),
+          child: Wrap(
+            spacing: 20,
+            runSpacing: 4,
+            children: items.map((item) {
+              return SizedBox(
+                width: colWidth.clamp(320, 560),
+                child: AppointmentCard(
+                  key: ValueKey(item.id),
+                  appointment: item,
+                  isUpdating: updatingId == item.id,
+                  onReschedule: () =>
+                      _openRescheduleSheet(context, item, allAppointments),
+                  onStatusChange: (newStatus) {
+                    context.read<BarberAgendaBloc>().add(
+                      UpdateAppointmentStatusEvent(
+                        appointmentId: item.id,
+                        newStatus: newStatus,
+                      ),
+                    );
+                  },
+                ),
+              );
+            }).toList(),
+          ),
+        );
+      },
     );
   }
 

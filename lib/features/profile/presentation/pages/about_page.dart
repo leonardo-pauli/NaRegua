@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
@@ -9,6 +10,152 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+
+    if (ResponsiveLayout.isDesktopWeb(context)) {
+      return Scaffold(
+        backgroundColor: AppColors.darkNavy,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: AppColors.white),
+          title: const Text(
+            'Sobre',
+            style: TextStyle(
+              color: AppColors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        body: Stack(
+          children: [
+            const _BarberPatternOverlay(),
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(28),
+                child: WebContentContainer(
+                  maxWidth: 820,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 30,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          width: 280,
+                          padding: const EdgeInsets.all(32),
+                          decoration: const BoxDecoration(
+                            gradient: AppColors.orangeAccentGradient,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(22),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: 0.16),
+                                  border: Border.all(
+                                    color: AppColors.white,
+                                    width: 2.5,
+                                  ),
+                                ),
+                                child: AppIcons.scissorsComb(
+                                  size: 56,
+                                  color: AppColors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              const Text(
+                                'Na Régua',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Agendamento moderno para barbearias',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Sobre o Na Régua',
+                                  style: TextStyle(
+                                    color: palette.textPrimary,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  '"Na Régua: A melhor solução para agendamentos em barbearias." Quer uma experiência prática e moderna ao cuidar do seu visual? O Na Régua conecta você aos melhores profissionais com agilidade, permitindo buscar, escolher serviços e agendar seu horário de forma rápida e sem filas.',
+                                  style: TextStyle(
+                                    color: palette.textSecondary,
+                                    fontSize: 14,
+                                    height: 1.6,
+                                  ),
+                                ),
+                                const SizedBox(height: 28),
+                                ElevatedButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryOrange,
+                                    foregroundColor: AppColors.white,
+                                    minimumSize: const Size(160, 48),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Voltar',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.darkNavy,

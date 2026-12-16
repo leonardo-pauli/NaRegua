@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/presentation/widgets/image_upload_field.dart';
 import 'package:barber_flow/core/services/location_service.dart';
@@ -105,13 +106,9 @@ class _OnboardingStepAddressState extends State<OnboardingStepAddress> {
     setState(() => _isFetchingCep = false);
 
     if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'CEP não encontrado. Preencha o endereço manualmente.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
+      AppToast.warning(
+        context,
+        'CEP não encontrado. Preencha o endereço manualmente.',
       );
       return;
     }

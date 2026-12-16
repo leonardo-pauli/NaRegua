@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -67,12 +68,9 @@ class _HomeHeaderState extends State<HomeHeader> {
                         if (!sheetContext.mounted) return;
                         Navigator.pop(sheetContext);
                         if (loc == null && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Não foi possível acessar o GPS. Você pode digitar sua cidade abaixo.',
-                              ),
-                            ),
+                          AppToast.warning(
+                            context,
+                            'Não foi possível acessar o GPS. Você pode digitar sua cidade abaixo.',
                           );
                         }
                       },

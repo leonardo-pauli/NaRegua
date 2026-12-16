@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -174,108 +175,190 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                 (sum, c) => sum + c.totalSpent,
               );
 
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _HeaderMetricCard(
-                                label: 'Clientes',
-                                value: '${allClients.length}',
-                                icon: Icons.people_outline_rounded,
+              final isDesktop = ResponsiveLayout.isDesktopWeb(context);
+
+              return WebContentContainer(
+                maxWidth: 1120,
+                desktopPadding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _HeaderMetricCard(
+                                  label: 'Clientes',
+                                  value: '${allClients.length}',
+                                  icon: Icons.people_outline_rounded,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _HeaderMetricCard(
+                                  label: 'Recorrentes',
+                                  value: '$recurringCount',
+                                  icon: Icons.repeat_rounded,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _HeaderMetricCard(
+                                  label: 'Total',
+                                  value:
+                                      'R\$ ${totalRevenue.toStringAsFixed(0)}',
+                                  icon: Icons.payments_outlined,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          if (isDesktop)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _searchController,
+                                    style: TextStyle(
+                                      color: palette.textPrimary,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText:
+                                          'Buscar por nome, telefone ou anotação...',
+                                      prefixIcon: Icon(
+                                        Icons.search_rounded,
+                                        color: palette.textSecondary,
+                                      ),
+                                      suffixIcon: _query.isNotEmpty
+                                          ? IconButton(
+                                              onPressed: () =>
+                                                  _searchController.clear(),
+                                              icon: Icon(
+                                                Icons.close,
+                                                size: 18,
+                                                color: palette.textSecondary,
+                                              ),
+                                            )
+                                          : null,
+                                      filled: true,
+                                      fillColor: palette.surface,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 12,
+                                          ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                        borderSide: BorderSide(
+                                          color: palette.border,
+                                        ),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                        borderSide: BorderSide(
+                                          color: palette.border,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                ...BarberClientsSort.values.map((option) {
+                                  final selected = _sort == option;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(left: 8),
+                                    child: ChoiceChip(
+                                      label: Text(option.label),
+                                      selected: selected,
+                                      selectedColor: AppColors.primaryOrange,
+                                      labelStyle: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: selected
+                                            ? AppColors.white
+                                            : palette.textPrimary,
+                                      ),
+                                      backgroundColor: palette.surface,
+                                      side: BorderSide(color: palette.border),
+                                      onSelected: (_) =>
+                                          setState(() => _sort = option),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            )
+                          else ...[
+                            TextField(
+                              controller: _searchController,
+                              style: TextStyle(color: palette.textPrimary),
+                              decoration: InputDecoration(
+                                hintText:
+                                    'Buscar por nome, telefone ou anotação...',
+                                prefixIcon: Icon(
+                                  Icons.search_rounded,
+                                  color: palette.textSecondary,
+                                ),
+                                suffixIcon: _query.isNotEmpty
+                                    ? IconButton(
+                                        onPressed: () =>
+                                            _searchController.clear(),
+                                        icon: Icon(
+                                          Icons.close,
+                                          size: 18,
+                                          color: palette.textSecondary,
+                                        ),
+                                      )
+                                    : null,
+                                filled: true,
+                                fillColor: palette.surface,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: palette.border),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: palette.border),
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _HeaderMetricCard(
-                                label: 'Recorrentes',
-                                value: '$recurringCount',
-                                icon: Icons.repeat_rounded,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _HeaderMetricCard(
-                                label: 'Total',
-                                value:
-                                    'R\$ ${totalRevenue.toStringAsFixed(0)}',
-                                icon: Icons.payments_outlined,
-                              ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: BarberClientsSort.values.map((option) {
+                                final selected = _sort == option;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(option.label),
+                                    selected: selected,
+                                    selectedColor: AppColors.primaryOrange,
+                                    labelStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: selected
+                                          ? AppColors.white
+                                          : palette.textPrimary,
+                                    ),
+                                    backgroundColor: palette.surface,
+                                    side: BorderSide(color: palette.border),
+                                    onSelected: (_) =>
+                                        setState(() => _sort = option),
+                                  ),
+                                );
+                              }).toList(),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _searchController,
-                          style: TextStyle(color: palette.textPrimary),
-                          decoration: InputDecoration(
-                            hintText: 'Buscar por nome, telefone ou anotação...',
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: palette.textSecondary,
-                            ),
-                            suffixIcon: _query.isNotEmpty
-                                ? IconButton(
-                                    onPressed: () => _searchController.clear(),
-                                    icon: Icon(
-                                      Icons.close,
-                                      size: 18,
-                                      color: palette.textSecondary,
-                                    ),
-                                  )
-                                : null,
-                            filled: true,
-                            fillColor: palette.surface,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: palette.border,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: palette.border,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: BarberClientsSort.values.map((option) {
-                            final selected = _sort == option;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(option.label),
-                                selected: selected,
-                                selectedColor: AppColors.primaryOrange,
-                                labelStyle: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: selected
-                                      ? AppColors.white
-                                      : palette.textPrimary,
-                                ),
-                                backgroundColor: palette.surface,
-                                side: BorderSide(color: palette.border),
-                                onSelected: (_) =>
-                                    setState(() => _sort = option),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: AppRefreshIndicator(
                       onRefresh: () => _onRefresh(context),
@@ -318,6 +401,47 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                                 ),
                               ),
                             )
+                          : isDesktop
+                          ? LayoutBuilder(
+                              builder: (context, constraints) {
+                                final cardWidth =
+                                    (constraints.maxWidth - 40 - 16) / 2;
+                                return SingleChildScrollView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    32,
+                                  ),
+                                  child: Wrap(
+                                    spacing: 16,
+                                    runSpacing: 14,
+                                    children: filteredClients.map((client) {
+                                      return SizedBox(
+                                        width: cardWidth.clamp(320, 540),
+                                        child: _ClientCard(
+                                          client: client,
+                                          onTap: () => _openClientDetails(
+                                            context,
+                                            client,
+                                            shopName,
+                                          ),
+                                          onWhatsApp: client.phone.isEmpty
+                                              ? null
+                                              : () =>
+                                                    ExternalLauncher.openWhatsApp(
+                                                      context,
+                                                      phoneNumber: client.phone,
+                                                      message:
+                                                          'Olá ${client.name}! Tudo bem? Aqui é da $shopName.',
+                                                    ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                );
+                              },
+                            )
                           : ListView.separated(
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -347,6 +471,7 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                     ),
                   ),
                 ],
+                ),
               );
             },
           );

@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
@@ -59,13 +60,9 @@ class _PostServiceReviewSheetState extends State<PostServiceReviewSheet> {
       debugPrint('Failed to submit post-service review: $e');
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Não foi possível enviar sua avaliação. Tente novamente.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
+      AppToast.error(
+        context,
+        'Não foi possível enviar sua avaliação. Tente novamente.',
       );
     }
   }

@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -94,13 +95,9 @@ class _HelpPageState extends State<HelpPage> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Chamado enviado com sucesso! Retornaremos no seu e-mail.',
-          ),
-          backgroundColor: AppColors.successGreen,
-        ),
+      AppToast.success(
+        context,
+        'Chamado enviado com sucesso! Retornaremos no seu e-mail.',
       );
       if (Navigator.canPop(context)) {
         Navigator.pop(context);
@@ -109,13 +106,9 @@ class _HelpPageState extends State<HelpPage> {
       }
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Não foi possível enviar sua mensagem agora. Tente novamente.',
-          ),
-          backgroundColor: Colors.red.shade700,
-        ),
+      AppToast.error(
+        context,
+        'Não foi possível enviar sua mensagem agora. Tente novamente.',
       );
     } finally {
       if (mounted) {

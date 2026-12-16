@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
@@ -46,15 +48,11 @@ class _SecurityViewState extends State<_SecurityView> {
 
   void _showSnackBar(String message, {bool isError = true}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.error : AppColors.successGreen,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    if (isError) {
+      AppToast.error(context, message);
+    } else {
+      AppToast.success(context, message);
+    }
   }
 
   void _onChangePassword() {
@@ -117,79 +115,101 @@ class _SecurityViewState extends State<_SecurityView> {
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildSecurityBanner(palette, hasEmail),
-                    const SizedBox(height: 28),
-                    CustomTextField(
-                      label: 'Nova Senha',
-                      hintText: 'Digite sua nova senha',
-                      controller: _newPasswordController,
-                      isPassword: true,
-                      prefixIcon: Icon(
-                        Icons.lock_outline,
-                        color: palette.brandPurple,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Informe a nova senha';
-                        }
-                        if (value.length < 6) {
-                          return 'A senha deve conter no mínimo 6 caracteres';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    CustomTextField(
-                      label: 'Confirmar Nova Senha',
-                      hintText: 'Digite novamente a nova senha',
-                      controller: _confirmPasswordController,
-                      isPassword: true,
-                      prefixIcon: Icon(
-                        Icons.lock_reset_outlined,
-                        color: palette.brandPurple,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Confirme a nova senha';
-                        }
-                        if (value != _newPasswordController.text) {
-                          return 'As senhas não coincidem';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 32),
-                    CustomButton(
-                      text: 'Atualizar Senha',
-                      isLoading: isLoading,
-                      onPressed: _onChangePassword,
-                    ),
-                    if (hasEmail) ...[
-                      const SizedBox(height: 20),
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: isLoading ? null : _sendResetEmail,
-                          icon: Icon(
-                            Icons.mail_outline,
-                            color: palette.brandOrange,
-                            size: 20,
+              child: WebContentContainer(
+                maxWidth: 640,
+                child: Container(
+                  padding: ResponsiveLayout.isDesktopWeb(context)
+                      ? const EdgeInsets.all(28)
+                      : EdgeInsets.zero,
+                  decoration: ResponsiveLayout.isDesktopWeb(context)
+                      ? BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: palette.border),
+                          boxShadow: [
+                            BoxShadow(
+                              color: palette.cardShadow,
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        )
+                      : null,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildSecurityBanner(palette, hasEmail),
+                        const SizedBox(height: 28),
+                        CustomTextField(
+                          label: 'Nova Senha',
+                          hintText: 'Digite sua nova senha',
+                          controller: _newPasswordController,
+                          isPassword: true,
+                          prefixIcon: Icon(
+                            Icons.lock_outline,
+                            color: palette.brandPurple,
                           ),
-                          label: Text(
-                            'Esqueci minha senha atual',
-                            style: TextStyle(
-                              color: palette.brandOrange,
-                              fontWeight: FontWeight.w600,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Informe a nova senha';
+                            }
+                            if (value.length < 6) {
+                              return 'A senha deve conter no mínimo 6 caracteres';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        CustomTextField(
+                          label: 'Confirmar Nova Senha',
+                          hintText: 'Digite novamente a nova senha',
+                          controller: _confirmPasswordController,
+                          isPassword: true,
+                          prefixIcon: Icon(
+                            Icons.lock_reset_outlined,
+                            color: palette.brandPurple,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Confirme a nova senha';
+                            }
+                            if (value != _newPasswordController.text) {
+                              return 'As senhas não coincidem';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 32),
+                        CustomButton(
+                          text: 'Atualizar Senha',
+                          isLoading: isLoading,
+                          onPressed: _onChangePassword,
+                        ),
+                        if (hasEmail) ...[
+                          const SizedBox(height: 20),
+                          Center(
+                            child: TextButton.icon(
+                              onPressed: isLoading ? null : _sendResetEmail,
+                              icon: Icon(
+                                Icons.mail_outline,
+                                color: palette.brandOrange,
+                                size: 20,
+                              ),
+                              label: Text(
+                                'Esqueci minha senha atual',
+                                style: TextStyle(
+                                  color: palette.brandOrange,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ],
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -167,13 +168,9 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     if (widget.isRescheduling) {
       if (!widget.booking.canRescheduleWithPolicy(DateTime.now())) {
         final minHours = widget.booking.barberShop.cancellationPolicyHours;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Prazo para remarcar encerrado (mínimo ${minHours}h de antecedência).',
-            ),
-            backgroundColor: Colors.red.shade700,
-          ),
+        AppToast.error(
+          context,
+          'Prazo para remarcar encerrado (mínimo ${minHours}h de antecedência).',
         );
         return;
       }
@@ -189,12 +186,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         if (!mounted) return;
         final error = result.fold<String?>((f) => f.message, (_) => null);
         if (error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error),
-              backgroundColor: Colors.red.shade700,
-            ),
-          );
+          AppToast.error(context, error);
           return;
         }
       }
@@ -211,9 +203,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         scheduledTime: _selectedTime!,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Agendamento remarcado com sucesso!')),
-      );
+      AppToast.success(context, 'Agendamento remarcado com sucesso!');
       Navigator.pop(context, true);
       return;
     }
