@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -146,7 +147,9 @@ class _HelpPageState extends State<HelpPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
-          child: Form(
+          child: WebContentContainer(
+            maxWidth: ResponsiveLayout.maxFormWidth,
+            child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,6 +339,7 @@ class _HelpPageState extends State<HelpPage> {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -99,7 +100,9 @@ class BookingDetailsPage extends StatelessWidget {
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(24),
-              child: Column(
+              child: WebContentContainer(
+                maxWidth: ResponsiveLayout.maxFormWidth,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
@@ -423,6 +426,7 @@ class BookingDetailsPage extends StatelessWidget {
                     ),
                   ],
                 ],
+              ),
               ),
             ),
           ),

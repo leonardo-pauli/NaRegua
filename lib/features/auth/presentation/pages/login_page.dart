@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
@@ -77,35 +78,47 @@ class _LoginPageState extends State<LoginPage> {
             _showSnackBar(state.message);
           }
         },
-        child: Scaffold(
-          body: Stack(
-            children: [
-              AuthHeader(height: heroHeight),
-              SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: Column(
+        child: ResponsiveLayout.isDesktopWeb(context)
+            ? WebSplitAuthScaffold(
+                headline: 'Seu estilo merece\nhorário marcado.',
+                subtitle:
+                    'Acesse sua conta para gerenciar agendamentos, acompanhar suas barbearias favoritas ou controlar sua agenda profissional.',
+                highlights: const [
+                  'Confirmação imediata na agenda real da barbearia',
+                  'Pagamento direto no local, sem taxas escondidas',
+                  'Painel completo para barbeiros autônomos e equipes',
+                ],
+                formChild: _buildFormBody(context),
+              )
+            : Scaffold(
+                body: Stack(
                   children: [
-                    SizedBox(height: heroHeight - 30),
-                    _buildFormCard(screenHeight),
+                    AuthHeader(height: heroHeight),
+                    SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      child: Column(
+                        children: [
+                          SizedBox(height: heroHeight - 30),
+                          _buildFormCard(screenHeight),
+                        ],
+                      ),
+                    ),
+                    if (Navigator.canPop(context))
+                      SafeArea(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (Navigator.canPop(context))
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -123,7 +136,13 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
       padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
-      child: Form(
+      child: _buildFormBody(context),
+    );
+  }
+
+  Widget _buildFormBody(BuildContext context) {
+    final palette = context.palette;
+    return Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,8 +255,9 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
             const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Ainda não tem conta? ',
@@ -258,7 +278,6 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

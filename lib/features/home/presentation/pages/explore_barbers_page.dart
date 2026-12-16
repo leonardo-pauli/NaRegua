@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -10,6 +11,7 @@ import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.
 import 'package:barber_flow/features/home/presentation/widgets/barber_card.dart';
 import 'package:barber_flow/features/home/presentation/widgets/explore_featured_carousel.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
+import 'package:barber_flow/features/home/presentation/widgets/web_barber_grid_card.dart';
 
 class ExploreBarbersArgs {
   final String initialQuery;
@@ -154,15 +156,18 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
             onRefresh: () => context.read<HomeBarbersCubit>().refresh(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  if (loadedShops.isNotEmpty) ...[
-                    ExploreFeaturedCarousel(shops: loadedShops),
-                    const SizedBox(height: 24),
-                  ],
+              child: WebContentContainer(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 16),
+                      if (loadedShops.isNotEmpty &&
+                          !ResponsiveLayout.isDesktopWeb(context)) ...[
+                        ExploreFeaturedCarousel(shops: loadedShops),
+                        const SizedBox(height: 24),
+                      ],
                   _buildSearchBar(context),
                   const SizedBox(height: 20),
                   _buildCategories(context),
@@ -221,7 +226,9 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       ),
                     ),
                   const SizedBox(height: 32),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           );
@@ -465,6 +472,25 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
               ),
             ],
           ),
+        ),
+      );
+    }
+
+    if (ResponsiveLayout.isDesktopWeb(context)) {
+      final cols = ResponsiveLayout.gridColumns(context);
+      return GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: shops.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+          crossAxisSpacing: 22,
+          mainAxisSpacing: 22,
+          childAspectRatio: 0.92,
+        ),
+        itemBuilder: (context, index) => WebBarberGridCard(
+          barberShop: shops[index],
+          heroPrefix: 'explore-grid',
         ),
       );
     }

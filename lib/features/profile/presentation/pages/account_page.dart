@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
@@ -348,7 +349,9 @@ class _AccountPageState extends State<AccountPage> {
                   horizontal: 24.0,
                   vertical: 16.0,
                 ),
-                child: Form(
+                child: WebContentContainer(
+                  maxWidth: ResponsiveLayout.maxFormWidth,
+                  child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -465,6 +468,7 @@ class _AccountPageState extends State<AccountPage> {
                       const SizedBox(height: 24),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

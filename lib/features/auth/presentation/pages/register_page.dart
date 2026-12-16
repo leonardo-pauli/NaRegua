@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -137,36 +138,80 @@ class _RegisterPageState extends State<RegisterPage> {
             _showSnackBar(state.message);
           }
         },
-        child: Scaffold(
-          backgroundColor: palette.scaffold,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Form(
+        child: ResponsiveLayout.isDesktopWeb(context)
+            ? WebSplitAuthScaffold(
+                headline: _selectedRole == 'barber'
+                    ? 'Leve sua barbearia\npara o próximo nível.'
+                    : 'Agende seu corte\nem poucos cliques.',
+                subtitle: _selectedRole == 'barber'
+                    ? 'Agenda inteligente, controle financeiro, CRM de clientes e página própria para divulgar no WhatsApp e Instagram.'
+                    : 'Crie sua conta grátis para salvar barbearias favoritas, remarcar horários e acompanhar seu histórico.',
+                highlights: _selectedRole == 'barber'
+                    ? const [
+                        'Agenda em tempo real com bloqueio automático de conflitos',
+                        'Painel financeiro, comissões da equipe e CRM de clientes',
+                        'Link exclusivo de agendamento para bio do Instagram',
+                      ]
+                    : const [
+                        'Agendamento rápido sem precisar esperar resposta',
+                        'Portfólio real dos barbeiros e avaliações de clientes',
+                        'Remarcação e controle fácil direto pelo navegador ou app',
+                      ],
+                formChild: _buildFormContent(
+                  context,
+                  palette,
+                  showInlineBackButton: false,
+                ),
+              )
+            : Scaffold(
+                backgroundColor: palette.scaffold,
+                body: SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: _buildFormContent(
+                      context,
+                      palette,
+                      showInlineBackButton: true,
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildFormContent(
+    BuildContext context,
+    AppPalette palette, {
+    required bool showInlineBackButton,
+  }) {
+    return Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 22,
-                          color: palette.textPrimary,
-                        ),
-                        style: IconButton.styleFrom(
-                          backgroundColor: palette.surfaceElevated,
-                          padding: const EdgeInsets.all(10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                    if (showInlineBackButton) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 22,
+                            color: palette.textPrimary,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: palette.surfaceElevated,
+                            padding: const EdgeInsets.all(10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 24),
+                    ],
                     Text(
                       _selectedRole == 'barber'
                           ? 'Conta de Barbeiro ✂️'
@@ -350,12 +395,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(height: 32),
                   ],
                 ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+              );
   }
 }
 

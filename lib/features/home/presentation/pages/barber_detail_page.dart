@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/utils/external_launcher.dart';
+import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
@@ -66,9 +70,22 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
     }
   }
 
+  void _startBooking(BarberShop currentShop) {
+    final booking = BookingEntity(
+      barberShop: currentShop,
+      selectedDate: _selectedTimeSlot != null ? _selectedDate : null,
+      selectedTime: _selectedTimeSlot,
+    );
+    Navigator.pushNamed(context, '/booking_service', arguments: booking);
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentShop = _resolveShop(context);
+    if (ResponsiveLayout.isDesktopWeb(context)) {
+      return _buildDesktopWebLayout(context, currentShop);
+    }
+
     final palette = context.palette;
 
     return Scaffold(
@@ -170,24 +187,393 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
               ),
               child: CustomButton(
                 text: 'Agendar Agora',
-                onPressed: () {
-                  final booking = BookingEntity(
-                    barberShop: currentShop,
-                    selectedDate: _selectedTimeSlot != null
-                        ? _selectedDate
-                        : null,
-                    selectedTime: _selectedTimeSlot,
-                  );
-                  Navigator.pushNamed(
-                    context,
-                    '/booking_service',
-                    arguments: booking,
-                  );
-                },
+                onPressed: () => _startBooking(currentShop),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopWebLayout(BuildContext context, BarberShop currentShop) {
+    final palette = context.palette;
+    final lowestPrice = currentShop.services.isEmpty
+        ? null
+        : currentShop.services
+              .map((s) => s.price)
+              .reduce((a, b) => a < b ? a : b);
+
+    return Scaffold(
+      backgroundColor: palette.scaffold,
+      appBar: AppBar(
+        backgroundColor: palette.surface,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_rounded, color: palette.textPrimary),
+          tooltip: 'Voltar',
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                currentShop.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: palette.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            PulsingOpenBadge(isOpen: currentShop.isCurrentlyOpen()),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Compartilhar',
+            icon: Icon(Icons.share_rounded, color: palette.brandPurple),
+            onPressed: () => ShopShareHelper.showBarberShopShareSheet(
+              context,
+              shop: currentShop,
+            ),
+          ),
+          ValueListenableBuilder<Set<String>>(
+            valueListenable: favoritesStore,
+            builder: (context, _, _) {
+              final isFav = favoritesStore.isFavorite(currentShop.id);
+              return IconButton(
+                tooltip: isFav ? 'Remover favorito' : 'Favoritar',
+                icon: Icon(
+                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: isFav ? const Color(0xFFFF4D67) : palette.textPrimary,
+                ),
+                onPressed: () => favoritesStore.toggleFavorite(currentShop.id),
+              );
+            },
+          ),
+          const SizedBox(width: 12),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: palette.border),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: WebContentContainer(
+          desktopPadding: const EdgeInsets.fromLTRB(24, 28, 24, 56),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Wide panoramic hero banner
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: SizedBox(
+                  height: 310,
+                  width: double.infinity,
+                  child: _buildParallaxCover(currentShop),
+                ),
+              ),
+              const SizedBox(height: 32),
+              // 2-column content + booking sidebar
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${currentShop.name} - ${currentShop.subtitle}',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: palette.textPrimary,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_rounded,
+                              size: 18,
+                              color: palette.brandOrange,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${currentShop.address} (${currentShop.distance})',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Colors.amber,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${currentShop.rating.toStringAsFixed(1)} (${currentShop.reviewsCount})',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 28),
+                        _buildTabs(),
+                        const SizedBox(height: 24),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: palette.surface,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: palette.border),
+                          ),
+                          child: _buildTabContent(currentShop),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 32),
+                  // Right Booking & Actions Card
+                  SizedBox(
+                    width: 360,
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: palette.border),
+                        boxShadow: [
+                          BoxShadow(
+                            color: palette.cardShadow,
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lowestPrice != null
+                                          ? 'Serviços a partir de'
+                                          : 'Agendamento Online',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: palette.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      lowestPrice != null
+                                          ? 'R\$ ${lowestPrice.toStringAsFixed(2).replaceAll('.', ',')}'
+                                          : 'Pague no local',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        color: palette.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: palette.brandOrange.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  'No local',
+                                  style: TextStyle(
+                                    color: palette.brandOrange,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_selectedTimeSlot != null) ...[
+                            const SizedBox(height: 16),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: palette.brandPurple.withValues(
+                                  alpha: 0.1,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: palette.brandPurple.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.schedule_rounded,
+                                    size: 18,
+                                    color: palette.brandPurple,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Horário selecionado: ${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')} às $_selectedTimeSlot',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: palette.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 20),
+                          CustomButton(
+                            text: 'Agendar Agora',
+                            onPressed: () => _startBooking(currentShop),
+                          ),
+                          const SizedBox(height: 18),
+                          Divider(color: palette.divider, height: 1),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Seg - Sex',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                currentShop.weekdayHours,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Sáb - Dom',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                currentShop.weekendHours,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          Divider(color: palette.divider, height: 1),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              ExternalLauncher.openWhatsApp(
+                                context,
+                                phoneNumber: currentShop.phoneNumber,
+                                message:
+                                    'Olá! Vi a ${currentShop.name} no Na Régua e gostaria de tirar uma dúvida.',
+                              );
+                            },
+                            icon: AppIcons.whatsapp(size: 18),
+                            label: const Text(
+                              'Falar no WhatsApp',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF25D366),
+                              side: const BorderSide(color: Color(0xFF25D366)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              ExternalLauncher.openMaps(
+                                context,
+                                address: currentShop.address,
+                                latitude: currentShop.latitude,
+                                longitude: currentShop.longitude,
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.location_on_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'Como chegar (Maps)',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: palette.brandPurple,
+                              side: BorderSide(color: palette.brandPurple),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

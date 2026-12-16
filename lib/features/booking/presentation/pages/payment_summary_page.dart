@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
@@ -307,7 +308,9 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
         ),
         centerTitle: true,
       ),
-      body: Column(
+      body: WebContentContainer(
+        maxWidth: ResponsiveLayout.maxFormWidth,
+        child: Column(
         children: [
           RulerProgressBar(currentStep: totalSteps, totalSteps: totalSteps),
           Expanded(
@@ -518,6 +521,7 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
@@ -55,14 +56,17 @@ class ProfilePage extends StatelessWidget {
           ),
           SafeArea(
             bottom: false,
-            child: Column(
-              children: [
-                _buildAppBar(),
-                const SizedBox(height: 16),
-                const ProfileHeaderSection(),
-                const SizedBox(height: 24),
-                _buildSettingsCard(context),
-              ],
+            child: WebContentContainer(
+              maxWidth: 880,
+              child: Column(
+                children: [
+                  if (!ResponsiveLayout.isDesktopWeb(context)) _buildAppBar(),
+                  const SizedBox(height: 16),
+                  const ProfileHeaderSection(),
+                  const SizedBox(height: 24),
+                  _buildSettingsCard(context),
+                ],
+              ),
             ),
           ),
         ],

@@ -53,6 +53,7 @@ app.*.map.json
 **/GoogleService-Info.plist
 **/firebase_options.dart
 firebase.json
+.firebase/
 
 # Generated files
 *.config.dart

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -203,7 +204,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
           ),
         ],
       ),
-      body: Column(
+      body: WebContentContainer(
+        maxWidth: 920,
+        child: Column(
         children: [
           Container(
             color: palette.scaffold,
@@ -336,6 +339,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
@@ -17,6 +18,7 @@ import 'package:barber_flow/features/home/presentation/widgets/home_search_and_f
 import 'package:barber_flow/features/home/presentation/widgets/nearest_barbershops.dart';
 import 'package:barber_flow/features/home/presentation/widgets/recommended_barbershop.dart';
 import 'package:barber_flow/features/home/presentation/widgets/find_barber_map.dart';
+import 'package:barber_flow/features/home/presentation/widgets/web_home_view.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 
@@ -43,6 +45,10 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ResponsiveLayout.isDesktopWeb(context)) {
+      return const WebHomeView();
+    }
+
     final palette = context.palette;
 
     return Scaffold(

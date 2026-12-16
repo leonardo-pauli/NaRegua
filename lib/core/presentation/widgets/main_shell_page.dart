@@ -1,6 +1,8 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/features/booking/presentation/pages/my_bookings_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/home_page.dart';
 import 'package:barber_flow/features/profile/presentation/pages/profile_page.dart';
@@ -42,9 +44,19 @@ class MainShellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
     return BlocBuilder<NavigationCubit, int>(
       builder: (context, currentIndex) {
         return Scaffold(
+          appBar: isDesktopWeb
+              ? WebClientNavbar(
+                  currentIndex: currentIndex,
+                  onTabSelected: (index) {
+                    context.read<NavigationCubit>().updateIndex(index);
+                  },
+                )
+              : null,
           body: AnimatedTabStack(
             index: currentIndex,
             children: const [
@@ -53,13 +65,15 @@ class MainShellView extends StatelessWidget {
               ProfilePage(),
             ],
           ),
-          bottomNavigationBar: AppBottomNavBar(
-            currentIndex: currentIndex,
-            items: _navItems,
-            onTap: (index) {
-              context.read<NavigationCubit>().updateIndex(index);
-            },
-          ),
+          bottomNavigationBar: isDesktopWeb
+              ? null
+              : AppBottomNavBar(
+                  currentIndex: currentIndex,
+                  items: _navItems,
+                  onTap: (index) {
+                    context.read<NavigationCubit>().updateIndex(index);
+                  },
+                ),
         );
       },
     );

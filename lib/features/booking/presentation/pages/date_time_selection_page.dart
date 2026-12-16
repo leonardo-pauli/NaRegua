@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
@@ -275,7 +276,9 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
         ),
         centerTitle: true,
       ),
-      body: Column(
+      body: WebContentContainer(
+        maxWidth: ResponsiveLayout.maxFormWidth,
+        child: Column(
         children: [
           if (!widget.isRescheduling)
             RulerProgressBar(currentStep: currentStep, totalSteps: totalSteps),
@@ -471,6 +474,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

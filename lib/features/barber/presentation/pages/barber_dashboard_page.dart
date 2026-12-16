@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -58,6 +59,190 @@ class BarberDashboardPage extends StatelessWidget {
                   : 'Fechada (fora do horário) • Ative para abrir agora');
 
         final palette = context.palette;
+
+        void handleStatusToggle(bool value) {
+          final todayKey = DayWorkingHours.dateKeyFor(now);
+          final matchesSchedule = value == withinSchedule;
+          context.read<BarberShopBloc>().add(
+            SaveBarberShopEvent(
+              currentProfile.copyWith(
+                isOpen: value,
+                manualStatusOverride: matchesSchedule
+                    ? null
+                    : (value ? 'open' : 'closed'),
+                manualStatusDate: matchesSchedule ? null : todayKey,
+                clearManualOverride: matchesSchedule,
+              ),
+              successMessage: value
+                  ? (withinSchedule
+                        ? 'Barbearia aberta!'
+                        : 'Barbearia aberta fora do horário!')
+                  : 'Barbearia fechada manualmente hoje.',
+            ),
+          );
+        }
+
+        void handleResetAutomatic() {
+          context.read<BarberShopBloc>().add(
+            SaveBarberShopEvent(
+              currentProfile.copyWith(
+                isOpen: withinSchedule,
+                clearManualOverride: true,
+              ),
+              successMessage: 'Horário automático reativado!',
+            ),
+          );
+        }
+
+        if (ResponsiveLayout.isDesktopWeb(context)) {
+          return Scaffold(
+            backgroundColor: palette.scaffold,
+            body: SingleChildScrollView(
+              child: WebContentContainer(
+                desktopPadding: const EdgeInsets.fromLTRB(32, 28, 32, 48),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // SaaS Top Greeting Bar
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Painel de Gestão',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: palette.brandOrange,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                currentProfile.name,
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  color: palette.textPrimary,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pushNamed(
+                              context,
+                              AppRouter.barberEditShop,
+                              arguments: currentProfile,
+                            );
+                          },
+                          icon: const Icon(Icons.edit_outlined, size: 17),
+                          label: const Text(
+                            'Editar Barbearia',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.textPrimary,
+                            side: BorderSide(color: palette.border),
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 13,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            ShopShareHelper.showShareSheet(
+                              context,
+                              profile: currentProfile,
+                            );
+                          },
+                          icon: const Icon(Icons.share_rounded, size: 17),
+                          label: const Text(
+                            'Divulgar Link',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryOrange,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 13,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    // 2-Column SaaS Cockpit
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 7,
+                          child: _buildLiveMonitoringSection(context),
+                        ),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 4,
+                          child: Column(
+                            children: [
+                              ShopStatusCard(
+                                isOpen: effectiveOpen,
+                                isLoading: isToggling,
+                                isManualOverride: hasManualOverride,
+                                statusSubtitle: statusSubtitle,
+                                onToggle: handleStatusToggle,
+                                onResetToAutomatic: handleResetAutomatic,
+                              ),
+                              const SizedBox(height: 16),
+                              _SummaryInfoCard(
+                                icon: Icons.schedule_rounded,
+                                label: 'Horário hoje',
+                                value: currentProfile.todayHoursLabel,
+                              ),
+                              const SizedBox(height: 12),
+                              _SummaryInfoCard(
+                                icon: currentProfile.isSoloBarber
+                                    ? Icons.person_outline
+                                    : Icons.groups_outlined,
+                                label: 'Modelo de atendimento',
+                                value: currentProfile.isSoloBarber
+                                    ? 'Barbeiro Autônomo'
+                                    : 'Barbearia com Equipe',
+                              ),
+                              const SizedBox(height: 12),
+                              _SummaryInfoCard(
+                                icon: Icons.star_rounded,
+                                label: 'Avaliação da Barbearia',
+                                value: currentProfile.reviewsCount > 0
+                                    ? '${currentProfile.rating.toStringAsFixed(1)} ★ (${currentProfile.reviewsCount})'
+                                    : 'Sem avaliações ainda',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
 
         return Scaffold(
           backgroundColor: palette.scaffold,

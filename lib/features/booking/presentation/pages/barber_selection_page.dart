@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/platform/app_haptics.dart';
+import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
@@ -104,7 +105,9 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
         ),
         centerTitle: true,
       ),
-      body: Column(
+      body: WebContentContainer(
+        maxWidth: ResponsiveLayout.maxFormWidth,
+        child: Column(
         children: [
           const RulerProgressBar(currentStep: 2, totalSteps: 4),
           Padding(
@@ -348,6 +351,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
