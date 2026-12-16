@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -103,6 +104,11 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
   }
 
   Future<void> _showSourceSheet() async {
+    if (!PlatformCapabilities.supportsCameraCapture) {
+      await _pick(ImageSource.gallery);
+      return;
+    }
+
     final palette = context.palette;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,

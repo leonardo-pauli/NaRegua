@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
@@ -184,9 +185,14 @@ class ShopShareHelper {
                   onPressed: () async {
                     Navigator.pop(sheetContext);
                     final uri = buildWhatsAppShareUri(message);
+                    final openInNewTab =
+                        PlatformCapabilities.prefersNewTabForExternalLinks;
                     final launched = await launchUrl(
                       uri,
-                      mode: LaunchMode.externalApplication,
+                      mode: openInNewTab
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
+                      webOnlyWindowName: openInNewTab ? '_blank' : null,
                     );
                     if (!launched && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(

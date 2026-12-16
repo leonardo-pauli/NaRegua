@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/services/image_upload_service.dart';
@@ -175,64 +176,69 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       return;
     }
 
-    final palette = context.palette;
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      backgroundColor: palette.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: palette.border,
-                  borderRadius: BorderRadius.circular(2),
+    final ImageSource? source;
+    if (!PlatformCapabilities.supportsCameraCapture) {
+      source = ImageSource.gallery;
+    } else {
+      final palette = context.palette;
+      source = await showModalBottomSheet<ImageSource>(
+        context: context,
+        backgroundColor: palette.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Adicionar foto ao portfólio',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: palette.textPrimary,
+                const SizedBox(height: 16),
+                Text(
+                  'Adicionar foto ao portfólio',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: palette.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_library_outlined,
-                  color: AppColors.primaryOrange,
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.primaryOrange,
+                  ),
+                  title: Text(
+                    'Escolher da galeria',
+                    style: TextStyle(color: palette.textPrimary),
+                  ),
+                  onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
                 ),
-                title: Text(
-                  'Escolher da galeria',
-                  style: TextStyle(color: palette.textPrimary),
+                ListTile(
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primaryOrange,
+                  ),
+                  title: Text(
+                    'Tirar foto com a câmera',
+                    style: TextStyle(color: palette.textPrimary),
+                  ),
+                  onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
                 ),
-                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.camera_alt_outlined,
-                  color: AppColors.primaryOrange,
-                ),
-                title: Text(
-                  'Tirar foto com a câmera',
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
 
     if (source == null || !mounted) return;
     setState(() => _isAddingPortfolioPhoto = true);

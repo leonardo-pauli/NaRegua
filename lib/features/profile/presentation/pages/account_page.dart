@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_text_field.dart';
@@ -106,6 +107,11 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _showPhotoSourceSheet() async {
     if (_isUploadingPhoto) return;
+
+    if (!PlatformCapabilities.supportsCameraCapture) {
+      await _pickAndUploadProfilePhoto(ImageSource.gallery);
+      return;
+    }
 
     final palette = context.palette;
     final source = await showModalBottomSheet<ImageSource>(

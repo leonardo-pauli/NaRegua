@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
@@ -198,7 +198,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                 shape: CircleBorder(side: BorderSide(color: palette.border)),
                 child: InkWell(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    AppHaptics.selectionClick();
                     ThemeController.instance.toggleLightDark(context);
                   },
                   customBorder: const CircleBorder(),
@@ -222,7 +222,7 @@ class _HomeHeaderState extends State<HomeHeader> {
               label: 'Abrir perfil',
               child: InkWell(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  AppHaptics.selectionClick();
                   try {
                     context.read<NavigationCubit>().updateIndex(2);
                   } catch (_) {

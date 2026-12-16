@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/constants/app_constants.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
+import 'package:barber_flow/core/platform/app_scroll_behavior.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -59,6 +60,7 @@ class App extends StatelessWidget {
                 navigatorKey: AppRouter.navigatorKey,
                 title: AppConstants.appName,
                 debugShowCheckedModeBanner: false,
+                scrollBehavior: const AppScrollBehavior(),
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: themeMode,

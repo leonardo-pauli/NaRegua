@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -399,7 +399,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                               onTap: isUnavailable
                                   ? null
                                   : () {
-                                      HapticFeedback.selectionClick();
+                                      AppHaptics.selectionClick();
                                       setState(() {
                                         _selectedTime = time;
                                       });

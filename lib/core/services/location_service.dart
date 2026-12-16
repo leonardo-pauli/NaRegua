@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
@@ -155,8 +156,6 @@ class LocationService {
   }
 
   Future<UserLocation?> requestAndFetchCurrentLocation() async {
-    if (kIsWeb) return null;
-
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return null;
@@ -196,8 +195,89 @@ class LocationService {
     }
   }
 
-  Future<String?> reverseGeocodeLabel(double lat, double lng) async {
-    if (kIsWeb) return null;
+  /// Parses an OpenStreetMap Nominatim `/search` JSON response body.
+  static ({double latitude, double longitude})? parseNominatimSearchResponse(
+    String responseBody,
+  ) {
+    try {
+      final decoded = jsonDecode(responseBody);
+      if (decoded is! List || decoded.isEmpty) return null;
+      final first = decoded.first;
+      if (first is! Map) return null;
+      final lat = double.tryParse(first['lat']?.toString() ?? '');
+      final lon = double.tryParse(first['lon']?.toString() ?? '');
+      if (lat == null || lon == null) return null;
+      return (latitude: lat, longitude: lon);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Parses an OpenStreetMap Nominatim `/reverse` JSON response body into a
+  /// concise `Neighborhood, City` or `City, State` label.
+  static String? parseNominatimReverseResponse(String responseBody) {
+    try {
+      final decoded = jsonDecode(responseBody);
+      if (decoded is! Map) return null;
+      final address = decoded['address'];
+      if (address is! Map) return null;
+
+      final neighborhood =
+          (address['suburb'] ??
+                  address['neighbourhood'] ??
+                  address['quarter'] ??
+                  '')
+              .toString()
+              .trim();
+      final city =
+          (address['city'] ??
+                  address['town'] ??
+                  address['village'] ??
+                  address['municipality'] ??
+                  '')
+              .toString()
+              .trim();
+      final state = (address['state'] ?? '').toString().trim();
+
+      if (neighborhood.isNotEmpty && city.isNotEmpty) {
+        return '$neighborhood, $city';
+      }
+      if (city.isNotEmpty && state.isNotEmpty) {
+        return '$city, $state';
+      }
+      if (city.isNotEmpty) return city;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> reverseGeocodeLabel(
+    double lat,
+    double lng, {
+    http.Client? client,
+  }) async {
+    if (!PlatformCapabilities.supportsNativeGeocoding) {
+      final httpClient = client ?? http.Client();
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+          'format': 'json',
+          'lat': lat.toString(),
+          'lon': lng.toString(),
+          'accept-language': 'pt-BR',
+        });
+        final response = await httpClient
+            .get(uri, headers: const {'Accept': 'application/json'})
+            .timeout(const Duration(seconds: 6));
+        if (response.statusCode != 200) return null;
+        return parseNominatimReverseResponse(response.body);
+      } catch (_) {
+        return null;
+      } finally {
+        if (client == null) httpClient.close();
+      }
+    }
+
     try {
       final placemarks = await Geocoding().placemarkFromCoordinates(lat, lng);
       if (placemarks.isEmpty) return null;
@@ -220,13 +300,34 @@ class LocationService {
   }
 
   Future<({double latitude, double longitude})?> geocodeAddress(
-    String fullAddress,
-  ) async {
-    if (kIsWeb || fullAddress.trim().isEmpty) return null;
+    String fullAddress, {
+    http.Client? client,
+  }) async {
+    final trimmed = fullAddress.trim();
+    if (trimmed.isEmpty) return null;
+
+    if (!PlatformCapabilities.supportsNativeGeocoding) {
+      final httpClient = client ?? http.Client();
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+          'format': 'json',
+          'q': trimmed,
+          'limit': '1',
+        });
+        final response = await httpClient
+            .get(uri, headers: const {'Accept': 'application/json'})
+            .timeout(const Duration(seconds: 6));
+        if (response.statusCode != 200) return null;
+        return parseNominatimSearchResponse(response.body);
+      } catch (_) {
+        return null;
+      } finally {
+        if (client == null) httpClient.close();
+      }
+    }
+
     try {
-      final locations = await Geocoding().locationFromAddress(
-        fullAddress.trim(),
-      );
+      final locations = await Geocoding().locationFromAddress(trimmed);
       if (locations.isEmpty) return null;
       return (
         latitude: locations.first.latitude,

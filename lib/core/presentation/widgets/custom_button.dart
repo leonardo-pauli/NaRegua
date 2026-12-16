@@ -1,5 +1,5 @@
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Botão reutilizável que herda o estilo do tema (Claro/Escuro),
 /// com micro-animação de toque e feedback háptico sutil.
@@ -25,7 +25,7 @@ class _CustomButtonState extends State<CustomButton> {
   bool _pressed = false;
 
   void _handlePress() {
-    HapticFeedback.lightImpact();
+    AppHaptics.lightImpact();
     widget.onPressed?.call();
   }
 

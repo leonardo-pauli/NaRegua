@@ -1,6 +1,6 @@
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class AppBottomNavItem {
   final IconData icon;
@@ -86,7 +86,7 @@ class AppBottomNavBar extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               if (!selected) {
-                                HapticFeedback.selectionClick();
+                                AppHaptics.selectionClick();
                                 onTap(index);
                               }
                             },

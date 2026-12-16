@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
@@ -126,7 +126,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    AppHaptics.selectionClick();
                     setState(() {
                       _anyBarber = true;
                       _selectedBarber = null;
@@ -229,7 +229,7 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          AppHaptics.selectionClick();
                           setState(() {
                             _anyBarber = false;
                             _selectedBarber = member;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
@@ -164,39 +165,41 @@ class ProfilePage extends StatelessWidget {
                     const SizedBox(height: 12),
                     Divider(height: 1, color: palette.divider),
                     if (isAuthenticated) ...[
-                      ValueListenableBuilder<bool>(
-                        valueListenable:
-                            NotificationService.instance.notificationsEnabled,
-                        builder: (context, isEnabled, _) {
-                          return _buildSettingTile(
-                            context,
-                            title: 'Notificações',
-                            trailing: Switch(
-                              value: isEnabled,
-                              onChanged: (val) async {
-                                await NotificationService.instance
-                                    .setNotificationsEnabled(
-                                      uid: state.user.uid,
-                                      enabled: val,
-                                    );
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      val
-                                          ? 'Notificações ativadas!'
-                                          : 'Notificações desativadas.',
+                      if (PlatformCapabilities.supportsLocalNotifications) ...[
+                        ValueListenableBuilder<bool>(
+                          valueListenable:
+                              NotificationService.instance.notificationsEnabled,
+                          builder: (context, isEnabled, _) {
+                            return _buildSettingTile(
+                              context,
+                              title: 'Notificações',
+                              trailing: Switch(
+                                value: isEnabled,
+                                onChanged: (val) async {
+                                  await NotificationService.instance
+                                      .setNotificationsEnabled(
+                                        uid: state.user.uid,
+                                        enabled: val,
+                                      );
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        val
+                                            ? 'Notificações ativadas!'
+                                            : 'Notificações desativadas.',
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                              activeThumbColor: AppColors.white,
-                              activeTrackColor: AppColors.primaryOrange,
-                            ),
-                          );
-                        },
-                      ),
-                      Divider(height: 1, color: palette.divider),
+                                  );
+                                },
+                                activeThumbColor: AppColors.white,
+                                activeTrackColor: AppColors.primaryOrange,
+                              ),
+                            );
+                          },
+                        ),
+                        Divider(height: 1, color: palette.divider),
+                      ],
                       _buildSettingTile(
                         context,
                         title: 'Conta',

@@ -16,6 +16,7 @@ import 'package:barber_flow/features/barber/presentation/pages/manage_services_p
 import 'package:barber_flow/features/barber/presentation/pages/manage_team_page.dart';
 import 'package:barber_flow/features/barber/presentation/pages/manage_time_blocks_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
+import 'package:barber_flow/features/home/presentation/pages/barber_deep_link_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/home/presentation/pages/barbers_map_page.dart';
 import 'package:barber_flow/features/onboarding/presentation/pages/barber_tour_page.dart';
@@ -73,7 +74,27 @@ class AppRouter {
   static const String barberClients = '/barber_clients';
   static const String barberReviews = '/barber_reviews';
 
+  /// Extracts `<id>` from direct Web deep-link URLs like `/barbearia/<id>`.
+  static String? parseBarberDeepLinkId(String? routeName) {
+    if (routeName == null || routeName.trim().isEmpty) return null;
+    final uri = Uri.tryParse(routeName.trim());
+    if (uri == null) return null;
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.length == 2 && segments[0] == 'barbearia') {
+      return segments[1];
+    }
+    return null;
+  }
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final deepLinkShopId = parseBarberDeepLinkId(settings.name);
+    if (deepLinkShopId != null) {
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => BarberDeepLinkPage(barberShopId: deepLinkShopId),
+      );
+    }
+
     switch (settings.name) {
       case splash:
         return MaterialPageRoute(

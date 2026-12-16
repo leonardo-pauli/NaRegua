@@ -1,6 +1,6 @@
+import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Tactile micro-interaction wrapper that gently scales down on press
 /// and triggers optional light haptic feedback.
@@ -41,7 +41,7 @@ class _BouncyTapState extends State<BouncyTap> {
       onTap: interactive
           ? () {
               if (widget.enableHaptics) {
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
               }
               widget.onTap?.call();
             }
@@ -175,7 +175,7 @@ class _AnimatedFavoriteHeartState extends State<AnimatedFavoriteHeart>
   }
 
   void _handleTap() {
-    HapticFeedback.selectionClick();
+    AppHaptics.selectionClick();
     _controller.forward(from: 0);
     widget.onToggle();
   }

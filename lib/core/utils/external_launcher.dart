@@ -1,3 +1,4 @@
+import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -76,9 +77,13 @@ class ExternalLauncher {
     required String errorMessage,
   }) async {
     try {
+      final openInNewTab = PlatformCapabilities.prefersNewTabForExternalLinks;
       final launched = await launchUrl(
         uri,
-        mode: LaunchMode.externalApplication,
+        mode: openInNewTab
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
+        webOnlyWindowName: openInNewTab ? '_blank' : null,
       );
       if (!launched && context.mounted) {
         _showError(context, errorMessage);
