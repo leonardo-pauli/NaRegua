@@ -177,7 +177,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.textContaining('Prazo de cancelamento pelo app encerrado'),
+        find.textContaining('Prazo para cancelar ou remarcar pelo app encerrado'),
         findsOneWidget,
       );
 
@@ -185,6 +185,11 @@ void main() {
         find.widgetWithText(OutlinedButton, 'Cancelar Agendamento'),
       );
       expect(cancelButton.onPressed, isNull);
+
+      final rescheduleButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Remarcar Horário'),
+      );
+      expect(rescheduleButton.onPressed, isNull);
     });
   });
 }

@@ -44,7 +44,7 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.role == resource.data.role;
 
-      allow delete: if false;
+      allow delete: if isOwner(userId);
     }
 
     // Barbers collection: published shops are publicly readable; only barber owner can write
@@ -68,14 +68,81 @@ service cloud.firestore {
         isAuthenticated()
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['rating', 'reviewsCount', 'reviews', 'updatedAt'])
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5
-        && request.resource.data.reviewsCount is number
-        && request.resource.data.reviewsCount >= 0
+        && (
+          !('rating' in request.resource.data)
+          || (
+            request.resource.data.rating is number
+            && request.resource.data.rating >= 0
+            && request.resource.data.rating <= 5
+          )
+        )
+        && (
+          !('reviewsCount' in request.resource.data)
+          || (
+            request.resource.data.reviewsCount is number
+            && request.resource.data.reviewsCount >= 0
+          )
+        )
       );
 
-      allow delete: if false;
+      allow delete: if isOwner(barberId);
+
+      // Public privacy-safe schedule mirror (contains zero client PII)
+      match /occupiedSlots/{slotId} {
+        allow read: if true;
+
+        allow create, update: if isAuthenticated()
+          && request.resource.data.keys().hasOnly([
+            'appointmentId',
+            'barberShopId',
+            'scheduledDate',
+            'scheduledTime',
+            'totalDurationMinutes',
+            'professionalName',
+            'status',
+            'updatedAt'
+          ])
+          && request.resource.data.barberShopId == barberId
+          && request.resource.data.scheduledDate is string
+          && request.resource.data.scheduledTime is string
+          && request.resource.data.totalDurationMinutes is number
+          && isValidBookingStatus(request.resource.data.status);
+
+        allow delete: if isAuthenticated();
+      }
+
+      // Atomic slot locks used inside Firestore transactions to prevent overbooking
+      match /slotLocks/{lockId} {
+        allow read: if isAuthenticated();
+
+        allow create: if isAuthenticated()
+          && request.resource.data.keys().hasOnly([
+            'appointmentId',
+            'active',
+            'scheduledDate',
+            'scheduledTime',
+            'updatedAt'
+          ])
+          && request.resource.data.appointmentId is string
+          && request.resource.data.active is bool;
+
+        allow update: if isAuthenticated()
+          && request.resource.data.keys().hasOnly([
+            'appointmentId',
+            'active',
+            'scheduledDate',
+            'scheduledTime',
+            'updatedAt'
+          ])
+          && request.resource.data.appointmentId is string
+          && request.resource.data.active is bool
+          && (
+            resource.data.active != true
+            || resource.data.appointmentId == request.resource.data.appointmentId
+          );
+
+        allow delete: if isAuthenticated();
+      }
     }
 
     // Appointments collection: visible only to client and barbershop owner
@@ -106,18 +173,30 @@ service cloud.firestore {
           && isValidBookingStatus(request.resource.data.status)
         )
         ||
-        // Client can only cancel or reschedule their own active appointment
+        // Client can cancel, reschedule, or sync automatic time-based transitions
         (
           resource.data.clientId == request.auth.uid
-          && resource.data.status in ['pending', 'confirmed']
+          && resource.data.status in ['pending', 'confirmed', 'inProgress']
           && request.resource.data.clientId == resource.data.clientId
           && request.resource.data.barberShopId == resource.data.barberShopId
           && request.resource.data.totalPrice == resource.data.totalPrice
           && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status', 'scheduledDate', 'scheduledTime', 'updatedAt'])
           && (
-            request.resource.data.status == 'cancelled'
-            || request.resource.data.status == resource.data.status
+            (
+              resource.data.status in ['pending', 'confirmed']
+              && request.resource.data.status == 'cancelled'
+            )
+            || (
+              resource.data.status in ['pending', 'confirmed']
+              && request.resource.data.status == resource.data.status
+            )
+            || (
+              resource.data.status in ['confirmed', 'inProgress']
+              && request.resource.data.status in ['inProgress', 'completed']
+              && request.resource.data.scheduledDate == resource.data.scheduledDate
+              && request.resource.data.scheduledTime == resource.data.scheduledTime
+            )
           )
         )
         ||
@@ -131,6 +210,33 @@ service cloud.firestore {
       );
 
       allow delete: if false;
+    }
+
+    // Support tickets submitted from HelpPage: write-only for users, reviewed by admins
+    match /support_tickets/{ticketId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'userId',
+          'userRole',
+          'name',
+          'email',
+          'category',
+          'message',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 3
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.status == 'open'
+        && (
+          !isAuthenticated()
+          || request.resource.data.userId == request.auth.uid
+        );
+
+      allow read, update, delete: if false;
     }
 
     // Deny all other collections by default

@@ -269,6 +269,19 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
+  Future<void> _showDeleteAccountDialog(UserEntity user) async {
+    final result = await showDialog<({bool confirmed, String? password})>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteAccountDialog(isBarber: user.role == 'barber'),
+    );
+
+    if (result == null || !result.confirmed || !mounted) return;
+    context.read<AuthBloc>().add(
+      DeleteAccountEvent(password: result.password),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
@@ -280,6 +293,13 @@ class _AccountPageState extends State<AccountPage> {
               : 'Dados atualizados com sucesso!';
           _pendingPhotoUpdateMessage = false;
           _showSnackBar(message, isError: false);
+        } else if (state is AuthAccountDeleted) {
+          _pendingPhotoUpdateMessage = false;
+          _showSnackBar(
+            'Sua conta foi excluída permanentemente.',
+            isError: false,
+          );
+          Navigator.of(context).popUntil((route) => route.isFirst);
         } else if (state is AuthError) {
           _pendingPhotoUpdateMessage = false;
           _showSnackBar(state.message);
@@ -360,6 +380,82 @@ class _AccountPageState extends State<AccountPage> {
                                 ? null
                                 : _onSavePressed,
                       ),
+                      if (user != null) ...[
+                        const SizedBox(height: 32),
+                        Divider(color: palette.divider),
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.red.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.warning_amber_rounded,
+                                    color: Colors.red.shade400,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Zona de Perigo',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red.shade400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                user.role == 'barber'
+                                    ? 'Excluir sua conta remove permanentemente seu perfil e o cadastro da sua barbearia.'
+                                    : 'Excluir sua conta remove permanentemente seus dados de acesso e perfil do Na Régua.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              OutlinedButton.icon(
+                                onPressed: isLoading || _isUploadingPhoto
+                                    ? null
+                                    : () => _showDeleteAccountDialog(user),
+                                icon: Icon(
+                                  Icons.delete_forever_outlined,
+                                  color: Colors.red.shade400,
+                                  size: 20,
+                                ),
+                                label: Text(
+                                  'Excluir minha conta',
+                                  style: TextStyle(
+                                    color: Colors.red.shade400,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: Colors.red.shade400),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -485,6 +581,144 @@ class _AccountPageState extends State<AccountPage> {
         Text(
           'Ao alterar o número de celular, você receberá um código SMS para confirmar.',
           style: TextStyle(fontSize: 12, color: palette.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final bool isBarber;
+
+  const _DeleteAccountDialog({required this.isBarber});
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _confirmController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+
+  bool get _canConfirm => _confirmController.text.trim().toUpperCase() == 'EXCLUIR';
+
+  @override
+  void dispose() {
+    _confirmController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return AlertDialog(
+      backgroundColor: palette.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Row(
+        children: [
+          Icon(Icons.delete_forever_rounded, color: Colors.red.shade400),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Excluir conta permanentemente',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.isBarber
+                  ? 'Esta ação não pode ser desfeita. Seu perfil e os dados da sua barbearia serão removidos permanentemente.'
+                  : 'Esta ação não pode ser desfeita. Seu perfil e acesso ao aplicativo serão removidos permanentemente.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Digite EXCLUIR para confirmar:',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _confirmController,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (_) => setState(() {}),
+              style: TextStyle(color: palette.textPrimary),
+              decoration: const InputDecoration(hintText: 'EXCLUIR'),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Senha atual (se entrou com e-mail e senha):',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              style: TextStyle(color: palette.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'Opcional para login com Google',
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text('Cancelar', style: TextStyle(color: palette.textSecondary)),
+        ),
+        ElevatedButton(
+          onPressed: _canConfirm
+              ? () => Navigator.pop(context, (
+                  confirmed: true,
+                  password: _passwordController.text.trim().isEmpty
+                      ? null
+                      : _passwordController.text.trim(),
+                ))
+              : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red.shade600,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          child: const Text('Excluir conta'),
         ),
       ],
     );

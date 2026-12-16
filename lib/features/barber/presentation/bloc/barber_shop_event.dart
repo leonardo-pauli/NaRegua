@@ -39,3 +39,9 @@ class ToggleShopOpenStatusEvent extends BarberShopEvent {
 class ResetBarberShopEvent extends BarberShopEvent {
   const ResetBarberShopEvent();
 }
+
+class BarberShopStreamUpdatedEvent extends BarberShopEvent {
+  final BarberProfileEntity? profile;
+
+  const BarberShopStreamUpdatedEvent(this.profile);
+}

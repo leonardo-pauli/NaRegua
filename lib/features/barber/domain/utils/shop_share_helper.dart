@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
+import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,6 +44,44 @@ class ShopShareHelper {
     return buffer.toString().trim();
   }
 
+  static String buildBarberShopShareMessage(BarberShop shop) {
+    final topServices = shop.services.take(3).toList();
+    final buffer = StringBuffer()
+      ..writeln('Confira a barbearia *${shop.name}* no Na Régua!')
+      ..writeln();
+
+    if (shop.subtitle.trim().isNotEmpty) {
+      buffer.writeln(shop.subtitle.trim());
+    }
+    if (shop.address.trim().isNotEmpty &&
+        shop.address.trim() != 'Endereço não informado') {
+      buffer.writeln('📍 ${shop.address.trim()}');
+    }
+    if (shop.rating > 0) {
+      buffer.writeln(
+        '⭐ ${shop.rating.toStringAsFixed(1)} (${shop.reviewsCount} avaliações)',
+      );
+    }
+    if (shop.weekdayHours.trim().isNotEmpty &&
+        shop.weekdayHours.trim() != 'Fechado') {
+      buffer.writeln('🕒 Seg-Sex: ${shop.weekdayHours.trim()}');
+    }
+
+    if (topServices.isNotEmpty) {
+      buffer.writeln();
+      buffer.writeln('✂️ Serviços em destaque:');
+      for (final svc in topServices) {
+        final price = 'R\$ ${svc.price.toStringAsFixed(2).replaceAll('.', ',')}';
+        buffer.writeln('• ${svc.name} ($price)');
+      }
+    }
+
+    buffer
+      ..writeln()
+      ..write('👉 ${buildShopLink(shop.id)}');
+    return buffer.toString().trim();
+  }
+
   static Uri buildWhatsAppShareUri(String message) {
     return Uri.https('wa.me', '/', {'text': message});
   }
@@ -50,10 +89,35 @@ class ShopShareHelper {
   static Future<void> showShareSheet(
     BuildContext context, {
     required BarberProfileEntity profile,
-  }) async {
-    final message = buildShareMessage(profile);
-    final link = buildShopLink(profile.id);
+  }) {
+    return _showShareModal(
+      context,
+      link: buildShopLink(profile.id),
+      message: buildShareMessage(profile),
+      description:
+          'Divulgue seu link no WhatsApp ou na bio do Instagram para receber mais agendamentos.',
+    );
+  }
 
+  static Future<void> showBarberShopShareSheet(
+    BuildContext context, {
+    required BarberShop shop,
+  }) {
+    return _showShareModal(
+      context,
+      link: buildShopLink(shop.id),
+      message: buildBarberShopShareMessage(shop),
+      description:
+          'Compartilhe esta barbearia com amigos pelo WhatsApp ou copie o link.',
+    );
+  }
+
+  static Future<void> _showShareModal(
+    BuildContext context, {
+    required String link,
+    required String message,
+    required String description,
+  }) async {
     final palette = context.palette;
 
     await showModalBottomSheet<void>(
@@ -91,7 +155,7 @@ class ShopShareHelper {
               ),
               const SizedBox(height: 6),
               Text(
-                'Divulgue seu link no WhatsApp ou na bio do Instagram para receber mais agendamentos.',
+                description,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: palette.textSecondary),
               ),

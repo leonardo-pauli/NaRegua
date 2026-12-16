@@ -349,25 +349,37 @@ class BookingDetailsPage extends StatelessWidget {
                       width: double.infinity,
                       height: 56,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(
-                            context,
-                            '/booking_reschedule',
-                            arguments: currentBooking,
-                          );
-                        },
+                        onPressed:
+                            currentBooking.canRescheduleWithPolicy(
+                              DateTime.now(),
+                            )
+                            ? () {
+                                Navigator.pushNamed(
+                                  context,
+                                  '/booking_reschedule',
+                                  arguments: currentBooking,
+                                );
+                              }
+                            : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryOrange,
+                          disabledBackgroundColor: palette.border,
+                          disabledForegroundColor: palette.textMuted,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Remarcar Horário',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color:
+                                currentBooking.canRescheduleWithPolicy(
+                                  DateTime.now(),
+                                )
+                                ? Colors.white
+                                : palette.textMuted,
                           ),
                         ),
                       ),
@@ -449,8 +461,8 @@ class BookingDetailsPage extends StatelessWidget {
           Expanded(
             child: Text(
               canCancel
-                  ? 'Cancelamento pelo app liberado até ${minHours}h antes do horário agendado.'
-                  : 'Prazo de cancelamento pelo app encerrado (mínimo ${minHours}h antes). Caso precise desmarcar, fale com a barbearia pelo WhatsApp.',
+                  ? 'Cancelamento e remarcação pelo app liberados até ${minHours}h antes do horário agendado.'
+                  : 'Prazo para cancelar ou remarcar pelo app encerrado (mínimo ${minHours}h antes). Caso precise alterar, fale com a barbearia pelo WhatsApp.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.35,

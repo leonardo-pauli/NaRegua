@@ -59,21 +59,21 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
   void _onNext() {
     if (_selectedServices.isEmpty) return;
 
-    widget.booking.selectedServices = List<BarberService>.from(
-      _selectedServices,
+    final updatedBooking = widget.booking.copyWith(
+      selectedServices: _selectedServices,
     );
 
-    if (widget.booking.barberShop.isSoloBarber) {
+    if (updatedBooking.barberShop.isSoloBarber) {
       Navigator.pushNamed(
         context,
         '/booking_date_time',
-        arguments: widget.booking,
+        arguments: updatedBooking,
       );
     } else {
       Navigator.pushNamed(
         context,
         '/booking_barber',
-        arguments: widget.booking,
+        arguments: updatedBooking,
       );
     }
   }

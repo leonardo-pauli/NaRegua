@@ -1,11 +1,32 @@
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 
+enum BarberSortOption {
+  relevance,
+  nearest,
+  highestRated,
+  openFirst;
+
+  String get label {
+    switch (this) {
+      case BarberSortOption.relevance:
+        return 'Relevância';
+      case BarberSortOption.nearest:
+        return 'Mais próxima';
+      case BarberSortOption.highestRated:
+        return 'Melhor avaliada';
+      case BarberSortOption.openFirst:
+        return 'Abertas agora';
+    }
+  }
+}
+
 class BarberFilterCriteria {
   final String? category;
   final double minRating;
   final double minDistanceKm;
   final double maxDistanceKm;
   final bool onlyOpenNow;
+  final BarberSortOption sortBy;
 
   const BarberFilterCriteria({
     this.category,
@@ -13,6 +34,7 @@ class BarberFilterCriteria {
     this.minDistanceKm = 0.0,
     this.maxDistanceKm = 20.0,
     this.onlyOpenNow = false,
+    this.sortBy = BarberSortOption.relevance,
   });
 
   bool get hasActiveFilters =>
@@ -20,7 +42,8 @@ class BarberFilterCriteria {
       minRating > 1.0 ||
       minDistanceKm > 0.0 ||
       maxDistanceKm < 20.0 ||
-      onlyOpenNow;
+      onlyOpenNow ||
+      sortBy != BarberSortOption.relevance;
 
   BarberFilterCriteria copyWith({
     String? category,
@@ -29,6 +52,7 @@ class BarberFilterCriteria {
     double? minDistanceKm,
     double? maxDistanceKm,
     bool? onlyOpenNow,
+    BarberSortOption? sortBy,
   }) {
     return BarberFilterCriteria(
       category: clearCategory ? null : (category ?? this.category),
@@ -36,6 +60,7 @@ class BarberFilterCriteria {
       minDistanceKm: minDistanceKm ?? this.minDistanceKm,
       maxDistanceKm: maxDistanceKm ?? this.maxDistanceKm,
       onlyOpenNow: onlyOpenNow ?? this.onlyOpenNow,
+      sortBy: sortBy ?? this.sortBy,
     );
   }
 }
@@ -47,8 +72,8 @@ List<BarberShop> filterBarberShops(
 }) {
   final normalizedQuery = query.trim().toLowerCase();
 
-  return shops.where((shop) {
-    if (criteria.onlyOpenNow && !shop.isOpen) return false;
+  final filtered = shops.where((shop) {
+    if (criteria.onlyOpenNow && !shop.isCurrentlyOpen()) return false;
     if (shop.rating < criteria.minRating) return false;
     if (shop.distanceKm < criteria.minDistanceKm ||
         shop.distanceKm > criteria.maxDistanceKm) {
@@ -76,4 +101,34 @@ List<BarberShop> filterBarberShops(
     }
     return true;
   }).toList();
+
+  switch (criteria.sortBy) {
+    case BarberSortOption.relevance:
+      break;
+    case BarberSortOption.nearest:
+      filtered.sort((a, b) {
+        final distCmp = a.distanceKm.compareTo(b.distanceKm);
+        if (distCmp != 0) return distCmp;
+        return b.rating.compareTo(a.rating);
+      });
+    case BarberSortOption.highestRated:
+      filtered.sort((a, b) {
+        final ratingCmp = b.rating.compareTo(a.rating);
+        if (ratingCmp != 0) return ratingCmp;
+        final reviewsCmp = b.reviewsCount.compareTo(a.reviewsCount);
+        if (reviewsCmp != 0) return reviewsCmp;
+        return a.distanceKm.compareTo(b.distanceKm);
+      });
+    case BarberSortOption.openFirst:
+      filtered.sort((a, b) {
+        final openA = a.isCurrentlyOpen() ? 0 : 1;
+        final openB = b.isCurrentlyOpen() ? 0 : 1;
+        if (openA != openB) return openA.compareTo(openB);
+        final distCmp = a.distanceKm.compareTo(b.distanceKm);
+        if (distCmp != 0) return distCmp;
+        return b.rating.compareTo(a.rating);
+      });
+  }
+
+  return filtered;
 }

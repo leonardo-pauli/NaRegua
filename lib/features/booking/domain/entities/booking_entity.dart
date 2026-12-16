@@ -36,14 +36,14 @@ enum BookingStatus {
 class BookingEntity {
   final String id;
   final BarberShop barberShop;
-  List<BarberService> selectedServices;
-  TeamMember? selectedBarber;
-  bool anyBarber;
-  DateTime? selectedDate;
-  String? selectedTime;
-  String paymentMethod;
-  String? notes;
-  BookingStatus status;
+  final List<BarberService> selectedServices;
+  final TeamMember? selectedBarber;
+  final bool anyBarber;
+  final DateTime? selectedDate;
+  final String? selectedTime;
+  final String paymentMethod;
+  final String? notes;
+  final BookingStatus status;
 
   BookingEntity({
     String? id,
@@ -57,7 +57,39 @@ class BookingEntity {
     this.notes,
     this.status = BookingStatus.confirmed,
   }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-       selectedServices = List<BarberService>.from(selectedServices ?? []);
+       selectedServices = List<BarberService>.unmodifiable(
+         selectedServices ?? const [],
+       );
+
+  BookingEntity copyWith({
+    String? id,
+    BarberShop? barberShop,
+    List<BarberService>? selectedServices,
+    TeamMember? selectedBarber,
+    bool clearSelectedBarber = false,
+    bool? anyBarber,
+    DateTime? selectedDate,
+    String? selectedTime,
+    String? paymentMethod,
+    String? notes,
+    bool clearNotes = false,
+    BookingStatus? status,
+  }) {
+    return BookingEntity(
+      id: id ?? this.id,
+      barberShop: barberShop ?? this.barberShop,
+      selectedServices: selectedServices ?? this.selectedServices,
+      selectedBarber: clearSelectedBarber
+          ? null
+          : (selectedBarber ?? this.selectedBarber),
+      anyBarber: anyBarber ?? this.anyBarber,
+      selectedDate: selectedDate ?? this.selectedDate,
+      selectedTime: selectedTime ?? this.selectedTime,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      notes: clearNotes ? null : (notes ?? this.notes),
+      status: status ?? this.status,
+    );
+  }
 
   BarberService? get selectedService =>
       selectedServices.isNotEmpty ? selectedServices.first : null;
@@ -141,6 +173,10 @@ class BookingEntity {
     if (start == null) return true;
     return start.difference(now) >= Duration(hours: minHours);
   }
+
+  /// Enforces the same minimum notice window on rescheduling so clients
+  /// cannot bypass the cancellation policy by moving a last-minute slot.
+  bool canRescheduleWithPolicy(DateTime now) => canCancelWithPolicy(now);
 
   BookingEntity copyForRebooking() {
     return BookingEntity(

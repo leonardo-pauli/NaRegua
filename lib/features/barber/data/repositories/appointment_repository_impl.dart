@@ -21,6 +21,11 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
   }
 
   @override
+  Stream<List<AppointmentEntity>> watchOccupiedSlots(String barberShopId) {
+    return _remoteDataSource.watchOccupiedSlots(barberShopId);
+  }
+
+  @override
   Stream<List<AppointmentEntity>> watchClientAppointments(String clientId) {
     return _remoteDataSource.watchClientAppointments(clientId);
   }

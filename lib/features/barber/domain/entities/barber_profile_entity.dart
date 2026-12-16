@@ -31,6 +31,7 @@ class BarberProfileEntity extends Equatable {
   final bool requireConfirmation;
   final String? manualStatusOverride;
   final String? manualStatusDate;
+  final List<String> portfolioImages;
   final double rating;
   final int reviewsCount;
 
@@ -61,6 +62,7 @@ class BarberProfileEntity extends Equatable {
     this.requireConfirmation = false,
     this.manualStatusOverride,
     this.manualStatusDate,
+    this.portfolioImages = const [],
     this.rating = 0.0,
     this.reviewsCount = 0,
   });
@@ -155,6 +157,7 @@ class BarberProfileEntity extends Equatable {
     String? manualStatusOverride,
     String? manualStatusDate,
     bool clearManualOverride = false,
+    List<String>? portfolioImages,
     double? rating,
     int? reviewsCount,
   }) {
@@ -190,6 +193,7 @@ class BarberProfileEntity extends Equatable {
       manualStatusDate: clearManualOverride
           ? null
           : (manualStatusDate ?? this.manualStatusDate),
+      portfolioImages: portfolioImages ?? this.portfolioImages,
       rating: rating ?? this.rating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
     );
@@ -223,6 +227,7 @@ class BarberProfileEntity extends Equatable {
     requireConfirmation,
     manualStatusOverride,
     manualStatusDate,
+    portfolioImages,
     rating,
     reviewsCount,
   ];

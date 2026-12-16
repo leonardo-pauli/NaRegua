@@ -1,4 +1,6 @@
+import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/services/image_upload_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
@@ -10,6 +12,7 @@ import 'package:barber_flow/features/barber/presentation/widgets/onboarding_step
 import 'package:barber_flow/features/barber/presentation/widgets/working_hours_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class EditBarberShopPage extends StatefulWidget {
@@ -44,6 +47,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     filter: {'#': RegExp(r'[0-9]')},
   );
 
+  static const int _maxPortfolioPhotos = 6;
+
   late bool _isSoloBarber;
   double? _latitude;
   double? _longitude;
@@ -51,6 +56,8 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
   late Map<String, DayWorkingHours> _workingHours;
   late int _cancellationPolicyHours;
   late bool _requireConfirmation;
+  late List<String> _portfolioImages;
+  bool _isAddingPortfolioPhoto = false;
   bool _submitted = false;
 
   @override
@@ -80,6 +87,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
     _workingHours = Map<String, DayWorkingHours>.from(p.workingHours);
     _cancellationPolicyHours = p.cancellationPolicyHours;
     _requireConfirmation = p.requireConfirmation;
+    _portfolioImages = List<String>.from(p.portfolioImages);
   }
 
   @override
@@ -149,6 +157,7 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
       workingHours: _workingHours,
       cancellationPolicyHours: _cancellationPolicyHours,
       requireConfirmation: _requireConfirmation,
+      portfolioImages: _portfolioImages,
     );
 
     _submitted = true;
@@ -157,6 +166,232 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
         updated,
         successMessage: 'Dados da barbearia atualizados!',
       ),
+    );
+  }
+
+  Future<void> _addPortfolioPhoto() async {
+    if (_isAddingPortfolioPhoto ||
+        _portfolioImages.length >= _maxPortfolioPhotos) {
+      return;
+    }
+
+    final palette = context.palette;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: palette.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: palette.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Adicionar foto ao portfólio',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppColors.primaryOrange,
+                ),
+                title: Text(
+                  'Escolher da galeria',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: AppColors.primaryOrange,
+                ),
+                title: Text(
+                  'Tirar foto com a câmera',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+    setState(() => _isAddingPortfolioPhoto = true);
+    try {
+      final encoded = await ImageUploadService().pickCropAndEncode(
+        context,
+        source: source,
+        title: 'Enquadrar foto do portfólio',
+        showCircleGuide: false,
+        outputSize: 320,
+      );
+      if (!mounted) return;
+      if (encoded != null && encoded.trim().isNotEmpty) {
+        setState(() => _portfolioImages.add(encoded.trim()));
+      }
+    } on ImageUploadException catch (e) {
+      _showSnackBar(e.message);
+    } catch (_) {
+      _showSnackBar('Não foi possível adicionar a foto ao portfólio.');
+    } finally {
+      if (mounted) {
+        setState(() => _isAddingPortfolioPhoto = false);
+      }
+    }
+  }
+
+  Widget _buildPortfolioSection(AppPalette palette) {
+    final canAddMore = _portfolioImages.length < _maxPortfolioPhotos;
+    final totalItems = _portfolioImages.length + (canAddMore ? 1 : 0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Portfólio de cortes',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: palette.textPrimary,
+              ),
+            ),
+            Text(
+              '${_portfolioImages.length}/$_maxPortfolioPhotos',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: palette.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Mostre seus melhores cortes e trabalhos na aba Sobre da barbearia.',
+          style: TextStyle(fontSize: 13, color: palette.textSecondary),
+        ),
+        const SizedBox(height: 14),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: totalItems,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          itemBuilder: (context, index) {
+            if (index == _portfolioImages.length) {
+              return InkWell(
+                onTap: _isAddingPortfolioPhoto ? null : _addPortfolioPhoto,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: palette.surfaceElevated,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: palette.brandOrange.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: _isAddingPortfolioPhoto
+                      ? const Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primaryOrange,
+                            ),
+                          ),
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_a_photo_outlined,
+                              color: palette.brandOrange,
+                              size: 24,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Adicionar',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: palette.brandOrange,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              );
+            }
+
+            final url = _portfolioImages[index];
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: AppNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => Container(
+                      color: palette.surfaceElevated,
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: palette.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: GestureDetector(
+                    onTap: () =>
+                        setState(() => _portfolioImages.removeAt(index)),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -240,6 +475,11 @@ class _EditBarberShopPageState extends State<EditBarberShopPage> {
                             });
                           },
                         ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Divider(),
+                        ),
+                        _buildPortfolioSection(palette),
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 28),
                           child: Divider(),

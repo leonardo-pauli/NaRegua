@@ -33,6 +33,7 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
     with WidgetsBindingObserver {
   StreamSubscription<List<AppointmentEntity>>? _subscription;
   Timer? _nextReviewTimer;
+  Timer? _statusTimer;
   String? _activeClientId;
   String _activeClientName = '';
   String _activeClientPhotoUrl = '';
@@ -52,9 +53,31 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
   void dispose() {
     bookingStore.attachRefreshHandler(null);
     WidgetsBinding.instance.removeObserver(this);
+    _statusTimer?.cancel();
     _nextReviewTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
+  }
+
+  void _startStatusTimer() {
+    _statusTimer?.cancel();
+    if (WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
+      return;
+    }
+    _statusTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!mounted || _activeClientId == null || _latestAppointments.isEmpty) {
+        return;
+      }
+      final hasTrackable = _latestAppointments.any(
+        (a) =>
+            a.status == BookingStatus.confirmed ||
+            a.status == BookingStatus.inProgress,
+      );
+      if (hasTrackable) {
+        _publishToStore();
+        _evaluatePostServiceReviews();
+      }
+    });
   }
 
   Future<void> _refreshClientBookings() {
@@ -103,8 +126,10 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
       if (_activeClientId == uid) return;
       _activeClientId = uid;
       _handledReviewAppointmentIds.clear();
+      _syncedClientAutoStatuses.clear();
       _nextReviewTimer?.cancel();
       _subscription?.cancel();
+      _startStatusTimer();
 
       if (!sl.isRegistered<WatchClientAppointments>()) return;
 
@@ -123,6 +148,9 @@ class _ClientBookingsSyncBridgeState extends State<ClientBookingsSyncBridge>
       _activeClientPhotoUrl = '';
       _latestAppointments = const [];
       _handledReviewAppointmentIds.clear();
+      _syncedClientAutoStatuses.clear();
+      _statusTimer?.cancel();
+      _statusTimer = null;
       _nextReviewTimer?.cancel();
       _nextReviewTimer = null;
       _subscription?.cancel();

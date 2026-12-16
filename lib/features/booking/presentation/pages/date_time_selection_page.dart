@@ -9,6 +9,7 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
+import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
 import 'package:barber_flow/features/barber/domain/usecases/watch_barber_appointments.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
@@ -85,9 +86,13 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     _appointmentsSub?.cancel();
     final stream =
         widget.appointmentsStream ??
-        (sl.isRegistered<WatchBarberAppointments>()
-            ? sl<WatchBarberAppointments>()(widget.booking.barberShop.id)
-            : null);
+        (sl.isRegistered<AppointmentRepository>()
+            ? sl<AppointmentRepository>().watchOccupiedSlots(
+                widget.booking.barberShop.id,
+              )
+            : (sl.isRegistered<WatchBarberAppointments>()
+                  ? sl<WatchBarberAppointments>()(widget.booking.barberShop.id)
+                  : null));
 
     if (stream == null) return Future<void>.value();
 
@@ -159,6 +164,19 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
     if (_selectedTime == null) return;
 
     if (widget.isRescheduling) {
+      if (!widget.booking.canRescheduleWithPolicy(DateTime.now())) {
+        final minHours = widget.booking.barberShop.cancellationPolicyHours;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Prazo para remarcar encerrado (mínimo ${minHours}h de antecedência).',
+            ),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+        return;
+      }
+
       if (sl.isRegistered<RescheduleAppointment>()) {
         final result = await sl<RescheduleAppointment>()(
           RescheduleAppointmentParams(
@@ -199,9 +217,11 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
       return;
     }
 
-    widget.booking.selectedDate = _selectedDate;
-    widget.booking.selectedTime = _selectedTime;
-    Navigator.pushNamed(context, '/booking_payment', arguments: widget.booking);
+    final updatedBooking = widget.booking.copyWith(
+      selectedDate: _selectedDate,
+      selectedTime: _selectedTime,
+    );
+    Navigator.pushNamed(context, '/booking_payment', arguments: updatedBooking);
   }
 
   @override

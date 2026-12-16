@@ -34,12 +34,15 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
 
   void _onNext() {
     if (!_canContinue) return;
-    widget.booking.anyBarber = _anyBarber;
-    widget.booking.selectedBarber = _anyBarber ? null : _selectedBarber;
+    final updatedBooking = widget.booking.copyWith(
+      anyBarber: _anyBarber,
+      selectedBarber: _anyBarber ? null : _selectedBarber,
+      clearSelectedBarber: _anyBarber,
+    );
     Navigator.pushNamed(
       context,
       '/booking_date_time',
-      arguments: widget.booking,
+      arguments: updatedBooking,
     );
   }
 

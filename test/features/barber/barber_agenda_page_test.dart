@@ -34,6 +34,10 @@ class _FakeAppointmentRepository implements AppointmentRepository {
   ) => controller.stream;
 
   @override
+  Stream<List<AppointmentEntity>> watchOccupiedSlots(String barberShopId) =>
+      controller.stream;
+
+  @override
   Stream<List<AppointmentEntity>> watchClientAppointments(String clientId) =>
       controller.stream;
 

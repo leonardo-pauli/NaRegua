@@ -99,3 +99,9 @@ class UpdateProfileEvent extends AuthEvent {
     this.photoUrl,
   });
 }
+
+class DeleteAccountEvent extends AuthEvent {
+  final String? password;
+
+  const DeleteAccountEvent({this.password});
+}

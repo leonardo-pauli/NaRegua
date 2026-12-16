@@ -37,6 +37,7 @@ abstract class AuthRemoteDataSource {
     String? name,
     String? photoUrl,
   });
+  Future<void> deleteAccount({String? password});
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -426,6 +427,75 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    try {
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        throw const ServerException('Usuário não autenticado');
+      }
+
+      final hasPasswordProvider = currentUser.providerData.any(
+        (p) => p.providerId == 'password',
+      );
+      final trimmedPassword = password?.trim() ?? '';
+
+      if (trimmedPassword.isNotEmpty && currentUser.email != null) {
+        final credential = EmailAuthProvider.credential(
+          email: currentUser.email!,
+          password: trimmedPassword,
+        );
+        await currentUser.reauthenticateWithCredential(credential);
+      } else {
+        final lastSignIn = currentUser.metadata.lastSignInTime;
+        final isStaleSession =
+            lastSignIn == null ||
+            DateTime.now().toUtc().difference(lastSignIn.toUtc()) >
+                const Duration(minutes: 4);
+        if (isStaleSession) {
+          throw ServerException(
+            hasPasswordProvider
+                ? 'Por segurança, informe sua senha atual para confirmar a exclusão da conta.'
+                : 'Por segurança, saia e entre novamente antes de excluir sua conta.',
+          );
+        }
+      }
+
+      final uid = currentUser.uid;
+      try {
+        final barberDoc = _firestore
+            .collection(AppConstants.barbersCollection)
+            .doc(uid);
+        final snap = await barberDoc.get();
+        if (snap.exists) {
+          await barberDoc.delete();
+        }
+      } catch (_) {
+        // Non-barber accounts or already-removed shops are safely ignored.
+      }
+
+      try {
+        await _firestore
+            .collection(AppConstants.usersCollection)
+            .doc(uid)
+            .delete();
+      } catch (_) {
+        // Proceed with Auth deletion even if user profile doc was missing.
+      }
+
+      await currentUser.delete();
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {}
+    } on ServerException {
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(_mapFirebaseAuthError(e.code));
+    } catch (e) {
+      throw ServerException('Erro ao excluir conta: $e');
+    }
+  }
+
   Future<void> _saveUserToFirestore(UserModel user) async {
     await _firestore
         .collection(AppConstants.usersCollection)
@@ -441,7 +511,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'email-already-in-use' => 'Este e-mail já está em uso',
       'weak-password' => 'A senha é muito fraca (mínimo 6 caracteres)',
       'requires-recent-login' =>
-        'Por segurança, faça login novamente antes de alterar sua senha',
+        'Por segurança, faça login novamente antes de concluir esta ação',
       'invalid-email' => 'E-mail inválido',
       'user-disabled' => 'Esta conta foi desativada',
       'too-many-requests' => 'Muitas tentativas. Tente novamente mais tarde',

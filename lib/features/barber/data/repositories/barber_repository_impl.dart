@@ -27,6 +27,11 @@ class BarberRepositoryImpl implements BarberRepository {
   }
 
   @override
+  Stream<BarberProfileEntity?> watchMyBarberShop(String ownerId) {
+    return _remoteDataSource.watchMyBarberShop(ownerId);
+  }
+
+  @override
   FutureEither<BarberProfileEntity> saveBarberShop(
     BarberProfileEntity profile,
   ) async {

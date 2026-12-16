@@ -33,6 +33,10 @@ class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
 
+class AuthAccountDeleted extends AuthUnauthenticated {
+  const AuthAccountDeleted();
+}
+
 class AuthError extends AuthState {
   final String message;
 

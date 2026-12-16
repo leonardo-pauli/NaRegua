@@ -36,6 +36,7 @@ class BarberProfileModel extends BarberProfileEntity {
     super.requireConfirmation,
     super.manualStatusOverride,
     super.manualStatusDate,
+    super.portfolioImages,
     super.rating,
     super.reviewsCount,
   });
@@ -68,6 +69,7 @@ class BarberProfileModel extends BarberProfileEntity {
       requireConfirmation: entity.requireConfirmation,
       manualStatusOverride: entity.manualStatusOverride,
       manualStatusDate: entity.manualStatusDate,
+      portfolioImages: entity.portfolioImages,
       rating: entity.rating,
       reviewsCount: entity.reviewsCount,
     );
@@ -155,6 +157,15 @@ class BarberProfileModel extends BarberProfileEntity {
       });
     }
 
+    final rawPortfolio = map['portfolioImages'];
+    final portfolioImages = rawPortfolio is List
+        ? rawPortfolio
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .take(6)
+            .toList()
+        : const <String>[];
+
     final resolvedId =
         (map['id'] as String?) ?? documentId ?? (map['ownerId'] as String? ?? '');
     final resolvedOwnerId = (map['ownerId'] as String?) ?? resolvedId;
@@ -187,6 +198,7 @@ class BarberProfileModel extends BarberProfileEntity {
       requireConfirmation: map['requireConfirmation'] as bool? ?? false,
       manualStatusOverride: map['manualStatusOverride'] as String?,
       manualStatusDate: map['manualStatusDate'] as String?,
+      portfolioImages: portfolioImages,
       rating: (map['rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (map['reviewsCount'] as num?)?.toInt() ?? 0,
     );
@@ -233,6 +245,7 @@ class BarberProfileModel extends BarberProfileEntity {
       'requireConfirmation': requireConfirmation,
       'manualStatusOverride': manualStatusOverride,
       'manualStatusDate': manualStatusDate,
+      'portfolioImages': portfolioImages,
       'weekdayHours': weekdayHoursSummary,
       'weekendHours': weekendHoursSummary,
       'rating': rating,

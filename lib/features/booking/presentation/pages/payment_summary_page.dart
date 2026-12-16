@@ -130,31 +130,34 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   Future<void> _completeBooking() async {
     setState(() => _isSubmitting = true);
 
-    widget.booking.paymentMethod = 'store';
     final trimmedNotes = _notesController.text.trim();
-    widget.booking.notes = trimmedNotes.isEmpty ? null : trimmedNotes;
     final requiresManualConfirmation =
         widget.booking.barberShop.requireConfirmation;
     final initialStatus = requiresManualConfirmation
         ? BookingStatus.pending
         : BookingStatus.confirmed;
-    widget.booking.status = initialStatus;
+    final finalizedBooking = widget.booking.copyWith(
+      paymentMethod: 'store',
+      notes: trimmedNotes.isEmpty ? null : trimmedNotes,
+      clearNotes: trimmedNotes.isEmpty,
+      status: initialStatus,
+    );
 
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthSuccess && sl.isRegistered<CreateAppointment>()) {
       final appointment = AppointmentEntity(
-        id: widget.booking.id,
-        barberShopId: widget.booking.barberShop.id,
-        barberShopName: widget.booking.barberShop.name,
+        id: finalizedBooking.id,
+        barberShopId: finalizedBooking.barberShop.id,
+        barberShopName: finalizedBooking.barberShop.name,
         clientId: authState.user.uid,
         clientName: authState.user.displayName,
         clientPhone: authState.user.phoneNumber ?? '',
-        servicesSummary: widget.booking.servicesSummary,
-        totalPrice: widget.booking.totalPrice,
-        totalDurationMinutes: widget.booking.totalDurationMinutes,
-        scheduledDate: widget.booking.selectedDate ?? DateTime.now(),
-        scheduledTime: widget.booking.selectedTime ?? '09:00',
-        professionalName: widget.booking.professionalLabel,
+        servicesSummary: finalizedBooking.servicesSummary,
+        totalPrice: finalizedBooking.totalPrice,
+        totalDurationMinutes: finalizedBooking.totalDurationMinutes,
+        scheduledDate: finalizedBooking.selectedDate ?? DateTime.now(),
+        scheduledTime: finalizedBooking.selectedTime ?? '09:00',
+        professionalName: finalizedBooking.professionalLabel,
         paymentMethod: 'store',
         notes: trimmedNotes,
         status: initialStatus,
@@ -180,14 +183,14 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
       }
     }
 
-    bookingStore.addBooking(widget.booking);
-    if (widget.booking.selectedDate != null &&
-        widget.booking.selectedTime != null) {
+    bookingStore.addBooking(finalizedBooking);
+    if (finalizedBooking.selectedDate != null &&
+        finalizedBooking.selectedTime != null) {
       await NotificationService.instance.scheduleAppointmentReminder(
-        appointmentId: widget.booking.id,
-        barberShopName: widget.booking.barberShop.name,
-        scheduledDate: widget.booking.selectedDate!,
-        scheduledTime: widget.booking.selectedTime!,
+        appointmentId: finalizedBooking.id,
+        barberShopName: finalizedBooking.barberShop.name,
+        scheduledDate: finalizedBooking.selectedDate!,
+        scheduledTime: finalizedBooking.selectedTime!,
       );
     }
     if (!mounted) return;

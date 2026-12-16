@@ -184,4 +184,16 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(AuthFailure('Erro inesperado: $e'));
     }
   }
+
+  @override
+  FutureEither<void> deleteAccount({String? password}) async {
+    try {
+      await _remoteDataSource.deleteAccount(password: password);
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(AuthFailure('Erro inesperado ao excluir conta: $e'));
+    }
+  }
 }

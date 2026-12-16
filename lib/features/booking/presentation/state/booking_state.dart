@@ -53,24 +53,21 @@ class BookingStore extends ValueNotifier<List<BookingEntity>> {
     required DateTime newDate,
     required String newTime,
   }) {
-    final updated = value.map((booking) {
+    value = value.map((booking) {
       if (booking.id == bookingId) {
-        booking.selectedDate = newDate;
-        booking.selectedTime = newTime;
+        return booking.copyWith(selectedDate: newDate, selectedTime: newTime);
       }
       return booking;
     }).toList();
-    value = updated;
   }
 
   void cancelBooking(String bookingId) {
-    final updated = value.map((booking) {
+    value = value.map((booking) {
       if (booking.id == bookingId) {
-        booking.status = BookingStatus.cancelled;
+        return booking.copyWith(status: BookingStatus.cancelled);
       }
       return booking;
     }).toList();
-    value = updated;
   }
 }
 

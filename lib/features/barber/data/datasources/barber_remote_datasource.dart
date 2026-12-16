@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 abstract class BarberRemoteDataSource {
   Future<BarberProfileModel?> getMyBarberShop(String ownerId);
+  Stream<BarberProfileModel?> watchMyBarberShop(String ownerId);
   Future<BarberProfileModel> saveBarberShop(BarberProfileModel profile);
   Future<BarberProfileModel> toggleShopOpenStatus({
     required String ownerId,
@@ -37,6 +38,16 @@ class BarberRemoteDataSourceImpl implements BarberRemoteDataSource {
     } catch (e) {
       throw ServerException('Erro ao carregar dados da barbearia: $e');
     }
+  }
+
+  @override
+  Stream<BarberProfileModel?> watchMyBarberShop(String ownerId) {
+    return _collection.doc(ownerId).snapshots().map((doc) {
+      if (!doc.exists || doc.data() == null) {
+        return null;
+      }
+      return BarberProfileModel.fromMap(doc.data()!, documentId: doc.id);
+    });
   }
 
   @override

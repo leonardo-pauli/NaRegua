@@ -166,6 +166,8 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                   _buildSearchBar(context),
                   const SizedBox(height: 20),
                   _buildCategories(context),
+                  const SizedBox(height: 12),
+                  _buildSortBar(context),
                   const SizedBox(height: 20),
                   if (state is HomeBarbersLoading)
                     const Column(
@@ -206,7 +208,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       switchOutCurve: Curves.easeInCubic,
                       child: KeyedSubtree(
                         key: ValueKey(
-                          '${_searchController.text}|${_criteria.category}|${_criteria.onlyOpenNow}|${_criteria.minRating}|${_criteria.maxDistanceKm}',
+                          '${_searchController.text}|${_criteria.category}|${_criteria.onlyOpenNow}|${_criteria.minRating}|${_criteria.maxDistanceKm}|${_criteria.sortBy.name}',
                         ),
                         child: _buildBarbersList(
                           context,
@@ -306,6 +308,75 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 ),
               ),
           ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSortBar(BuildContext context) {
+    final palette = context.palette;
+
+    return Row(
+      children: [
+        Icon(Icons.sort_rounded, size: 16, color: palette.textSecondary),
+        const SizedBox(width: 6),
+        Text(
+          'Ordenar:',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: palette.textSecondary,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: BarberSortOption.values.map((option) {
+                final selected = _criteria.sortBy == option;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _criteria = _criteria.copyWith(sortBy: option);
+                      });
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? palette.brandPurple.withValues(alpha: 0.14)
+                            : palette.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: selected
+                              ? palette.brandPurple
+                              : palette.border,
+                        ),
+                      ),
+                      child: Text(
+                        option.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: selected
+                              ? palette.brandPurple
+                              : palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
         ),
       ],
     );

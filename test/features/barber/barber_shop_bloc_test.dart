@@ -23,6 +23,10 @@ class _FakeBarberRepository implements BarberRepository {
   }
 
   @override
+  Stream<BarberProfileEntity?> watchMyBarberShop(String ownerId) =>
+      const Stream.empty();
+
+  @override
   FutureEither<BarberProfileEntity> saveBarberShop(
     BarberProfileEntity profile,
   ) async {

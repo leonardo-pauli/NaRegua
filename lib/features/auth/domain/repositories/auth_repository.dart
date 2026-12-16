@@ -31,4 +31,5 @@ abstract class AuthRepository {
     String? name,
     String? photoUrl,
   });
+  FutureEither<void> deleteAccount({String? password});
 }

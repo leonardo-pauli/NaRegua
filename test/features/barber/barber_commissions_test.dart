@@ -35,6 +35,10 @@ class _FakeAppointmentRepo implements AppointmentRepository {
       controller.stream;
 
   @override
+  Stream<List<AppointmentEntity>> watchOccupiedSlots(String id) =>
+      controller.stream;
+
+  @override
   Stream<List<AppointmentEntity>> watchClientAppointments(String id) =>
       controller.stream;
 
@@ -66,6 +70,10 @@ class _FakeBarberRepo implements BarberRepository {
   @override
   FutureEither<BarberProfileEntity?> getMyBarberShop(String ownerId) async =>
       Right(profile);
+
+  @override
+  Stream<BarberProfileEntity?> watchMyBarberShop(String ownerId) =>
+      const Stream.empty();
 
   @override
   FutureEither<BarberProfileEntity> saveBarberShop(

@@ -4,41 +4,71 @@ import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_review_tab.dart';
 
-class BarberAboutTab extends StatelessWidget {
+class BarberAboutTab extends StatefulWidget {
   final BarberShop barberShop;
 
   const BarberAboutTab({super.key, required this.barberShop});
 
   @override
+  State<BarberAboutTab> createState() => _BarberAboutTabState();
+}
+
+class _BarberAboutTabState extends State<BarberAboutTab> {
+  static const int _previewLength = 100;
+  bool _isExpanded = false;
+
+  BarberShop get barberShop => widget.barberShop;
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final about = barberShop.aboutText.trim();
+    final needsTruncation = about.length > _previewLength;
+    final displayText = needsTruncation && !_isExpanded
+        ? '${about.substring(0, _previewLength).trimRight()}... '
+        : needsTruncation
+        ? '$about '
+        : about;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RichText(
-          text: TextSpan(
-            style: TextStyle(
-              color: palette.textSecondary,
-              height: 1.5,
-              fontSize: 14,
-            ),
-            children: [
-              TextSpan(
-                text: barberShop.aboutText.length > 100
-                    ? '${barberShop.aboutText.substring(0, 100)}... '
-                    : barberShop.aboutText,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topLeft,
+          child: Text.rich(
+            TextSpan(
+              style: TextStyle(
+                color: palette.textSecondary,
+                height: 1.5,
+                fontSize: 14,
               ),
-              if (barberShop.aboutText.length > 100)
-                TextSpan(
-                  text: 'Ler mais',
-                  style: TextStyle(
-                    color: palette.brandPurple,
-                    fontWeight: FontWeight.bold,
-                    decoration: TextDecoration.underline,
+              children: [
+                TextSpan(text: displayText),
+                if (needsTruncation)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _isExpanded = !_isExpanded),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          _isExpanded ? 'Ler menos' : 'Ler mais',
+                          style: TextStyle(
+                            color: palette.brandPurple,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            decoration: TextDecoration.underline,
+                            decorationColor: palette.brandPurple,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -162,11 +192,101 @@ class BarberAboutTab extends StatelessWidget {
             ),
           ),
         ],
+        if (barberShop.portfolioImages.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text(
+            'Portfólio de Cortes',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: palette.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: barberShop.portfolioImages.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemBuilder: (context, index) {
+              final imgUrl = barberShop.portfolioImages[index];
+              return GestureDetector(
+                onTap: () => _openPortfolioPreview(context, imgUrl),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: AppNetworkImage(
+                    imageUrl: imgUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => Container(
+                      color: palette.surfaceElevated,
+                      child: Icon(
+                        Icons.content_cut_rounded,
+                        color: palette.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
         const SizedBox(height: 20),
         Divider(color: palette.divider, height: 1),
         const SizedBox(height: 24),
         BarberReviewTab(barberShop: barberShop),
       ],
+    );
+  }
+
+  void _openPortfolioPreview(BuildContext context, String imageUrl) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.85),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: InteractiveViewer(
+                minScale: 1.0,
+                maxScale: 3.0,
+                child: AppNetworkImage(
+                  imageUrl: imageUrl,
+                  fit: BoxFit.contain,
+                  errorWidget: (_, _, _) => const SizedBox(
+                    height: 240,
+                    child: Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.white,
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => Navigator.pop(dialogContext),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

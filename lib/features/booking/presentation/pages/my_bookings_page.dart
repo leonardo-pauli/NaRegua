@@ -108,6 +108,29 @@ class _MyBookingsPageState extends State<MyBookingsPage>
   }
 
   void _onReschedule(BuildContext context, BookingEntity booking) {
+    final minHours = booking.barberShop.cancellationPolicyHours;
+    if (!booking.canRescheduleWithPolicy(DateTime.now())) {
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text('Prazo para remarcar encerrado'),
+          content: Text(
+            'Esta barbearia exige alteração ou cancelamento com pelo menos ${minHours}h de antecedência. Entre em contato pelo WhatsApp para avisar o barbeiro.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Entendi'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     Navigator.pushNamed(
       context,
       '/booking_reschedule',

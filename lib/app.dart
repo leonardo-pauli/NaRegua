@@ -23,7 +23,6 @@ class App extends StatelessWidget {
     AppRouter.register,
     AppRouter.forgotPassword,
     AppRouter.phoneLogin,
-    AppRouter.authentication,
   };
 
   @override

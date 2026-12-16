@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:barber_flow/core/usecases/usecase.dart';
+import 'package:barber_flow/features/auth/domain/usecases/delete_account.dart';
 import 'package:barber_flow/features/auth/domain/usecases/get_current_user.dart';
 import 'package:barber_flow/features/auth/domain/usecases/reset_password.dart';
 import 'package:barber_flow/features/auth/domain/usecases/sign_in_with_email.dart';
@@ -30,6 +31,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final UpdatePassword _updatePassword;
   final GetCurrentUser _getCurrentUser;
   final uc.SignOut _signOut;
+  final DeleteAccount? _deleteAccount;
 
   AuthBloc(
     this._signInWithEmail,
@@ -42,8 +44,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._resetPassword,
     this._updatePassword,
     this._getCurrentUser,
-    this._signOut,
-  ) : super(const AuthInitial()) {
+    this._signOut, [
+    this._deleteAccount,
+  ]) : super(const AuthInitial()) {
     on<SignInWithEmailEvent>(_onSignInWithEmail);
     on<SignUpWithEmailEvent>(_onSignUpWithEmail);
     on<SignInWithGoogleEvent>(_onSignInWithGoogle);
@@ -58,6 +61,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<CheckAuthStatusEvent>(_onCheckAuthStatus);
     on<RefreshAuthUserEvent>(_onRefreshAuthUser);
     on<SignOutEvent>(_onSignOut);
+    on<DeleteAccountEvent>(_onDeleteAccount);
   }
 
   Future<void> refreshUser() {
@@ -200,6 +204,27 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold(
       (failure) => emit(AuthError(failure.message)),
       (_) => emit(const AuthUnauthenticated()),
+    );
+  }
+
+  Future<void> _onDeleteAccount(
+    DeleteAccountEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    final deleteAccount = _deleteAccount;
+    if (deleteAccount == null) {
+      emit(const AuthError('Exclusão de conta indisponível no momento.'));
+      return;
+    }
+
+    emit(const AuthLoading());
+    final result = await deleteAccount(
+      DeleteAccountParams(password: event.password),
+    );
+
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) => emit(const AuthAccountDeleted()),
     );
   }
 

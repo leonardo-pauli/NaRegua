@@ -4,6 +4,7 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
+import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 
@@ -183,6 +184,10 @@ class BarberDetailHeader extends StatelessWidget {
           Icons.share,
           'Compartilhar',
           context.palette.brandPurple,
+          onTap: () => ShopShareHelper.showBarberShopShareSheet(
+            context,
+            shop: barberShop,
+          ),
         ),
         ValueListenableBuilder<Set<String>>(
           valueListenable: favoritesStore,

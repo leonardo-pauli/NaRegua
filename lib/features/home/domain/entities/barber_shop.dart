@@ -33,6 +33,7 @@ class BarberShop {
   final bool requireConfirmation;
   final String? manualStatusOverride;
   final String? manualStatusDate;
+  final List<String> portfolioImages;
 
   const BarberShop({
     required this.id,
@@ -63,6 +64,7 @@ class BarberShop {
     this.requireConfirmation = false,
     this.manualStatusOverride,
     this.manualStatusDate,
+    this.portfolioImages = const [],
   });
 
   bool isCurrentlyOpen([DateTime? now]) =>
@@ -113,6 +115,7 @@ class BarberShop {
       requireConfirmation: requireConfirmation,
       manualStatusOverride: manualStatusOverride,
       manualStatusDate: manualStatusDate,
+      portfolioImages: portfolioImages,
     );
   }
 

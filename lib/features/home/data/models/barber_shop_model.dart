@@ -112,6 +112,15 @@ class BarberShopModel {
       }
     }
 
+    final rawPortfolio = map['portfolioImages'];
+    final portfolioImages = rawPortfolio is List
+        ? rawPortfolio
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .take(6)
+            .toList()
+        : const <String>[];
+
     final parsedWorkingHours = _parseWorkingHours(map['workingHours']);
     final timeSlots = _generateTimeSlots(map['workingHours']);
     final manualOverride = map['manualStatusOverride'] as String?;
@@ -159,6 +168,7 @@ class BarberShopModel {
       requireConfirmation: map['requireConfirmation'] as bool? ?? false,
       manualStatusOverride: manualOverride,
       manualStatusDate: manualOverrideDate,
+      portfolioImages: portfolioImages,
     );
   }
 
