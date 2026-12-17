@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: "Segoe UI Variable Display", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-purple: #2d2b55;
+  --color-brand-purple-deep: #1b1936;
+  --color-brand-purple-soft: #434078;
+  --color-brand-orange: #ff8a00;
+  --color-brand-orange-hover: #e67c00;
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+}
+
+:root {
+  --canvas: #f5f4fa;
+  --surface: #ffffff;
+  --surface-elevated: #efedf6;
+  --ink: #18172e;
+  --ink-muted: #5b5978;
+  --ink-subtle: #8885a6;
+  --line: #e4e2f0;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0f0e1c;
+  --surface: #17162a;
+  --surface-elevated: #211f3a;
+  --ink: #f5f4fb;
+  --ink-muted: #b0add0;
+  --ink-subtle: #7c79a1;
+  --line: #2d2b4e;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Custom slim desktop scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(136, 133, 166, 0.32);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(136, 133, 166, 0.55);
+}
