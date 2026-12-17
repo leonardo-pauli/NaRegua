@@ -4,6 +4,7 @@ import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
@@ -137,14 +138,19 @@ class _BarberReviewsPageState extends State<BarberReviewsPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkNavy,
-        foregroundColor: AppColors.white,
-        title: const Text(
-          'Avaliações dos Clientes',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? const WebDesktopPageBar(
+              title: 'Avaliações dos Clientes',
+              backLabel: 'Painel',
+            )
+          : AppBar(
+              backgroundColor: AppColors.darkNavy,
+              foregroundColor: AppColors.white,
+              title: const Text(
+                'Avaliações dos Clientes',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: reviews == null
           ? const Center(
               child: CircularProgressIndicator(color: AppColors.primaryOrange),

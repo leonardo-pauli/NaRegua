@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -123,20 +124,25 @@ class _HelpPageState extends State<HelpPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.scaffold,
-        elevation: 0,
-        centerTitle: false,
-        iconTheme: IconThemeData(color: palette.textPrimary),
-        title: Text(
-          'Ajuda e Suporte',
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? const WebDesktopPageBar(
+              title: 'Ajuda e Suporte',
+              backLabel: 'Perfil',
+            )
+          : AppBar(
+              backgroundColor: palette.scaffold,
+              elevation: 0,
+              centerTitle: false,
+              iconTheme: IconThemeData(color: palette.textPrimary),
+              title: Text(
+                'Ajuda e Suporte',
+                style: TextStyle(
+                  color: palette.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),

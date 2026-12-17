@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
@@ -277,35 +278,40 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.scaffold,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          children: [
-            Text(
-              'Resumo do Agendamento',
-              style: AppTheme.displayStyle(
-                color: palette.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? WebDesktopPageBar(
+              title: 'Resumo do Agendamento · Passo $totalSteps de $totalSteps',
+              backLabel: 'Horário',
+            )
+          : AppBar(
+              backgroundColor: palette.scaffold,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: palette.textPrimary),
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
-            Text(
-              'Passo $totalSteps de $totalSteps',
-              style: TextStyle(
-                color: palette.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
+              title: Column(
+                children: [
+                  Text(
+                    'Resumo do Agendamento',
+                    style: AppTheme.displayStyle(
+                      color: palette.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Passo $totalSteps de $totalSteps',
+                    style: TextStyle(
+                      color: palette.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ],
               ),
+              centerTitle: true,
             ),
-          ],
-        ),
-        centerTitle: true,
-      ),
       body: WebContentContainer(
         maxWidth: ResponsiveLayout.maxFormWidth,
         child: Column(

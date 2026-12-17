@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -59,14 +60,19 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkNavy,
-        foregroundColor: AppColors.white,
-        title: const Text(
-          'Painel Financeiro',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? const WebDesktopPageBar(
+              title: 'Painel Financeiro',
+              backLabel: 'Painel',
+            )
+          : AppBar(
+              backgroundColor: AppColors.darkNavy,
+              foregroundColor: AppColors.white,
+              title: const Text(
+                'Painel Financeiro',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: BlocBuilder<BarberAgendaBloc, BarberAgendaState>(
         builder: (context, state) {
           if (state is BarberAgendaError) {

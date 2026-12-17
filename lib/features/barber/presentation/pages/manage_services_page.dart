@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -109,45 +110,29 @@ class ManageServicesPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: AppColors.darkNavy,
-            foregroundColor: AppColors.white,
-            title: const Text(
-              'Gestão de Serviços',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            actions: [
-              if (isDesktop)
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Center(
-                    child: ElevatedButton.icon(
+          appBar: isDesktop
+              ? WebDesktopPageBar(
+                  title: 'Gestão de Serviços',
+                  backLabel: 'Barbearia',
+                  actions: [
+                    WebDesktopActionButton(
+                      icon: Icons.add_rounded,
+                      label: state.isSaving ? 'Salvando...' : 'Novo Serviço',
+                      isPrimary: true,
                       onPressed: state.isSaving
-                          ? null
+                          ? () {}
                           : () => _openForm(context, profile),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(
-                        state.isSaving ? 'Salvando...' : 'Novo Serviço',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryOrange,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
                     ),
+                  ],
+                )
+              : AppBar(
+                  backgroundColor: AppColors.darkNavy,
+                  foregroundColor: AppColors.white,
+                  title: const Text(
+                    'Gestão de Serviços',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-            ],
-          ),
           body: SafeArea(
             child: WebContentContainer(
               maxWidth: 1120,

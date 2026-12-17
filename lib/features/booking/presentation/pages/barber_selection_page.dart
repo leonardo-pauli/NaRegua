@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
@@ -78,35 +79,40 @@ class _BarberSelectionPageState extends State<BarberSelectionPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.scaffold,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          children: [
-            Text(
-              'Escolha o Profissional',
-              style: AppTheme.displayStyle(
-                color: palette.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? const WebDesktopPageBar(
+              title: 'Escolha o Profissional · Passo 2 de 4',
+              backLabel: 'Serviços',
+            )
+          : AppBar(
+              backgroundColor: palette.scaffold,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: palette.textPrimary),
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
-            Text(
-              'Passo 2 de 4',
-              style: TextStyle(
-                color: palette.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
+              title: Column(
+                children: [
+                  Text(
+                    'Escolha o Profissional',
+                    style: AppTheme.displayStyle(
+                      color: palette.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Passo 2 de 4',
+                    style: TextStyle(
+                      color: palette.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ],
               ),
+              centerTitle: true,
             ),
-          ],
-        ),
-        centerTitle: true,
-      ),
       body: WebContentContainer(
         maxWidth: ResponsiveLayout.maxFormWidth,
         child: Column(

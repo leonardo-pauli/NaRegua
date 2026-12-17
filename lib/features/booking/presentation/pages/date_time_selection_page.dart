@@ -5,6 +5,7 @@ import 'package:barber_flow/core/platform/app_haptics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
@@ -237,38 +238,45 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.scaffold,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          children: [
-            Text(
-              widget.isRescheduling
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? WebDesktopPageBar(
+              title: widget.isRescheduling
                   ? 'Remarcar Horário'
-                  : 'Escolha Data e Hora',
-              style: AppTheme.displayStyle(
-                color: palette.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                  : 'Escolha Data e Hora · Passo $currentStep de $totalSteps',
+              backLabel: 'Voltar',
+            )
+          : AppBar(
+              backgroundColor: palette.scaffold,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: palette.textPrimary),
+                onPressed: () => Navigator.pop(context),
               ),
+              title: Column(
+                children: [
+                  Text(
+                    widget.isRescheduling
+                        ? 'Remarcar Horário'
+                        : 'Escolha Data e Hora',
+                    style: AppTheme.displayStyle(
+                      color: palette.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (!widget.isRescheduling)
+                    Text(
+                      'Passo $currentStep de $totalSteps • Duração: ${widget.booking.formattedTotalDuration}',
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                ],
+              ),
+              centerTitle: true,
             ),
-            if (!widget.isRescheduling)
-              Text(
-                'Passo $currentStep de $totalSteps • Duração: ${widget.booking.formattedTotalDuration}',
-                style: TextStyle(
-                  color: palette.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.normal,
-                ),
-              ),
-          ],
-        ),
-        centerTitle: true,
-      ),
       body: WebContentContainer(
         maxWidth: ResponsiveLayout.maxFormWidth,
         child: Column(

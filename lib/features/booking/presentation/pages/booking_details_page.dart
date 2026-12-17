@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
@@ -78,23 +79,28 @@ class BookingDetailsPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: palette.scaffold,
-            elevation: 0,
-            leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              'Detalhes do Agendamento',
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            centerTitle: true,
-          ),
+          appBar: ResponsiveLayout.isDesktopWeb(context)
+              ? const WebDesktopPageBar(
+                  title: 'Detalhes do Agendamento',
+                  backLabel: 'Agendamentos',
+                )
+              : AppBar(
+                  backgroundColor: palette.scaffold,
+                  elevation: 0,
+                  leading: IconButton(
+                    icon: Icon(Icons.arrow_back, color: palette.textPrimary),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  title: Text(
+                    'Detalhes do Agendamento',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  centerTitle: true,
+                ),
           body: AppRefreshIndicator(
             onRefresh: bookingStore.refresh,
             child: SingleChildScrollView(

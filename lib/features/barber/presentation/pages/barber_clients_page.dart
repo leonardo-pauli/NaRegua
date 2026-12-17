@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -118,14 +119,19 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkNavy,
-        foregroundColor: AppColors.white,
-        title: const Text(
-          'Meus Clientes',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: ResponsiveLayout.isDesktopWeb(context)
+          ? const WebDesktopPageBar(
+              title: 'Meus Clientes',
+              backLabel: 'Painel',
+            )
+          : AppBar(
+              backgroundColor: AppColors.darkNavy,
+              foregroundColor: AppColors.white,
+              title: const Text(
+                'Meus Clientes',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: BlocBuilder<BarberShopBloc, BarberShopState>(
         builder: (context, shopState) {
           final clientNotes = shopState is BarberShopLoaded

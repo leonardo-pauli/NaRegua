@@ -2,6 +2,7 @@ import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart'
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
@@ -262,53 +263,96 @@ class _BarbersMapPageState extends State<BarbersMapPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
                     decoration: BoxDecoration(
-                      color: AppColors.darkNavy,
+                      color: AppColors.deepPlum,
                       border: Border(
                         bottom: BorderSide(color: palette.border),
                       ),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: AppColors.white,
-                          ),
-                          tooltip: 'Voltar',
-                        ),
-                        const SizedBox(width: 4),
-                        const Expanded(
-                          child: Text(
-                            'Mapa de Barbearias',
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () => Navigator.pushNamedAndRemoveUntil(
+                                  context,
+                                  AppRouter.home,
+                                  (route) => false,
+                                ),
+                                child: const NaReguaLogo(height: 24),
+                              ),
                             ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () {
-                            Navigator.pushReplacementNamed(
-                              context,
-                              AppRouter.exploreBarbers,
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.list_rounded,
-                            size: 18,
-                            color: AppColors.orangeLight,
-                          ),
-                          label: const Text(
-                            'Lista',
-                            style: TextStyle(
-                              color: AppColors.orangeLight,
-                              fontWeight: FontWeight.w600,
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(
+                                Icons.chevron_left_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                              label: const Text(
+                                'Voltar',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                minimumSize: const Size(0, 32),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Mapa de Barbearias',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () {
+                                Navigator.pushReplacementNamed(
+                                  context,
+                                  AppRouter.exploreBarbers,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.list_rounded,
+                                size: 17,
+                                color: AppColors.orangeLight,
+                              ),
+                              label: const Text(
+                                'Ver em lista',
+                                style: TextStyle(
+                                  color: AppColors.orangeLight,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

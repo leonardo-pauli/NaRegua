@@ -6,6 +6,7 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -201,37 +202,14 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.surface,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: palette.textPrimary),
-          tooltip: 'Voltar',
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(
-                currentShop.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: palette.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            PulsingOpenBadge(isOpen: currentShop.isCurrentlyOpen()),
-          ],
-        ),
+      appBar: WebDesktopPageBar(
+        title: currentShop.name,
+        backLabel: 'Voltar',
+        titleBadge: PulsingOpenBadge(isOpen: currentShop.isCurrentlyOpen()),
         actions: [
-          IconButton(
-            tooltip: 'Compartilhar',
-            icon: Icon(Icons.share_rounded, color: palette.brandPurple),
+          WebDesktopActionButton(
+            icon: Icons.share_rounded,
+            label: 'Compartilhar',
             onPressed: () => ShopShareHelper.showBarberShopShareSheet(
               context,
               shop: currentShop,
@@ -241,22 +219,17 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             valueListenable: favoritesStore,
             builder: (context, _, _) {
               final isFav = favoritesStore.isFavorite(currentShop.id);
-              return IconButton(
-                tooltip: isFav ? 'Remover favorito' : 'Favoritar',
-                icon: Icon(
-                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  color: isFav ? const Color(0xFFFF4D67) : palette.textPrimary,
-                ),
+              return WebDesktopActionButton(
+                icon: isFav
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                iconColor: isFav ? const Color(0xFFFF4D67) : palette.brandOrange,
+                label: isFav ? 'Favoritado' : 'Favoritar',
                 onPressed: () => favoritesStore.toggleFavorite(currentShop.id),
               );
             },
           ),
-          const SizedBox(width: 12),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: palette.border),
-        ),
       ),
       body: SingleChildScrollView(
         child: WebContentContainer(

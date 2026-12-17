@@ -1,5 +1,6 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -96,38 +97,30 @@ class ManageTimeBlocksPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: AppColors.darkNavy,
-            foregroundColor: AppColors.white,
-            title: const Text(
-              'Folgas',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            actions: [
-              if (isDesktopWeb && profile != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Center(
-                    child: ElevatedButton.icon(
-                      onPressed: isSaving
-                          ? null
-                          : () => _addBlock(context, profile),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Nova Folga'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryOrange,
-                        foregroundColor: AppColors.white,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+          appBar: isDesktopWeb
+              ? WebDesktopPageBar(
+                  title: 'Folgas',
+                  backLabel: 'Agenda',
+                  actions: [
+                    if (profile != null)
+                      WebDesktopActionButton(
+                        icon: Icons.add_rounded,
+                        label: isSaving ? 'Salvando...' : 'Nova Folga',
+                        isPrimary: true,
+                        onPressed: isSaving
+                            ? () {}
+                            : () => _addBlock(context, profile),
                       ),
-                    ),
+                  ],
+                )
+              : AppBar(
+                  backgroundColor: AppColors.darkNavy,
+                  foregroundColor: AppColors.white,
+                  title: const Text(
+                    'Folgas',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-            ],
-          ),
           floatingActionButton: (profile == null || isDesktopWeb)
               ? null
               : FloatingActionButton.extended(

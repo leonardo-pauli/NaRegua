@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -316,27 +317,32 @@ class _AccountPageState extends State<AccountPage> {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: palette.scaffold,
-            elevation: 0,
-            centerTitle: false,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: palette.textPrimary,
-                size: 20,
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              'Minha Conta',
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          appBar: ResponsiveLayout.isDesktopWeb(context)
+              ? const WebDesktopPageBar(
+                  title: 'Minha Conta',
+                  backLabel: 'Perfil',
+                )
+              : AppBar(
+                  backgroundColor: palette.scaffold,
+                  elevation: 0,
+                  centerTitle: false,
+                  leading: IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: palette.textPrimary,
+                      size: 20,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  title: Text(
+                    'Minha Conta',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
           body: SafeArea(
             child: AppRefreshIndicator(
               onRefresh: _onRefresh,

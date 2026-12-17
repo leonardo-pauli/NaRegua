@@ -1,6 +1,7 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
@@ -102,42 +103,32 @@ class ManageTeamPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: AppColors.darkNavy,
-            foregroundColor: AppColors.white,
-            title: const Text(
-              'Gestão de Equipe',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            actions: [
-              if (isDesktopWeb && !profile.isSoloBarber)
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Center(
-                    child: ElevatedButton.icon(
-                      onPressed: state.isSaving
-                          ? null
-                          : () => _openForm(context, profile),
-                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                      label: Text(
-                        state.isSaving
+          appBar: isDesktopWeb
+              ? WebDesktopPageBar(
+                  title: 'Gestão de Equipe',
+                  backLabel: 'Barbearia',
+                  actions: [
+                    if (!profile.isSoloBarber)
+                      WebDesktopActionButton(
+                        icon: Icons.person_add_alt_1_rounded,
+                        label: state.isSaving
                             ? 'Salvando...'
                             : 'Adicionar Profissional',
+                        isPrimary: true,
+                        onPressed: state.isSaving
+                            ? () {}
+                            : () => _openForm(context, profile),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryOrange,
-                        foregroundColor: AppColors.white,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
+                  ],
+                )
+              : AppBar(
+                  backgroundColor: AppColors.darkNavy,
+                  foregroundColor: AppColors.white,
+                  title: const Text(
+                    'Gestão de Equipe',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-            ],
-          ),
           body: SafeArea(
             child: profile.isSoloBarber
                 ? AppRefreshIndicator(

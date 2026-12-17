@@ -123,19 +123,39 @@ class WebSplitAuthScaffold extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (showBackButton && Navigator.canPop(context)) ...[
-                              IconButton(
+                            const NaReguaLogo(height: 34),
+                            if (showBackButton && Navigator.canPop(context))
+                              OutlinedButton.icon(
                                 onPressed: () => Navigator.pop(context),
                                 icon: const Icon(
-                                  Icons.arrow_back_rounded,
+                                  Icons.chevron_left_rounded,
+                                  size: 16,
                                   color: Colors.white,
                                 ),
-                                tooltip: 'Voltar',
+                                label: const Text(
+                                  'Voltar',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.24),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  minimumSize: const Size(0, 36),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 8),
-                            ],
-                            const NaReguaLogo(height: 34),
                           ],
                         ),
                         const Spacer(),

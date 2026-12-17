@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
@@ -98,20 +99,25 @@ class _SecurityViewState extends State<_SecurityView> {
 
         return Scaffold(
           backgroundColor: palette.scaffold,
-          appBar: AppBar(
-            backgroundColor: palette.scaffold,
-            elevation: 0,
-            centerTitle: false,
-            iconTheme: IconThemeData(color: palette.textPrimary),
-            title: Text(
-              'Segurança da Conta',
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          appBar: ResponsiveLayout.isDesktopWeb(context)
+              ? const WebDesktopPageBar(
+                  title: 'Segurança da Conta',
+                  backLabel: 'Perfil',
+                )
+              : AppBar(
+                  backgroundColor: palette.scaffold,
+                  elevation: 0,
+                  centerTitle: false,
+                  iconTheme: IconThemeData(color: palette.textPrimary),
+                  title: Text(
+                    'Segurança da Conta',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),

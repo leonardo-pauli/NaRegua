@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
 class AboutPage extends StatelessWidget {
@@ -13,19 +14,10 @@ class AboutPage extends StatelessWidget {
 
     if (ResponsiveLayout.isDesktopWeb(context)) {
       return Scaffold(
-        backgroundColor: AppColors.darkNavy,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          iconTheme: const IconThemeData(color: AppColors.white),
-          title: const Text(
-            'Sobre',
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        backgroundColor: palette.scaffold,
+        appBar: const WebDesktopPageBar(
+          title: 'Sobre o Na Régua',
+          backLabel: 'Perfil',
         ),
         body: Stack(
           children: [

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/web_client_navbar.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
@@ -119,35 +120,50 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
 
     return Scaffold(
       backgroundColor: palette.scaffold,
-      appBar: AppBar(
-        backgroundColor: palette.scaffold,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: palette.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Explorar Barbearias',
-          style: AppTheme.displayStyle(
-            color: palette.textPrimary,
-            fontWeight: FontWeight.w700,
-            fontSize: 19,
-          ),
-        ),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            tooltip: 'Ver no mapa',
-            icon: Icon(Icons.map_outlined, color: palette.brandPurple),
-            onPressed: () {
-              Navigator.pushNamed(context, AppRouter.barbersMap);
-            },
-          ),
-        ],
-      ),
+      appBar: isDesktopWeb
+          ? WebDesktopPageBar(
+              title: 'Explorar Barbearias',
+              backLabel: 'Início',
+              actions: [
+                WebDesktopActionButton(
+                  icon: Icons.map_outlined,
+                  label: 'Ver no mapa',
+                  onPressed: () {
+                    Navigator.pushNamed(context, AppRouter.barbersMap);
+                  },
+                ),
+              ],
+            )
+          : AppBar(
+              backgroundColor: palette.scaffold,
+              elevation: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: palette.textPrimary),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: Text(
+                'Explorar Barbearias',
+                style: AppTheme.displayStyle(
+                  color: palette.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 19,
+                ),
+              ),
+              centerTitle: false,
+              actions: [
+                IconButton(
+                  tooltip: 'Ver no mapa',
+                  icon: Icon(Icons.map_outlined, color: palette.brandPurple),
+                  onPressed: () {
+                    Navigator.pushNamed(context, AppRouter.barbersMap);
+                  },
+                ),
+              ],
+            ),
       body: BlocBuilder<HomeBarbersCubit, HomeBarbersState>(
         builder: (context, state) {
           final loadedShops = state is HomeBarbersLoaded
@@ -170,64 +186,66 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                         ExploreFeaturedCarousel(shops: loadedShops),
                         const SizedBox(height: 24),
                       ],
-                  _buildSearchBar(context),
-                  const SizedBox(height: 20),
-                  _buildCategories(context),
-                  const SizedBox(height: 12),
-                  _buildSortBar(context),
-                  const SizedBox(height: 20),
-                  if (state is HomeBarbersLoading)
-                    const Column(
-                      children: [
-                        AppShimmerCard(height: 112),
-                        SizedBox(height: 14),
-                        AppShimmerCard(height: 112),
-                        SizedBox(height: 14),
-                        AppShimmerCard(height: 112),
-                      ],
-                    )
-                  else if (state is HomeBarbersError)
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Column(
+                      _buildSearchBar(context),
+                      const SizedBox(height: 20),
+                      _buildCategories(context),
+                      const SizedBox(height: 12),
+                      _buildSortBar(context),
+                      const SizedBox(height: 20),
+                      if (state is HomeBarbersLoading)
+                        const Column(
                           children: [
-                            Text(
-                              state.message,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: palette.textPrimary),
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton(
-                              onPressed: () {
-                                context.read<HomeBarbersCubit>().startWatching();
-                              },
-                              child: const Text('Tentar novamente'),
-                            ),
+                            AppShimmerCard(height: 112),
+                            SizedBox(height: 14),
+                            AppShimmerCard(height: 112),
+                            SizedBox(height: 14),
+                            AppShimmerCard(height: 112),
                           ],
-                        ),
-                      ),
-                    )
-                  else
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: KeyedSubtree(
-                        key: ValueKey(
-                          '${_searchController.text}|${_criteria.category}|${_criteria.onlyOpenNow}|${_criteria.minRating}|${_criteria.maxDistanceKm}|${_criteria.sortBy.name}',
-                        ),
-                        child: _buildBarbersList(
-                          context,
-                          _filterShops(
-                            state is HomeBarbersLoaded
-                                ? state.shops
-                                : const [],
+                        )
+                      else if (state is HomeBarbersError)
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
+                            child: Column(
+                              children: [
+                                Text(
+                                  state.message,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: palette.textPrimary),
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: () {
+                                    context
+                                        .read<HomeBarbersCubit>()
+                                        .startWatching();
+                                  },
+                                  child: const Text('Tentar novamente'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: KeyedSubtree(
+                            key: ValueKey(
+                              '${_searchController.text}|${_criteria.category}|${_criteria.onlyOpenNow}|${_criteria.minRating}|${_criteria.maxDistanceKm}|${_criteria.sortBy.name}',
+                            ),
+                            child: _buildBarbersList(
+                              context,
+                              _filterShops(
+                                state is HomeBarbersLoaded
+                                    ? state.shops
+                                    : const [],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  const SizedBox(height: 32),
+                      const SizedBox(height: 32),
                     ],
                   ),
                 ),
@@ -255,7 +273,8 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
             child: TextField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
-              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               textInputAction: TextInputAction.search,
               style: TextStyle(color: palette.textPrimary, fontSize: 14),
               decoration: InputDecoration(
@@ -295,7 +314,11 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       : AppColors.darkNavy,
                   borderRadius: AppRadius.control,
                 ),
-                child: const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
+                child: const Icon(
+                  Icons.tune_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
             ),
             if (_criteria.hasActiveFilters)
@@ -356,22 +379,21 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       decoration: BoxDecoration(
                         color: selected
                             ? (context.isDarkMode
-                                ? AppColors.primaryOrange
-                                : AppColors.darkNavy)
+                                  ? AppColors.primaryOrange
+                                  : AppColors.darkNavy)
                             : palette.surface,
                         borderRadius: AppRadius.chip,
                         border: Border.all(
-                          color: selected
-                              ? Colors.transparent
-                              : palette.border,
+                          color: selected ? Colors.transparent : palette.border,
                         ),
                       ),
                       child: Text(
                         option.label,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: selected
                               ? Colors.white
                               : palette.textSecondary,
@@ -407,9 +429,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.primaryOrange
-                      : palette.surface,
+                  color: isSelected ? AppColors.primaryOrange : palette.surface,
                   border: Border.all(
                     color: isSelected
                         ? AppColors.primaryOrange
@@ -421,12 +441,8 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 child: Text(
                   category,
                   style: TextStyle(
-                    color: isSelected
-                        ? Colors.white
-                        : palette.textSecondary,
-                    fontWeight: isSelected
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                    color: isSelected ? Colors.white : palette.textSecondary,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 13,
                   ),
                 ),

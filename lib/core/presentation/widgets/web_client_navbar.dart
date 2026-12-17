@@ -346,3 +346,197 @@ class _NavLinkState extends State<_NavLink> {
     );
   }
 }
+
+/// Barra superior própria para páginas internas na Web Desktop (PC).
+/// Substitui a AppBar mobile (setinha solta + ícones isolados) por uma barra
+/// com logotipo clicável, botão textual "Voltar", trilha de navegação e ações
+/// com rótulo explícito.
+class WebDesktopPageBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final String backLabel;
+  final VoidCallback? onBack;
+  final Widget? titleBadge;
+  final List<Widget> actions;
+  final double maxWidth;
+
+  const WebDesktopPageBar({
+    super.key,
+    required this.title,
+    this.backLabel = 'Voltar',
+    this.onBack,
+    this.titleBadge,
+    this.actions = const [],
+    this.maxWidth = ResponsiveLayout.maxContentWidth,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(68);
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final canPop = Navigator.canPop(context);
+
+    return Container(
+      height: 68,
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(bottom: BorderSide(color: palette.border)),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.pushNamedAndRemoveUntil(
+                        context,
+                        AppRouter.home,
+                        (route) => false,
+                      );
+                    },
+                    child: const NaReguaLogo(height: 26, onDarkSurface: false),
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Container(width: 1, height: 22, color: palette.border),
+                const SizedBox(width: 14),
+                if (canPop || onBack != null) ...[
+                  WebDesktopActionButton(
+                    icon: Icons.chevron_left_rounded,
+                    label: backLabel,
+                    onPressed: onBack ?? () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: palette.textMuted,
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: palette.textPrimary,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                      if (titleBadge != null) ...[
+                        const SizedBox(width: 12),
+                        titleBadge!,
+                      ],
+                    ],
+                  ),
+                ),
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(width: 16),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int i = 0; i < actions.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        actions[i],
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão de ação com ícone + rótulo textual para cabeçalhos na Web Desktop.
+class WebDesktopActionButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool isPrimary;
+  final Color? iconColor;
+
+  const WebDesktopActionButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.isPrimary = false,
+    this.iconColor,
+  });
+
+  @override
+  State<WebDesktopActionButton> createState() => _WebDesktopActionButtonState();
+}
+
+class _WebDesktopActionButtonState extends State<WebDesktopActionButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    final bgColor = widget.isPrimary
+        ? (_hovered ? AppColors.orangeDark : AppColors.primaryOrange)
+        : (_hovered ? palette.surfaceElevated : palette.scaffold);
+    final borderColor = widget.isPrimary
+        ? Colors.transparent
+        : (_hovered ? palette.brandOrange : palette.border);
+    final fgColor = widget.isPrimary ? Colors.white : palette.textPrimary;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: AppRadius.chip,
+            border: Border.all(color: borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                widget.icon,
+                size: 16,
+                color: widget.iconColor ??
+                    (widget.isPrimary ? Colors.white : palette.brandOrange),
+              ),
+              const SizedBox(width: 7),
+              Text(
+                widget.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: fgColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

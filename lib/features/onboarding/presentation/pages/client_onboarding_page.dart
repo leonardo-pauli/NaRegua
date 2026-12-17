@@ -3,6 +3,8 @@ import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/onboarding/data/onboarding_storage.dart';
 import 'package:barber_flow/features/onboarding/presentation/widgets/onboarding_mockup_widgets.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +104,7 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
     Navigator.pushNamed(context, AppRouter.login);
   }
 
-  Future<void> _openRegister() async {
+  Future<void> _openRegister({String role = 'client'}) async {
     await OnboardingStorage.markClientOnboardingSeen();
     if (!mounted) return;
     Navigator.pushNamedAndRemoveUntil(
@@ -110,7 +112,260 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
       AppRouter.home,
       (route) => false,
     );
-    Navigator.pushNamed(context, AppRouter.register, arguments: 'client');
+    Navigator.pushNamed(context, AppRouter.register, arguments: role);
+  }
+
+  Widget _buildDesktopWelcome(BuildContext context) {
+    final palette = context.palette;
+
+    return Scaffold(
+      backgroundColor: palette.scaffold,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 940),
+            child: Container(
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: AppRadius.card,
+                border: Border.all(color: palette.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Left editorial brand showcase
+                    Expanded(
+                      flex: 6,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: AppColors.deepPlum,
+                          border: Border(
+                            right: BorderSide(
+                              color: AppColors.primaryOrange,
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(44),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const NaReguaLogo(height: 36),
+                            const SizedBox(height: 40),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 18,
+                                      child: Divider(
+                                        color: AppColors.primaryOrange,
+                                        thickness: 2,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'BEM-VINDO AO NA RÉGUA',
+                                      style: TextStyle(
+                                        color: AppColors.orangeLight,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Seu corte no horário certo, direto pelo navegador.',
+                                  style: AppTheme.displayStyle(
+                                    color: Colors.white,
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.12,
+                                    letterSpacing: -0.8,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Descubra barbearias próximas, compare serviços e reserve seu horário em poucos cliques — sem fila e com pagamento no local.',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 14.5,
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 36),
+                            Container(
+                              padding: const EdgeInsets.only(top: 20),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.12),
+                                  ),
+                                ),
+                              ),
+                              child: const Row(
+                                children: [
+                                  _WelcomeHighlight(label: 'Agenda ao vivo'),
+                                  SizedBox(width: 20),
+                                  _WelcomeHighlight(label: 'Pagamento no local'),
+                                  SizedBox(width: 20),
+                                  _WelcomeHighlight(label: 'Avaliações reais'),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Right action panel
+                    Expanded(
+                      flex: 5,
+                      child: Padding(
+                        padding: const EdgeInsets.all(44),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'COMO DESEJA COMEÇAR?',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.4,
+                                color: palette.brandOrange,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Escolha como quer entrar',
+                              style: AppTheme.displayStyle(
+                                color: palette.textPrimary,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Você pode entrar na sua conta agora ou explorar as barbearias da sua região como visitante.',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.5,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            CustomButton(
+                              text: 'Entrar na minha conta',
+                              onPressed: _openLogin,
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              height: 50,
+                              child: OutlinedButton(
+                                onPressed: () => _openRegister(role: 'client'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: palette.textPrimary,
+                                  side: BorderSide(color: palette.border),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.control,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Criar conta gratuita',
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Divider(color: palette.border),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Text(
+                                    'ou',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: palette.textMuted,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Divider(color: palette.border),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              height: 48,
+                              child: OutlinedButton.icon(
+                                onPressed: _enterAsGuest,
+                                icon: Icon(
+                                  Icons.explore_outlined,
+                                  size: 18,
+                                  color: palette.brandOrange,
+                                ),
+                                label: Text(
+                                  'Explorar como visitante',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: palette.textPrimary,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: palette.scaffold,
+                                  side: BorderSide(color: palette.border),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.control,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Center(
+                              child: TextButton(
+                                onPressed: () => _openRegister(role: 'barber'),
+                                child: Text(
+                                  'É dono de barbearia? Cadastre seu espaço',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: palette.brandOrange,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -118,6 +373,10 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
     final palette = context.palette;
     final isLastPage = _currentPage == _slides.length - 1;
     final isDesktopWeb = ResponsiveLayout.isDesktopWeb(context);
+
+    if (isDesktopWeb && !widget.isReplay) {
+      return _buildDesktopWelcome(context);
+    }
 
     final contentColumn = Column(
       children: [
@@ -353,6 +612,35 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
     return Scaffold(
       backgroundColor: palette.scaffold,
       body: SafeArea(child: contentColumn),
+    );
+  }
+}
+
+class _WelcomeHighlight extends StatelessWidget {
+  final String label;
+
+  const _WelcomeHighlight({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          color: AppColors.primaryOrange,
+        ),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
