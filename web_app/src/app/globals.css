@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-purple: #2d2b55;
+  --color-brand-purple-deep: #1e1c3a;
+  --color-brand-purple-soft: #434078;
+  --color-brand-orange: #ff8a00;
+  --color-brand-orange-hover: #e67c00;
+  --color-brand-orange-soft: #fff3e5;
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+}
+
+:root {
+  --canvas: #f8f7fb;
+  --surface: #ffffff;
+  --surface-elevated: #f1eff7;
+  --ink: #191830;
+  --ink-muted: #5b5978;
+  --ink-subtle: #8b88a8;
+  --line: #e5e3f0;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #100f1d;
+  --surface: #18172b;
+  --surface-elevated: #22203b;
+  --ink: #f5f4fb;
+  --ink-muted: #b0add0;
+  --ink-subtle: #7e7ba3;
+  --line: #2d2b4e;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
