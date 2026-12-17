@@ -4,7 +4,7 @@ import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -230,30 +230,7 @@ class ProfilePage extends StatelessWidget {
                                         color: palette.divider,
                                       ),
                                     ],
-                                    _buildSettingTile(
-                                      context,
-                                      title: 'Rever guia do app',
-                                      onTap: () {
-                                        if (isBarber) {
-                                          Navigator.pushNamed(
-                                            context,
-                                            AppRouter.barberTour,
-                                            arguments: {
-                                              'userId': state.user.uid,
-                                              'shopName':
-                                                  state.user.displayName,
-                                              'isReplay': true,
-                                            },
-                                          );
-                                        } else {
-                                          Navigator.pushNamed(
-                                            context,
-                                            AppRouter.clientOnboarding,
-                                            arguments: true,
-                                          );
-                                        }
-                                      },
-                                    ),
+
                                     Divider(height: 1, color: palette.divider),
                                     _buildSettingTile(
                                       context,
@@ -401,20 +378,7 @@ class ProfilePage extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          Row(
-            children: [
-              AppIcons.scissorsComb(color: AppColors.white, size: 20),
-              const SizedBox(width: 6),
-              const Text(
-                'Na Régua',
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
+          const NaReguaLogo(height: 24),
         ],
       ),
     );
@@ -532,29 +496,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                       Divider(height: 1, color: palette.divider),
                     ],
-                    _buildSettingTile(
-                      context,
-                      title: 'Rever guia do app',
-                      onTap: () {
-                        if (isBarber) {
-                          Navigator.pushNamed(
-                            context,
-                            AppRouter.barberTour,
-                            arguments: {
-                              'userId': state.user.uid,
-                              'shopName': state.user.displayName,
-                              'isReplay': true,
-                            },
-                          );
-                        } else {
-                          Navigator.pushNamed(
-                            context,
-                            AppRouter.clientOnboarding,
-                            arguments: true,
-                          );
-                        }
-                      },
-                    ),
+
                     Divider(height: 1, color: palette.divider),
                     _buildSettingTile(
                       context,

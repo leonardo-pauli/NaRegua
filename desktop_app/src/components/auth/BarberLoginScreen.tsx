@@ -3,7 +3,6 @@ import {
   Check,
   EnvelopeSimple,
   LockSimple,
-  Scissors,
   ShieldWarning,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -77,23 +76,20 @@ export function BarberLoginScreen() {
           className="pointer-events-none absolute inset-y-0 right-20 w-px bg-white/[0.06]"
         />
 
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-orange/50 bg-white/5 text-brand-orange-light">
-            <Scissors size={20} weight="bold" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-bold tracking-[-0.02em]">
-                Na Régua
-              </span>
-              <span className="rounded border border-brand-orange/40 bg-brand-orange/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-orange-light">
-                PRO DESKTOP
-              </span>
-            </div>
-            <p className="text-xs text-white/60">
-              Console operacional para barbearias
-            </p>
+        <div>
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand/na_regua_logo.png"
+              alt="Na Régua"
+              className="h-9 w-auto"
+            />
+            <span className="rounded border border-brand-orange/40 bg-brand-orange/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-orange-light">
+              PRO DESKTOP
+            </span>
           </div>
+          <p className="mt-2 text-xs text-white/60">
+            Console operacional para barbearias
+          </p>
         </div>
 
         <div className="max-w-lg">
@@ -139,11 +135,18 @@ export function BarberLoginScreen() {
 
           <div className="p-8">
             <div className="flex items-center gap-2.5 lg:hidden">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-orange/40 bg-brand-purple text-brand-orange-light">
-                <Scissors size={18} weight="bold" />
-              </span>
-              <span className="font-display text-lg font-bold tracking-tight text-ink">
-                Na Régua Pro
+              <img
+                src="/brand/na_regua_logo_dark.png"
+                alt="Na Régua Pro"
+                className="h-7 w-auto dark:hidden"
+              />
+              <img
+                src="/brand/na_regua_logo.png"
+                alt="Na Régua Pro"
+                className="hidden h-7 w-auto dark:block"
+              />
+              <span className="rounded border border-brand-orange/40 bg-brand-orange/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-orange">
+                PRO
               </span>
             </div>
 

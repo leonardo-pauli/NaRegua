@@ -137,20 +137,12 @@ class _MyBookingsPageState extends State<MyBookingsPage>
       return;
     }
 
-    Navigator.pushNamed(
-      context,
-      '/booking_reschedule',
-      arguments: booking,
-    );
+    Navigator.pushNamed(context, '/booking_reschedule', arguments: booking);
   }
 
   void _onBookAgain(BuildContext context, BookingEntity booking) {
     final rebooking = booking.copyForRebooking();
-    Navigator.pushNamed(
-      context,
-      '/booking_date_time',
-      arguments: rebooking,
-    );
+    Navigator.pushNamed(context, '/booking_date_time', arguments: rebooking);
   }
 
   Future<void> _onRefresh(BuildContext context) async {
@@ -229,19 +221,8 @@ class _MyBookingsPageState extends State<MyBookingsPage>
               actions: const [
                 Padding(
                   padding: EdgeInsets.only(right: 16.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.content_cut, color: Colors.white, size: 20),
-                      SizedBox(width: 6),
-                      Text(
-                        'Na Régua',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
+                  child: Center(
+                    child: NaReguaLogo(height: 24),
                   ),
                 ),
               ],
@@ -340,8 +321,8 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                                     final cardWidth = columns == 1
                                         ? constraints.maxWidth.clamp(0.0, 680.0)
                                         : (constraints.maxWidth -
-                                                spacing * (columns - 1)) /
-                                            columns;
+                                                  spacing * (columns - 1)) /
+                                              columns;
                                     return Wrap(
                                       spacing: spacing,
                                       runSpacing: spacing,
@@ -420,8 +401,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                                 child: LayoutBuilder(
                                   builder: (context, constraints) {
                                     const spacing = 18.0;
-                                    final columns =
-                                        constraints.maxWidth >= 700 ? 2 : 1;
+                                    final columns = constraints.maxWidth >= 700
+                                        ? 2
+                                        : 1;
                                     final cardWidth =
                                         (constraints.maxWidth -
                                             spacing * (columns - 1)) /

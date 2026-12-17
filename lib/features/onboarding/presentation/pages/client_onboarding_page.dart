@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
@@ -125,24 +126,7 @@ class _ClientOnboardingPageState extends State<ClientOnboardingPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.content_cut_rounded,
-                    color: AppColors.primaryOrange,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Na Régua',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
+              const NaReguaLogo(height: 26, onDarkSurface: false),
               if (!isLastPage)
                 TextButton(
                   onPressed: () => _goToPage(_slides.length - 1),

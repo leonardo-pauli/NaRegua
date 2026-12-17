@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Scissors, SignOut } from "@phosphor-icons/react";
+import { SignOut } from "@phosphor-icons/react";
 import { Toaster } from "sonner";
 import {
   BarberSessionProvider,
@@ -31,10 +31,12 @@ function DesktopWorkspace() {
   if (authLoading || (user && dataLoading)) {
     return (
       <div className="flex h-full flex-col items-center justify-center bg-canvas text-ink">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand-orange/40 bg-brand-purple text-brand-orange-light">
-          <Scissors size={24} weight="bold" />
-        </span>
-        <span className="mt-3 h-[2px] w-7 bg-brand-orange" />
+        <img
+          src="/brand/na_regua_icon.png"
+          alt="Na Régua Pro"
+          className="h-14 w-14 rounded-xl border border-line object-cover"
+        />
+        <span className="mt-3.5 h-[2px] w-7 bg-brand-orange" />
         <p className="mt-3 font-display text-sm font-semibold tracking-tight text-ink-muted">
           Conectando ao Na Régua Pro...
         </p>
@@ -52,9 +54,11 @@ function DesktopWorkspace() {
         <div className="max-w-md overflow-hidden rounded-xl border border-line bg-surface">
           <div className="h-[3px] w-full bg-brand-orange" />
           <div className="p-8 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-brand-orange/30 bg-brand-purple text-brand-orange-light">
-              <Scissors size={22} weight="bold" />
-            </span>
+            <img
+              src="/brand/na_regua_icon.png"
+              alt="Na Régua Pro"
+              className="mx-auto h-14 w-14 rounded-xl border border-line object-cover"
+            />
             <h1 className="mt-5 font-display text-xl font-bold tracking-[-0.02em] text-ink">
               Finalize o cadastro da barbearia no app
             </h1>

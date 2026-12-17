@@ -1,5 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
@@ -51,35 +51,8 @@ class WebBarberSidebar extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryOrange.withValues(
-                              alpha: 0.2,
-                            ),
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: Center(
-                            child: AppIcons.scissorsComb(
-                              size: 20,
-                              color: AppColors.primaryOrange,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         const Flexible(
-                          child: Text(
-                            'Na Régua',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
+                          child: NaReguaLogo(height: 28),
                         ),
                         const SizedBox(width: 8),
                         Container(
@@ -89,7 +62,7 @@ class WebBarberSidebar extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.primaryOrange,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
                             'PRO',

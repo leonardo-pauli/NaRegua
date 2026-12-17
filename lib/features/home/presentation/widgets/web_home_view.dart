@@ -1,6 +1,6 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
@@ -399,17 +399,7 @@ class _WebHomeViewState extends State<WebHomeView> {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryOrange.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: AppIcons.scissorsComb(
-                  size: 22,
-                  color: AppColors.primaryOrange,
-                ),
-              ),
+              const NaReguaAppIcon(size: 42),
               const SizedBox(width: 12),
               const Expanded(
                 child: Text(
@@ -869,17 +859,14 @@ class _WebHomeViewState extends State<WebHomeView> {
             children: [
               Row(
                 children: [
-                  AppIcons.scissorsComb(
-                    size: 18,
-                    color: palette.brandOrange,
-                  ),
-                  const SizedBox(width: 8),
+                  const NaReguaLogo(height: 24, onDarkSurface: false),
+                  const SizedBox(width: 10),
                   Text(
-                    'Na Régua • Agendamento para Barbearias',
+                    '• Agendamento para Barbearias',
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: palette.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],

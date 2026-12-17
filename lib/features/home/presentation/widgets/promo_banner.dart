@@ -1,4 +1,5 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -61,26 +62,7 @@ class PromoBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 14,
-                        height: 2,
-                        color: AppColors.primaryOrange,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'NA RÉGUA',
-                        style: TextStyle(
-                          color: AppColors.orangeLight,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
+                  const NaReguaLogo(height: 22),
                   const SizedBox(height: 12),
                   Text(
                     'Seu corte no\nhorário certo.',

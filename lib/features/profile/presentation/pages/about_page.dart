@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 
 class AboutPage extends StatelessWidget {
@@ -54,38 +54,13 @@ class AboutPage extends StatelessWidget {
                         Container(
                           width: 280,
                           padding: const EdgeInsets.all(32),
-                          decoration: const BoxDecoration(
-                            gradient: AppColors.orangeAccentGradient,
-                          ),
-                          child: Column(
+                          color: AppColors.deepPlum,
+                          child: const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(22),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.16),
-                                  border: Border.all(
-                                    color: AppColors.white,
-                                    width: 2.5,
-                                  ),
-                                ),
-                                child: AppIcons.scissorsComb(
-                                  size: 56,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              const Text(
-                                'Na Régua',
-                                style: TextStyle(
-                                  color: AppColors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              const Text(
+                              NaReguaLogo(height: 46),
+                              SizedBox(height: 14),
+                              Text(
                                 'Agendamento moderno para barbearias',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -158,7 +133,7 @@ class AboutPage extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.darkNavy,
+      backgroundColor: AppColors.deepPlum,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -182,31 +157,12 @@ class AboutPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Logo section
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.white, width: 3),
-                      ),
-                      child: AppIcons.scissorsComb(
-                        size: 64,
-                        color: AppColors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Na Régua',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+              const Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    child: NaReguaLogo(height: 60),
+                  ),
                 ),
               ),
 

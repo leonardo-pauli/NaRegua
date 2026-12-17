@@ -1,12 +1,11 @@
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
-import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -51,35 +50,7 @@ class WebClientNavbar extends StatelessWidget implements PreferredSizeWidget {
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
                     onTap: () => onTabSelected(0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: AppColors.darkNavy,
-                            borderRadius: AppRadius.chip,
-                          ),
-                          child: Center(
-                            child: AppIcons.scissorsComb(
-                              size: 18,
-                              color: AppColors.orangeLight,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Na Régua',
-                          style: AppTheme.displayStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: palette.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: const NaReguaLogo(height: 30, onDarkSurface: false),
                   ),
                 ),
                 const SizedBox(width: 24),

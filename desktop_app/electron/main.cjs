@@ -11,7 +11,8 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 680,
     title: "Na Régua Pro — Painel do Barbeiro",
-    backgroundColor: "#100f1d",
+    icon: path.join(__dirname, "..", "build", "icon.png"),
+    backgroundColor: "#161028",
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

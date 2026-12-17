@@ -70,22 +70,19 @@ export function DesktopSidebar({
     <aside className="flex h-full w-64 shrink-0 select-none flex-col border-r border-white/10 bg-brand-purple-deep text-white">
       {/* Brand + Shop info */}
       <div className="border-b border-white/10 p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-orange/50 bg-brand-purple text-brand-orange-light">
-            <Scissors size={18} weight="bold" />
+        <div className="flex items-center justify-between gap-2">
+          <img
+            src="/brand/na_regua_logo.png"
+            alt="Na Régua"
+            className="h-7 w-auto"
+          />
+          <span className="shrink-0 rounded border border-brand-orange/40 bg-brand-orange/15 px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.12em] text-brand-orange-light">
+            PRO
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-base font-bold tracking-[-0.02em]">
-                Na Régua
-              </span>
-              <span className="rounded border border-brand-orange/40 bg-brand-orange/15 px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.12em] text-brand-orange-light">
-                PRO
-              </span>
-            </div>
-            <p className="truncate text-xs text-white/60">{profile.name}</p>
-          </div>
         </div>
+        <p className="mt-2.5 truncate text-xs font-medium text-white/65">
+          {profile.name}
+        </p>
 
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
           <span

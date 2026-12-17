@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -118,20 +118,11 @@ class _SplashPageState extends State<SplashPage>
     return BlocListener<AuthBloc, AuthState>(
       listener: (_, _) => _tryNavigate(),
       child: Scaffold(
+        backgroundColor: AppColors.deepPlum,
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.navyLight,
-                AppColors.darkNavy,
-                Color(0xFF1D1A3B),
-              ],
-            ),
-          ),
+          color: AppColors.deepPlum,
           child: SafeArea(
             child: Column(
               children: [
@@ -140,62 +131,22 @@ class _SplashPageState extends State<SplashPage>
                   opacity: _fadeAnimation,
                   child: ScaleTransition(
                     scale: _scaleAnimation,
-                    child: Container(
-                      width: 108,
-                      height: 108,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryOrange.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primaryOrange.withValues(alpha: 0.45),
-                          width: 2,
-                        ),
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 78,
-                          height: 78,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryOrange,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: AppIcons.scissorsComb(
-                              size: 40,
-                              color: AppColors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: const NaReguaLogo(height: 68),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
                 SlideTransition(
                   position: _slideAnimation,
                   child: FadeTransition(
                     opacity: _fadeAnimation,
-                    child: const Column(
-                      children: [
-                        Text(
-                          'Na Régua',
-                          style: TextStyle(
-                            color: AppColors.white,
-                            fontSize: 34,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Seu corte no horário certo',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    child: const Text(
+                      'Seu corte no horário certo',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ),
@@ -205,10 +156,10 @@ class _SplashPageState extends State<SplashPage>
                   child: SizedBox(
                     width: 120,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(2),
                       child: LinearProgressIndicator(
-                        minHeight: 4,
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
+                        minHeight: 3,
+                        backgroundColor: Colors.white.withValues(alpha: 0.14),
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.primaryOrange,
                         ),

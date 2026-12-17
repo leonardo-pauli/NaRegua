@@ -1,5 +1,5 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/core/theme/app_theme.dart';
@@ -135,34 +135,7 @@ class WebSplitAuthScaffold extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                             ],
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryOrange.withValues(
-                                  alpha: 0.2,
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppColors.primaryOrange.withValues(
-                                    alpha: 0.45,
-                                  ),
-                                ),
-                              ),
-                              child: AppIcons.scissorsComb(
-                                size: 22,
-                                color: AppColors.primaryOrange,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Text(
-                              'Na Régua',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                              ),
-                            ),
+                            const NaReguaLogo(height: 34),
                           ],
                         ),
                         const Spacer(),

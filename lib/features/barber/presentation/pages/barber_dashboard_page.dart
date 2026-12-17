@@ -1,7 +1,6 @@
 import 'package:barber_flow/core/presentation/cubit/navigation_cubit.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
@@ -275,25 +274,7 @@ class BarberDashboardPage extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: AppRadius.control,
-                          border: Border.all(
-                            color: AppColors.primaryOrange.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
-                        ),
-                        child: Center(
-                          child: AppIcons.scissorsComb(
-                            size: 20,
-                            color: AppColors.orangeLight,
-                          ),
-                        ),
-                      ),
+                      const NaReguaAppIcon(size: 44),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

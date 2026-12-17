@@ -242,3 +242,62 @@ class NaReguaMetricCell extends StatelessWidget {
     );
   }
 }
+
+/// Logotipo oficial horizontal transparente do Na Régua.
+/// - `onDarkSurface: true` (padrão): usa a versão clara (`na_regua_logo.png`)
+///   para AppBars roxas, Splash, AuthHeader, banners escuros e sidebars.
+/// - `onDarkSurface: false`: adapta automaticamente ao tema atual (versão escura
+///   no modo claro e versão clara no modo escuro), sempre sem fundo.
+class NaReguaLogo extends StatelessWidget {
+  final double height;
+  final bool onDarkSurface;
+
+  const NaReguaLogo({
+    super.key,
+    this.height = 36,
+    this.onDarkSurface = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final useLightVariant =
+        onDarkSurface || Theme.of(context).brightness == Brightness.dark;
+
+    return Image.asset(
+      useLightVariant
+          ? 'assets/brand/na_regua_logo.png'
+          : 'assets/brand/na_regua_logo_dark.png',
+      height: height,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      semanticLabel: 'Na Régua',
+    );
+  }
+}
+
+/// Ícone oficial 1:1 do Na Régua (`assets/brand/na_regua_icon.png`).
+class NaReguaAppIcon extends StatelessWidget {
+  final double size;
+  final BorderRadius? borderRadius;
+
+  const NaReguaAppIcon({
+    super.key,
+    this.size = 44,
+    this.borderRadius,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: borderRadius ?? AppRadius.control,
+      child: Image.asset(
+        'assets/brand/na_regua_icon.png',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        semanticLabel: 'Ícone Na Régua',
+      ),
+    );
+  }
+}

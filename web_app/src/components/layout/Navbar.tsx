@@ -7,7 +7,6 @@ import {
   DownloadSimple,
   List,
   Moon,
-  Scissors,
   Sun,
   X,
 } from "@phosphor-icons/react";
@@ -28,17 +27,19 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group flex items-center gap-3 text-ink transition-opacity hover:opacity-90"
+          aria-label="Na Régua — Início"
+          className="inline-flex items-center transition-opacity hover:opacity-85"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-orange/40 bg-brand-purple text-brand-orange-light">
-            <Scissors size={18} weight="bold" />
-          </span>
-          <div className="flex flex-col">
-            <span className="font-display text-base font-bold leading-none tracking-[-0.03em]">
-              Na Régua
-            </span>
-            <span className="mt-1 h-[2px] w-5 bg-brand-orange transition-all duration-200 group-hover:w-8" />
-          </div>
+          <img
+            src="/brand/na_regua_logo_dark.png"
+            alt="Na Régua"
+            className="h-7 w-auto dark:hidden"
+          />
+          <img
+            src="/brand/na_regua_logo.png"
+            alt="Na Régua"
+            className="hidden h-7 w-auto dark:block"
+          />
         </Link>
 
         <nav className="hidden h-full items-center gap-8 md:flex">
