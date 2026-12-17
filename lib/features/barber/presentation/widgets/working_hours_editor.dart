@@ -1,4 +1,6 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:flutter/material.dart';
 
@@ -80,43 +82,49 @@ class WorkingHoursEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    return Column(
-      children: DayWorkingHours.orderedDayKeys.map((key) {
-        final day = schedule[key] ?? DayWorkingHours.defaultSchedule()[key]!;
-        final label = DayWorkingHours.dayLabels[key] ?? key;
-        final isInvalid = day.isOpen && !day.isValidTimeRange;
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: palette.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: DayWorkingHours.orderedDayKeys.asMap().entries.map((entry) {
+          final index = entry.key;
+          final key = entry.value;
+          final day = schedule[key] ?? DayWorkingHours.defaultSchedule()[key]!;
+          final label = DayWorkingHours.dayLabels[key] ?? key;
+          final isInvalid = day.isOpen && !day.isValidTimeRange;
+          final isLast = index == DayWorkingHours.orderedDayKeys.length - 1;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
               color: isInvalid
-                  ? Colors.red.shade400
-                  : day.isOpen
-                  ? palette.brandPurple.withValues(alpha: 0.3)
-                  : palette.border,
+                  ? AppColors.error.withValues(alpha: 0.05)
+                  : Colors.transparent,
+              border: isLast
+                  ? null
+                  : Border(bottom: BorderSide(color: palette.divider)),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: day.isOpen
-                            ? palette.textPrimary
-                            : palette.textSecondary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: AppTheme.displayStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: day.isOpen
+                              ? palette.textPrimary
+                              : palette.textMuted,
+                        ),
                       ),
                     ),
-                  ),
                   Text(
                     day.isOpen ? 'Aberto' : 'Fechado',
                     style: TextStyle(
@@ -265,11 +273,12 @@ class WorkingHoursEditor extends StatelessWidget {
                       ),
                     ),
                   ),
+                ],
               ],
-            ],
-          ),
-        );
-      }).toList(),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

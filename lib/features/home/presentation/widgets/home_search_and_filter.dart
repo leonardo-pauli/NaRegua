@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/features/home/presentation/pages/explore_barbers_page.dart';
 import 'package:barber_flow/features/home/presentation/widgets/filter_overlay.dart';
 
@@ -51,24 +52,16 @@ class _HomeSearchAndFilterState extends State<HomeSearchAndFilter> {
       children: [
         Expanded(
           child: Container(
-            height: 52,
+            height: 50,
             decoration: BoxDecoration(
               color: palette.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.control,
               border: Border.all(color: palette.border),
-              boxShadow: [
-                if (!context.isDarkMode)
-                  BoxShadow(
-                    color: palette.cardShadow,
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-              ],
             ),
             child: TextField(
               controller: _controller,
               onSubmitted: _submitSearch,
-              onTapOutside: (event) =>
+              onTapOutside: (_) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
               textInputAction: TextInputAction.search,
               style: TextStyle(color: palette.textPrimary, fontSize: 14),
@@ -78,39 +71,34 @@ class _HomeSearchAndFilterState extends State<HomeSearchAndFilter> {
                 hintStyle: TextStyle(color: palette.textMuted, fontSize: 14),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: palette.brandOrange,
+                  color: palette.textSecondary,
+                  size: 20,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         BouncyTap(
           onTap: _openFilter,
           child: Container(
-            height: 52,
-            width: 52,
+            height: 50,
+            width: 50,
             decoration: BoxDecoration(
-              gradient: context.isDarkMode
-                  ? AppColors.orangeAccentGradient
-                  : AppColors.purpleHeaderGradient,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: (context.isDarkMode
-                          ? AppColors.primaryOrange
-                          : AppColors.darkNavy)
-                      .withValues(alpha: 0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              color: context.isDarkMode
+                  ? AppColors.primaryOrange
+                  : AppColors.darkNavy,
+              borderRadius: AppRadius.control,
             ),
-            child: const Icon(Icons.tune_rounded, color: Colors.white),
+            child: const Icon(
+              Icons.tune_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
         ),
       ],

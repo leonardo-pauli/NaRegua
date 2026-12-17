@@ -4,6 +4,8 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
@@ -58,25 +60,14 @@ class _WebBarberGridCardState extends State<WebBarberGridCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          transform: Matrix4.translationValues(0, _isHovered ? -4 : 0, 0),
+          transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.card,
             border: Border.all(
-              color: _isHovered
-                  ? palette.brandPurple.withValues(alpha: 0.45)
-                  : palette.border,
+              color: _isHovered ? AppColors.primaryOrange : palette.border,
               width: _isHovered ? 1.4 : 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: palette.cardShadow.withValues(
-                  alpha: _isHovered ? 0.16 : 0.07,
-                ),
-                blurRadius: _isHovered ? 24 : 12,
-                offset: Offset(0, _isHovered ? 10 : 4),
-              ),
-            ],
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -189,9 +180,9 @@ class _WebBarberGridCardState extends State<WebBarberGridCard> {
                         shop.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.displayStyle(
+                          fontSize: 17.5,
+                          fontWeight: FontWeight.w700,
                           color: palette.textPrimary,
                         ),
                       ),
@@ -278,9 +269,9 @@ class _WebBarberGridCardState extends State<WebBarberGridCard> {
                               horizontal: 14,
                               vertical: 8,
                             ),
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: AppColors.primaryOrange,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: AppRadius.chip,
                             ),
                             child: const Text(
                               'Agendar',

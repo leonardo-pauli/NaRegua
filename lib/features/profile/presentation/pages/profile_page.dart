@@ -10,6 +10,8 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
@@ -48,9 +50,7 @@ class ProfilePage extends StatelessWidget {
           Container(
             height: MediaQuery.of(context).size.height * 0.45,
             width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: AppColors.purpleHeaderGradient,
-            ),
+            color: AppColors.darkNavy,
             child: const BarberPatternOverlay(),
           ),
           const Positioned(
@@ -102,10 +102,11 @@ class ProfilePage extends StatelessWidget {
                             children: [
                               Text(
                                 'Meu Perfil',
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.displayStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
                                   color: palette.textPrimary,
+                                  letterSpacing: -0.6,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -152,19 +153,16 @@ class ProfilePage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(22),
-                                child: Stack(
+                                borderRadius: AppRadius.card,
+                                child: const Stack(
                                   children: [
                                     Positioned.fill(
-                                      child: Container(
-                                        decoration: const BoxDecoration(
-                                          gradient:
-                                              AppColors.purpleHeaderGradient,
-                                        ),
-                                        child: const BarberPatternOverlay(),
+                                      child: ColoredBox(
+                                        color: AppColors.darkNavy,
+                                        child: BarberPatternOverlay(),
                                       ),
                                     ),
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 20,
                                         vertical: 28,
@@ -184,191 +182,194 @@ class ProfilePage extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               color: palette.surface,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: AppRadius.card,
                               border: Border.all(color: palette.border),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: palette.cardShadow,
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
                             ),
                             child: Material(
                               type: MaterialType.transparency,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: AppRadius.card,
                               clipBehavior: Clip.antiAlias,
                               child: Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  'Configurações',
-                                  style: TextStyle(
-                                    color: palette.textSecondary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                if (isAuthenticated) ...[
-                                  _buildSettingTile(
-                                    context,
-                                    title: 'Conta',
-                                    onTap: () => Navigator.pushNamed(
-                                      context,
-                                      '/account',
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      'Configurações',
+                                      style: TextStyle(
+                                        color: palette.textSecondary,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
-                                  ),
-                                  Divider(height: 1, color: palette.divider),
-                                  _buildSettingTile(
-                                    context,
-                                    title: 'Segurança',
-                                    onTap: () => Navigator.pushNamed(
-                                      context,
-                                      '/security',
-                                    ),
-                                  ),
-                                  Divider(height: 1, color: palette.divider),
-                                ],
-                                _buildSettingTile(
-                                  context,
-                                  title: 'Rever guia do app',
-                                  onTap: () {
-                                    if (isBarber) {
-                                      Navigator.pushNamed(
+                                    const SizedBox(height: 10),
+                                    if (isAuthenticated) ...[
+                                      _buildSettingTile(
                                         context,
-                                        AppRouter.barberTour,
-                                        arguments: {
-                                          'userId': state.user.uid,
-                                          'shopName': state.user.displayName,
-                                          'isReplay': true,
-                                        },
-                                      );
-                                    } else {
-                                      Navigator.pushNamed(
+                                        title: 'Conta',
+                                        onTap: () => Navigator.pushNamed(
+                                          context,
+                                          '/account',
+                                        ),
+                                      ),
+                                      Divider(
+                                        height: 1,
+                                        color: palette.divider,
+                                      ),
+                                      _buildSettingTile(
                                         context,
-                                        AppRouter.clientOnboarding,
-                                        arguments: true,
-                                      );
-                                    }
-                                  },
-                                ),
-                                Divider(height: 1, color: palette.divider),
-                                _buildSettingTile(
-                                  context,
-                                  title: 'Ajuda',
-                                  onTap: () =>
-                                      Navigator.pushNamed(context, '/help'),
-                                ),
-                                Divider(height: 1, color: palette.divider),
-                                _buildSettingTile(
-                                  context,
-                                  title: 'Sobre',
-                                  onTap: () =>
-                                      Navigator.pushNamed(context, '/about'),
-                                ),
-                                const SizedBox(height: 24),
-                                if (isAuthenticated)
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: ElevatedButton.icon(
-                                      onPressed: () {
-                                        context.read<AuthBloc>().add(
-                                          const SignOutEvent(),
-                                        );
-                                      },
-                                      icon: const Icon(
-                                        Icons.logout_rounded,
-                                        size: 18,
-                                      ),
-                                      label: const Text('Sair da conta'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.darkNavy,
-                                        foregroundColor: AppColors.white,
-                                        minimumSize: const Size(180, 46),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
+                                        title: 'Segurança',
+                                        onTap: () => Navigator.pushNamed(
+                                          context,
+                                          '/security',
                                         ),
                                       ),
-                                    ),
-                                  )
-                                else
-                                  Wrap(
-                                    spacing: 12,
-                                    runSpacing: 12,
-                                    children: [
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          Navigator.pushNamed(
-                                            context,
-                                            AppRouter.login,
-                                          );
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              AppColors.primaryOrange,
-                                          foregroundColor: AppColors.white,
-                                          minimumSize: const Size(0, 46),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 22,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'Entrar ou Criar Conta',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      OutlinedButton.icon(
-                                        onPressed: () {
-                                          Navigator.pushNamed(
-                                            context,
-                                            AppRouter.register,
-                                            arguments: 'barber',
-                                          );
-                                        },
-                                        icon: const Icon(
-                                          Icons.storefront_outlined,
-                                          size: 18,
-                                        ),
-                                        label: const Text(
-                                          'Sou barbeiro? Cadastre sua barbearia',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: palette.brandPurple,
-                                          side: BorderSide(
-                                            color: palette.brandPurple,
-                                          ),
-                                          minimumSize: const Size(0, 46),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 18,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                        ),
+                                      Divider(
+                                        height: 1,
+                                        color: palette.divider,
                                       ),
                                     ],
-                                  ),
-                              ],
+                                    _buildSettingTile(
+                                      context,
+                                      title: 'Rever guia do app',
+                                      onTap: () {
+                                        if (isBarber) {
+                                          Navigator.pushNamed(
+                                            context,
+                                            AppRouter.barberTour,
+                                            arguments: {
+                                              'userId': state.user.uid,
+                                              'shopName':
+                                                  state.user.displayName,
+                                              'isReplay': true,
+                                            },
+                                          );
+                                        } else {
+                                          Navigator.pushNamed(
+                                            context,
+                                            AppRouter.clientOnboarding,
+                                            arguments: true,
+                                          );
+                                        }
+                                      },
+                                    ),
+                                    Divider(height: 1, color: palette.divider),
+                                    _buildSettingTile(
+                                      context,
+                                      title: 'Ajuda',
+                                      onTap: () =>
+                                          Navigator.pushNamed(context, '/help'),
+                                    ),
+                                    Divider(height: 1, color: palette.divider),
+                                    _buildSettingTile(
+                                      context,
+                                      title: 'Sobre',
+                                      onTap: () => Navigator.pushNamed(
+                                        context,
+                                        '/about',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    if (isAuthenticated)
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: ElevatedButton.icon(
+                                          onPressed: () {
+                                            context.read<AuthBloc>().add(
+                                              const SignOutEvent(),
+                                            );
+                                          },
+                                          icon: const Icon(
+                                            Icons.logout_rounded,
+                                            size: 18,
+                                          ),
+                                          label: const Text('Sair da conta'),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.darkNavy,
+                                            foregroundColor: AppColors.white,
+                                            minimumSize: const Size(180, 46),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 20,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Wrap(
+                                        spacing: 12,
+                                        runSpacing: 12,
+                                        children: [
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                AppRouter.login,
+                                              );
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  AppColors.primaryOrange,
+                                              foregroundColor: AppColors.white,
+                                              minimumSize: const Size(0, 46),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 22,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Entrar ou Criar Conta',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          OutlinedButton.icon(
+                                            onPressed: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                AppRouter.register,
+                                                arguments: 'barber',
+                                              );
+                                            },
+                                            icon: const Icon(
+                                              Icons.storefront_outlined,
+                                              size: 18,
+                                            ),
+                                            label: const Text(
+                                              'Sou barbeiro? Cadastre sua barbearia',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor:
+                                                  palette.brandPurple,
+                                              side: BorderSide(
+                                                color: palette.brandPurple,
+                                              ),
+                                              minimumSize: const Size(0, 46),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 18,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -630,7 +631,7 @@ class ProfilePage extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: palette.surfaceElevated,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.control,
             border: Border.all(color: palette.border),
           ),
           child: Column(
@@ -742,11 +743,10 @@ class _ThemeOptionChip extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
-            gradient: selected ? AppColors.orangeAccentGradient : null,
-            color: selected ? null : palette.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: selected ? AppColors.primaryOrange : palette.surface,
+            borderRadius: AppRadius.chip,
             border: Border.all(
-              color: selected ? Colors.transparent : palette.border,
+              color: selected ? AppColors.primaryOrange : palette.border,
             ),
           ),
           child: Row(

@@ -6,6 +6,8 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_agenda_bloc.dart';
@@ -94,10 +96,14 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
               onPressed: () => _openManualAppointmentSheet(context),
               backgroundColor: AppColors.primaryOrange,
               foregroundColor: AppColors.white,
+              elevation: 0,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.control,
+              ),
               icon: const Icon(Icons.add_rounded),
               label: const Text(
                 'Novo encaixe',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
       appBar: isDesktop
@@ -206,11 +212,11 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                           children: [
                             Text(
                               'Agenda de Clientes',
-                              style: TextStyle(
+                              style: AppTheme.displayStyle(
                                 fontSize: 28,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: palette.textPrimary,
-                                letterSpacing: -0.5,
+                                letterSpacing: -0.6,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -278,11 +284,11 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: palette.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.card,
                       border: Border.all(color: palette.border),
                     ),
                     child: Row(
@@ -396,10 +402,10 @@ class _BarberAgendaPageState extends State<BarberAgendaPage> {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: palette.surfaceElevated,
-                        borderRadius: BorderRadius.circular(12),
+                        border: Border(
+                          bottom: BorderSide(color: palette.border),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -583,25 +589,32 @@ class _SegmentTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
 
-    return Material(
-      color: selected ? palette.surface : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: SizedBox(
-          height: 44,
-          child: Center(
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
             child: Text(
               label,
-              style: TextStyle(
-                color: selected ? palette.textPrimary : palette.textSecondary,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 13,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.displayStyle(
+                color: selected ? palette.textPrimary : palette.textMuted,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 13.5,
+                letterSpacing: -0.2,
               ),
             ),
           ),
-        ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 2.5,
+            width: selected ? double.infinity : 0,
+            color: AppColors.primaryOrange,
+          ),
+        ],
       ),
     );
   }

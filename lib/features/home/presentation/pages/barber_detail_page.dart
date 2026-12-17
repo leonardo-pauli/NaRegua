@@ -7,6 +7,8 @@ import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
@@ -172,21 +174,14 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 22),
               decoration: BoxDecoration(
                 color: palette.surface,
                 border: Border(top: BorderSide(color: palette.border)),
-                boxShadow: [
-                  if (!context.isDarkMode)
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, -4),
-                    ),
-                ],
               ),
               child: CustomButton(
                 text: 'Agendar Agora',
+                isAccent: true,
                 onPressed: () => _startBooking(currentShop),
               ),
             ),
@@ -271,9 +266,9 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
             children: [
               // Wide panoramic hero banner
               ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: AppRadius.card,
                 child: SizedBox(
-                  height: 310,
+                  height: 300,
                   width: double.infinity,
                   child: _buildParallaxCover(currentShop),
                 ),
@@ -290,11 +285,11 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                       children: [
                         Text(
                           '${currentShop.name} - ${currentShop.subtitle}',
-                          style: TextStyle(
+                          style: AppTheme.displayStyle(
                             fontSize: 28,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: palette.textPrimary,
-                            letterSpacing: -0.5,
+                            letterSpacing: -0.6,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -340,7 +335,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
                             color: palette.surface,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: AppRadius.card,
                             border: Border.all(color: palette.border),
                           ),
                           child: _buildTabContent(currentShop),
@@ -356,15 +351,8 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: palette.surface,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: AppRadius.card,
                         border: Border.all(color: palette.border),
-                        boxShadow: [
-                          BoxShadow(
-                            color: palette.cardShadow,
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -466,6 +454,7 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
                           const SizedBox(height: 20),
                           CustomButton(
                             text: 'Agendar Agora',
+                            isAccent: true,
                             onPressed: () => _startBooking(currentShop),
                           ),
                           const SizedBox(height: 18),
@@ -581,96 +570,53 @@ class _BarberDetailPageState extends State<BarberDetailPage> {
   Widget _buildTabs() {
     final palette = context.palette;
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: palette.surfaceElevated,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
+        border: Border(bottom: BorderSide(color: palette.border)),
       ),
       child: Row(
         children: [
-          Expanded(child: _buildTabItem(0, Icons.info_outline, 'Sobre')),
-          _buildTabSeparator(),
-          Expanded(child: _buildTabItem(1, Icons.content_cut, 'Serviços')),
-          _buildTabSeparator(),
-          Expanded(child: _buildTabItem(2, Icons.calendar_month, 'Horários')),
+          Expanded(child: _buildTabItem(0, 'Sobre')),
+          Expanded(child: _buildTabItem(1, 'Serviços')),
+          Expanded(child: _buildTabItem(2, 'Horários')),
         ],
       ),
     );
   }
 
-  Widget _buildTabSeparator() {
-    return Container(
-      height: 20,
-      width: 1,
-      color: context.palette.border,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-    );
-  }
-
-  Widget _buildTabItem(int index, IconData icon, String label) {
+  Widget _buildTabItem(int index, String label) {
     final isSelected = _selectedTabIndex == index;
     final palette = context.palette;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        color: isSelected ? palette.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        border: isSelected
-            ? Border.all(color: palette.brandOrange.withValues(alpha: 0.45))
-            : null,
-        boxShadow: isSelected && !context.isDarkMode
-            ? [
-                BoxShadow(
-                  color: palette.cardShadow,
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            setState(() {
-              _selectedTabIndex = index;
-            });
-          },
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: isSelected
-                      ? palette.brandOrange
-                      : palette.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: isSelected
-                          ? palette.textPrimary
-                          : palette.textSecondary,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.w500,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedTabIndex = index;
+        });
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.displayStyle(
+                color: isSelected ? palette.textPrimary : palette.textMuted,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 14.5,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
-        ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            height: 2.5,
+            width: isSelected ? double.infinity : 0,
+            color: AppColors.primaryOrange,
+          ),
+        ],
       ),
     );
   }
@@ -793,9 +739,10 @@ class _FrostedCircleButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.darkNavy.withValues(alpha: 0.58),
-        shape: CircleBorder(
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+        color: AppColors.darkNavy.withValues(alpha: 0.82),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.control,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
         ),
         child: InkWell(
           onTap: onPressed,

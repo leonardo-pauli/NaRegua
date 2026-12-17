@@ -14,8 +14,8 @@ class AppBottomNavItem {
   });
 }
 
-/// Creative, theme-aware bottom navigation bar with animated orange pill
-/// highlight and subtle haptic feedback.
+/// Barra de navegação inferior "Modern Barbershop":
+/// superfície plana com filete de precisão deslizante em laranja queimado no topo.
 class AppBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final List<AppBottomNavItem> items;
@@ -36,48 +36,41 @@ class AppBottomNavBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border(top: BorderSide(color: palette.border, width: 1)),
-        boxShadow: [
-          if (!context.isDarkMode)
-            BoxShadow(
-              color: palette.cardShadow,
-              blurRadius: 16,
-              offset: const Offset(0, -4),
-            ),
-        ],
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final count = items.length;
-              final itemWidth = count > 0 ? constraints.maxWidth / count : 0.0;
-              const pillWidth = 56.0;
-              final pillLeft =
-                  (currentIndex * itemWidth) + ((itemWidth - pillWidth) / 2);
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final count = items.length;
+            final itemWidth = count > 0 ? constraints.maxWidth / count : 0.0;
+            const barWidth = 32.0;
+            final barLeft =
+                (currentIndex * itemWidth) + ((itemWidth - barWidth) / 2);
 
-              return Stack(
-                alignment: Alignment.topLeft,
-                children: [
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
-                    left: pillLeft.clamp(0.0, constraints.maxWidth),
-                    top: 4,
-                    child: Container(
-                      width: pillWidth,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: palette.brandOrange.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
+            return Stack(
+              children: [
+                // Filete geométrico superior "na régua"
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  left: barLeft.clamp(0.0, constraints.maxWidth),
+                  top: 0,
+                  child: Container(
+                    width: barWidth,
+                    height: 2.5,
+                    color: palette.brandOrange,
                   ),
-                  Row(
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 6),
+                  child: Row(
                     children: List.generate(items.length, (index) {
                       final item = items[index];
                       final selected = index == currentIndex;
+                      final activeColor = context.isDarkMode
+                          ? palette.brandOrange
+                          : AppColors.darkNavy;
+
                       return Expanded(
                         child: Semantics(
                           button: true,
@@ -90,63 +83,32 @@ class AppBottomNavBar extends StatelessWidget {
                                 onTap(index);
                               }
                             },
-                            borderRadius: BorderRadius.circular(16),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SizedBox(
-                                    height: 32,
-                                    child: Center(
-                                      child: AnimatedSwitcher(
-                                        duration: const Duration(
-                                          milliseconds: 200,
-                                        ),
-                                        switchInCurve: Curves.easeOutCubic,
-                                        switchOutCurve: Curves.easeInCubic,
-                                        transitionBuilder: (child, anim) {
-                                          return FadeTransition(
-                                            opacity: anim,
-                                            child: ScaleTransition(
-                                              scale: Tween<double>(
-                                                begin: 0.84,
-                                                end: 1.0,
-                                              ).animate(anim),
-                                              child: child,
-                                            ),
-                                          );
-                                        },
-                                        child: Icon(
-                                          selected
-                                              ? item.activeIcon
-                                              : item.icon,
-                                          key: ValueKey<bool>(selected),
-                                          size: selected ? 23 : 21.5,
-                                          color: selected
-                                              ? palette.brandOrange
-                                              : palette.textMuted,
-                                        ),
-                                      ),
-                                    ),
+                                  Icon(
+                                    selected ? item.activeIcon : item.icon,
+                                    size: 22,
+                                    color: selected
+                                        ? activeColor
+                                        : palette.textMuted,
                                   ),
-                                  const SizedBox(height: 3),
-                                  AnimatedDefaultTextStyle(
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeOutCubic,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 11,
                                       fontWeight: selected
                                           ? FontWeight.w700
                                           : FontWeight.w500,
+                                      letterSpacing: selected ? 0.15 : 0.0,
                                       color: selected
-                                          ? palette.brandOrange
+                                          ? activeColor
                                           : palette.textMuted,
-                                    ),
-                                    child: Text(
-                                      item.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
@@ -157,10 +119,10 @@ class AppBottomNavBar extends StatelessWidget {
                       );
                     }),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

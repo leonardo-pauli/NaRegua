@@ -1,11 +1,12 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
+import 'package:barber_flow/features/profile/presentation/widgets/profile_header_section.dart';
 
-/// Seção hero (cabeçalho laranja) usada nas telas de autenticação.
-/// Exibe o gradiente de marca, padrão decorativo de ícones de barbearia
-/// e o logo/branding centralizado.
+/// Editorial Modern Barbershop auth hero header — solid deep plum with
+/// crisp architectural framing and burnt-orange precision rule.
 class AuthHeader extends StatelessWidget {
   final double height;
 
@@ -16,20 +17,10 @@ class AuthHeader extends StatelessWidget {
     return Container(
       height: height,
       width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.orangeLight,
-            AppColors.primaryOrange,
-            AppColors.orangeDark,
-          ],
-        ),
-      ),
+      color: AppColors.darkNavy,
       child: Stack(
         children: [
-          _BarberPatternOverlay(height: height),
+          const Positioned.fill(child: BarberPatternOverlay()),
           _buildBranding(),
         ],
       ),
@@ -38,83 +29,48 @@ class AuthHeader extends StatelessWidget {
 
   Widget _buildBranding() {
     return Positioned(
-      bottom: 56,
+      bottom: 52,
       left: 0,
       right: 0,
-      child: Center(
-        child: Container(
-          width: 96,
-          height: 96,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.18),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.35),
-              width: 2.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.07),
+              borderRadius: AppRadius.card,
+              border: Border.all(
+                color: AppColors.primaryOrange,
+                width: 1.5,
               ),
-            ],
+            ),
+            child: Center(
+              child: AppIcons.scissorsComb(
+                size: 32,
+                color: AppColors.orangeLight,
+              ),
+            ),
           ),
-          child: Center(
-            child: AppIcons.scissorsComb(
-              size: 44,
+          const SizedBox(height: 14),
+          Text(
+            'NA RÉGUA',
+            style: AppTheme.displayStyle(
               color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.2,
             ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Container(
+            width: 28,
+            height: 2.5,
+            color: AppColors.primaryOrange,
+          ),
+        ],
       ),
-    );
-  }
-}
-
-/// Overlay decorativo com ícones de barbearia espalhados
-/// em posições e rotações aleatórias (seed fixo para consistência).
-class _BarberPatternOverlay extends StatelessWidget {
-  final double height;
-
-  const _BarberPatternOverlay({required this.height});
-
-  static const _icons = [
-    Icons.content_cut,
-    Icons.brush_outlined,
-    Icons.air_outlined,
-    Icons.auto_fix_high,
-    Icons.face_retouching_natural,
-    Icons.spa_outlined,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final random = Random(42); // Seed fixo para layout consistente
-
-    return Stack(
-      children: List.generate(18, (i) {
-        final icon = _icons[i % _icons.length];
-        final left = random.nextDouble() * (screenWidth - 40);
-        final top = random.nextDouble() * (height - 40);
-        final rotation = (random.nextDouble() - 0.5) * 1.6;
-        final size = 24.0 + random.nextDouble() * 18;
-        final opacity = 0.06 + random.nextDouble() * 0.09;
-
-        return Positioned(
-          left: left,
-          top: top,
-          child: Transform.rotate(
-            angle: rotation,
-            child: Icon(
-              icon,
-              size: size,
-              color: Colors.white.withValues(alpha: opacity),
-            ),
-          ),
-        );
-      }),
     );
   }
 }

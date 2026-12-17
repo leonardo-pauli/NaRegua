@@ -1,14 +1,10 @@
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
-  CalendarCheck,
   CheckCircle,
   Clock,
-  CurrencyDollar,
   Plus,
   Star,
-  Storefront,
-  Users,
 } from "@phosphor-icons/react";
 import {
   Bar,
@@ -155,99 +151,90 @@ export function DashboardView({
   return (
     <div className="space-y-6">
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-orange">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
             {formattedDateHeading}
           </p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
-            Painel de Gestão — {profile.name}
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+            {profile.name}
           </h1>
+          <div className="mt-2.5 flex items-center gap-2.5">
+            <span className="precision-rule" />
+            <span className="text-xs text-ink-muted">
+              Painel operacional em tempo real
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenManualModal}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-orange px-4 text-sm font-bold text-white shadow-sm transition-all hover:bg-brand-orange-hover active:scale-[0.98]"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-orange px-4 text-xs font-bold tracking-wide text-white transition-colors hover:bg-brand-orange-hover active:scale-[0.99]"
           >
-            <Plus size={17} weight="bold" />
+            <Plus size={16} weight="bold" />
             Novo encaixe
           </button>
         </div>
       </div>
 
-      {/* Top KPI Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-muted">
-              Faturamento de hoje
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
-              <CurrencyDollar size={18} weight="bold" />
-            </span>
-          </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-ink">
+      {/* Unified Architectural KPI Bar */}
+      <div className="grid grid-cols-1 divide-y divide-line rounded-xl border border-line bg-surface sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
+        <div className="p-5 sm:border-b sm:border-r sm:border-line xl:border-b-0 xl:border-r-0">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Faturamento hoje
+          </p>
+          <p className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
             {formatCurrency(financialToday.completedRevenue)}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            Previsto ativos:{" "}
-            <strong className="text-brand-orange">
+          <p className="mt-1.5 text-xs text-ink-muted">
+            Previsto:{" "}
+            <strong className="font-semibold text-brand-orange">
               {formatCurrency(financialToday.projectedRevenue)}
             </strong>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-muted">
-              Atendimentos hoje
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-orange/15 text-brand-orange">
-              <CalendarCheck size={18} weight="bold" />
-            </span>
-          </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-ink">
+        <div className="p-5 sm:border-b sm:border-line xl:border-b-0">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Atendimentos hoje
+          </p>
+          <p className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
             {todayAppointments.length}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1.5 text-xs text-ink-muted">
             {activeToday.length} ativos · {counts.completed} concluídos
           </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-muted">
-              Ticket médio hoje
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-purple/15 text-brand-purple dark:bg-brand-purple-soft/30 dark:text-white">
-              <Users size={18} weight="bold" />
-            </span>
-          </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-ink">
+        <div className="p-5 sm:border-r sm:border-line xl:border-r-0">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Ticket médio hoje
+          </p>
+          <p className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
             {formatCurrency(financialToday.averageTicket)}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1.5 text-xs text-ink-muted">
             {profile.isSoloBarber
               ? "Barbeiro Autônomo"
               : `${profile.team.filter((m) => m.isActive).length} profissionais ativos`}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-muted">
-              Avaliação da Barbearia
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
-              <Star size={18} weight="fill" />
-            </span>
-          </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-ink">
-            {profile.rating > 0 ? profile.rating.toFixed(1) : "—"}
+        <div className="p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Avaliação média
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="font-display text-2xl font-bold tracking-tight text-ink">
+              {profile.rating > 0 ? profile.rating.toFixed(1) : "—"}
+            </p>
+            {profile.rating > 0 && (
+              <Star size={16} weight="fill" className="text-brand-orange" />
+            )}
+          </div>
+          <p className="mt-1.5 text-xs text-ink-muted">
             {profile.reviewsCount}{" "}
             {profile.reviewsCount === 1 ? "avaliação" : "avaliações"}
           </p>
@@ -260,25 +247,27 @@ export function DashboardView({
         <div className="space-y-6 xl:col-span-8">
           {/* Next in chair highlight */}
           {nextInChair && (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-brand-orange to-[#e37300] p-5 text-white shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand-orange p-5 text-white">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-16 flex-col items-center justify-center rounded-xl bg-white/18 backdrop-blur-sm">
-                  <Clock size={15} weight="bold" />
-                  <span className="font-display text-base font-extrabold">
+                <div className="flex h-14 w-[70px] flex-col items-center justify-center rounded-lg bg-brand-purple text-white">
+                  <Clock size={14} weight="bold" className="text-brand-orange-light" />
+                  <span className="mt-0.5 font-display text-base font-bold tracking-tight">
                     {nextInChair.scheduledTime}
                   </span>
                 </div>
                 <div>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="inline-block rounded border border-white/30 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
                     Próximo da cadeira
                   </span>
-                  <h2 className="mt-1 font-display text-xl font-bold">
+                  <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight">
                     {nextInChair.clientName}
                   </h2>
-                  <p className="text-xs text-white/90">
+                  <p className="mt-0.5 text-xs text-white/90">
                     {nextInChair.servicesSummary} ·{" "}
                     {formatDuration(nextInChair.totalDurationMinutes)} ·{" "}
-                    {formatCurrency(nextInChair.totalPrice)}
+                    <strong className="font-semibold">
+                      {formatCurrency(nextInChair.totalPrice)}
+                    </strong>
                   </p>
                 </div>
               </div>
@@ -289,7 +278,7 @@ export function DashboardView({
                     type="button"
                     disabled={updatingApptId === nextInChair.id}
                     onClick={() => handleQuickStatus(nextInChair, "confirmed")}
-                    className="h-10 rounded-xl bg-white px-4 text-xs font-extrabold text-brand-purple transition-transform hover:scale-[1.02]"
+                    className="h-10 rounded-lg bg-white px-4 text-xs font-bold text-brand-purple transition-colors hover:bg-canvas disabled:opacity-60"
                   >
                     Confirmar
                   </button>
@@ -299,7 +288,7 @@ export function DashboardView({
                     type="button"
                     disabled={updatingApptId === nextInChair.id}
                     onClick={() => handleQuickStatus(nextInChair, "inProgress")}
-                    className="h-10 rounded-xl bg-white px-4 text-xs font-extrabold text-brand-purple transition-transform hover:scale-[1.02]"
+                    className="h-10 rounded-lg bg-white px-4 text-xs font-bold text-brand-purple transition-colors hover:bg-canvas disabled:opacity-60"
                   >
                     Iniciar atendimento
                   </button>
@@ -309,9 +298,9 @@ export function DashboardView({
                     type="button"
                     disabled={updatingApptId === nextInChair.id}
                     onClick={() => handleQuickStatus(nextInChair, "completed")}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-extrabold text-emerald-700 transition-transform hover:scale-[1.02]"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-purple px-4 text-xs font-bold text-white transition-colors hover:bg-brand-purple-deep disabled:opacity-60"
                   >
-                    <CheckCircle size={16} weight="fill" />
+                    <CheckCircle size={15} weight="fill" />
                     Concluir agora
                   </button>
                 )}
@@ -320,15 +309,18 @@ export function DashboardView({
           )}
 
           {/* 7-day Revenue Chart */}
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <div className="flex items-center justify-between">
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-base font-bold text-ink">
-                  Faturamento dos últimos 7 dias
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  Total acumulado:{" "}
-                  <strong className="text-brand-orange">
+                <div className="flex items-center gap-2.5">
+                  <span className="precision-rule" />
+                  <h2 className="font-display text-base font-bold text-ink">
+                    Faturamento dos últimos 7 dias
+                  </h2>
+                </div>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Acumulado no período:{" "}
+                  <strong className="font-semibold text-brand-orange">
                     {formatCurrency(
                       financialToday.lastSevenDays.reduce(
                         (s, p) => s + p.amount,
@@ -341,10 +333,10 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate("financial")}
-                className="inline-flex items-center gap-1 text-xs font-bold text-brand-orange hover:underline"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-bold text-ink transition-colors hover:border-brand-orange/50 hover:text-brand-orange"
               >
                 Abrir financeiro
-                <ArrowRight size={14} weight="bold" />
+                <ArrowRight size={13} weight="bold" />
               </button>
             </div>
 
@@ -355,34 +347,34 @@ export function DashboardView({
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#8885a6", fontSize: 12 }}
+                    tick={{ fill: "#8B879C", fontSize: 12 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#8885a6", fontSize: 11 }}
+                    tick={{ fill: "#8B879C", fontSize: 11 }}
                     tickFormatter={(v) => `R$${v}`}
                     width={54}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(255, 138, 0, 0.08)" }}
+                    cursor={{ fill: "rgba(217, 95, 24, 0.08)" }}
                     formatter={(val) => [
                       formatCurrency(Number(val ?? 0)),
                       "Faturamento",
                     ]}
                     contentStyle={{
-                      backgroundColor: "#1b1936",
-                      border: "1px solid #2d2b4e",
-                      borderRadius: "12px",
-                      color: "#fff",
+                      backgroundColor: "#161028",
+                      border: "1px solid #2C283D",
+                      borderRadius: "8px",
+                      color: "#F5F3EF",
                       fontSize: "12px",
                     }}
                   />
                   <Bar
                     dataKey="amount"
-                    fill="#FF8A00"
-                    radius={[8, 8, 2, 2]}
-                    maxBarSize={42}
+                    fill="#D95F18"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={38}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -390,34 +382,37 @@ export function DashboardView({
           </div>
 
           {/* Today's Agenda Preview */}
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-ink">
-                Próximos clientes de hoje
-              </h2>
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="precision-rule" />
+                <h2 className="font-display text-base font-bold text-ink">
+                  Próximos clientes de hoje
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => onNavigate("agenda")}
-                className="inline-flex items-center gap-1 text-xs font-bold text-brand-orange hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline"
               >
                 Ver agenda completa
-                <ArrowRight size={14} weight="bold" />
+                <ArrowRight size={13} weight="bold" />
               </button>
             </div>
 
             {activeToday.length === 0 ? (
-              <p className="mt-5 rounded-xl border border-dashed border-line bg-canvas p-6 text-center text-sm text-ink-muted">
+              <p className="mt-5 rounded-lg border border-dashed border-line bg-canvas p-6 text-center text-xs text-ink-muted">
                 Nenhum agendamento ativo restante para hoje.
               </p>
             ) : (
-              <div className="mt-4 divide-y divide-line">
+              <div className="mt-4 divide-y divide-line border-t border-line">
                 {activeToday.slice(0, 6).map((appt) => (
                   <div
                     key={appt.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                   >
                     <div className="flex items-center gap-3.5">
-                      <span className="rounded-xl bg-brand-purple px-3 py-1.5 font-display text-xs font-bold text-white">
+                      <span className="rounded bg-brand-purple px-2.5 py-1 font-display text-xs font-bold tracking-tight text-white">
                         {appt.scheduledTime}
                       </span>
                       <div>
@@ -437,13 +432,13 @@ export function DashboardView({
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "rounded-full px-2.5 py-1 text-[11px] font-bold",
+                          "rounded border px-2 py-0.5 text-[11px] font-bold",
                           appt.status === "pending" &&
-                            "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                            "border-brand-orange/35 bg-brand-orange/10 text-brand-orange",
                           appt.status === "confirmed" &&
-                            "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+                            "border-line bg-canvas text-ink",
                           appt.status === "inProgress" &&
-                            "bg-purple-500/15 text-purple-600 dark:text-purple-300"
+                            "border-brand-purple/30 bg-brand-purple/10 text-brand-purple dark:border-brand-purple-soft dark:bg-brand-purple-soft/40 dark:text-white"
                         )}
                       >
                         {STATUS_LABELS[appt.status]}
@@ -453,7 +448,7 @@ export function DashboardView({
                           type="button"
                           disabled={updatingApptId === appt.id}
                           onClick={() => handleQuickStatus(appt, "confirmed")}
-                          className="rounded-lg bg-brand-orange px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-orange-hover"
+                          className="rounded-lg bg-brand-orange px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
                         >
                           Confirmar
                         </button>
@@ -463,7 +458,7 @@ export function DashboardView({
                           type="button"
                           disabled={updatingApptId === appt.id}
                           onClick={() => handleQuickStatus(appt, "completed")}
-                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                         >
                           Concluir
                         </button>
@@ -479,89 +474,99 @@ export function DashboardView({
         {/* Right 4 cols */}
         <div className="space-y-5 xl:col-span-4">
           {/* Open/Close Status Card */}
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className={cn(
-                    "flex h-11 w-11 items-center justify-center rounded-xl",
-                    openStatus.isOpen
-                      ? "bg-emerald-500/15 text-emerald-500"
-                      : "bg-red-500/15 text-red-500"
-                  )}
-                >
-                  <Storefront size={22} weight="duotone" />
-                </span>
+          <div className="overflow-hidden rounded-xl border border-line bg-surface">
+            <div
+              className={cn(
+                "h-1 w-full",
+                openStatus.isOpen ? "bg-emerald-500" : "bg-red-500"
+              )}
+            />
+            <div className="p-5">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-base font-bold text-ink">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Operação da casa
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-bold text-ink">
                     {openStatus.isOpen ? "Barbearia Aberta" : "Barbearia Fechada"}
                   </h3>
-                  <p className="text-xs text-ink-muted">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     {openStatus.isManual
                       ? "Alterado manualmente hoje"
                       : `Automático (${formatDayRange(todayHours)})`}
                   </p>
                 </div>
+
+                <button
+                  type="button"
+                  disabled={togglingStatus}
+                  onClick={handleToggleOpen}
+                  aria-label="Alternar status aberta ou fechada"
+                  className={cn(
+                    "relative h-7 w-12 shrink-0 rounded-full transition-colors",
+                    openStatus.isOpen ? "bg-emerald-600" : "bg-ink-subtle/40"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-1 h-5 w-5 rounded-full bg-white transition-transform",
+                      openStatus.isOpen ? "left-6" : "left-1"
+                    )}
+                  />
+                </button>
               </div>
 
-              <button
-                type="button"
-                disabled={togglingStatus}
-                onClick={handleToggleOpen}
-                aria-label="Alternar status aberta ou fechada"
-                className={cn(
-                  "relative h-7 w-12 shrink-0 rounded-full transition-colors",
-                  openStatus.isOpen ? "bg-emerald-500" : "bg-ink-subtle/40"
-                )}
-              >
-                <span
-                  className={cn(
-                    "absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform",
-                    openStatus.isOpen ? "left-6" : "left-1"
-                  )}
-                />
-              </button>
+              {openStatus.isManual && (
+                <button
+                  type="button"
+                  disabled={togglingStatus}
+                  onClick={handleResetAuto}
+                  className="mt-4 w-full rounded-lg border border-line bg-canvas py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-brand-orange/40 hover:text-ink"
+                >
+                  Voltar ao horário automático
+                </button>
+              )}
             </div>
-
-            {openStatus.isManual && (
-              <button
-                type="button"
-                disabled={togglingStatus}
-                onClick={handleResetAuto}
-                className="mt-3.5 w-full rounded-xl border border-line bg-canvas py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
-              >
-                Voltar ao horário automático
-              </button>
-            )}
           </div>
 
-          {/* Today Status Breakdown */}
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <h3 className="font-display text-sm font-bold text-ink">
-              Resumo de hoje
-            </h3>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-canvas p-3.5">
-                <span className="text-xs text-ink-muted">Pendentes</span>
-                <p className="mt-1 font-display text-xl font-extrabold text-amber-500">
+          {/* Today Status Breakdown — Hairline 2x2 Matrix */}
+          <div className="rounded-xl border border-line bg-surface">
+            <div className="flex items-center gap-2.5 border-b border-line px-5 py-3.5">
+              <span className="precision-rule" />
+              <h3 className="font-display text-sm font-bold text-ink">
+                Resumo de hoje
+              </h3>
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-line">
+              <div className="border-b border-line p-4">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Pendentes
+                </span>
+                <p className="mt-1 font-display text-2xl font-bold text-brand-orange">
                   {counts.pending}
                 </p>
               </div>
-              <div className="rounded-xl bg-canvas p-3.5">
-                <span className="text-xs text-ink-muted">Confirmados</span>
-                <p className="mt-1 font-display text-xl font-extrabold text-sky-500">
+              <div className="border-b border-line p-4">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Confirmados
+                </span>
+                <p className="mt-1 font-display text-2xl font-bold text-ink">
                   {counts.confirmed}
                 </p>
               </div>
-              <div className="rounded-xl bg-canvas p-3.5">
-                <span className="text-xs text-ink-muted">Em atendimento</span>
-                <p className="mt-1 font-display text-xl font-extrabold text-purple-500">
+              <div className="p-4">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Na cadeira
+                </span>
+                <p className="mt-1 font-display text-2xl font-bold text-brand-purple dark:text-brand-orange-light">
                   {counts.inProgress}
                 </p>
               </div>
-              <div className="rounded-xl bg-canvas p-3.5">
-                <span className="text-xs text-ink-muted">Concluídos</span>
-                <p className="mt-1 font-display text-xl font-extrabold text-emerald-500">
+              <div className="p-4">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Concluídos
+                </span>
+                <p className="mt-1 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                   {counts.completed}
                 </p>
               </div>
@@ -569,37 +574,42 @@ export function DashboardView({
           </div>
 
           {/* Shop Quick Specs */}
-          <div className="rounded-2xl border border-line bg-surface p-5 space-y-3 text-sm">
-            <h3 className="font-display text-sm font-bold text-ink">
-              Configuração ativa
-            </h3>
-            <div className="flex justify-between gap-2 text-xs">
-              <span className="text-ink-muted">Horário de hoje</span>
-              <span className="font-semibold text-ink">
-                {formatDayRange(todayHours)}
-              </span>
+          <div className="rounded-xl border border-line bg-surface">
+            <div className="flex items-center gap-2.5 border-b border-line px-5 py-3.5">
+              <span className="precision-rule" />
+              <h3 className="font-display text-sm font-bold text-ink">
+                Configuração ativa
+              </h3>
             </div>
-            <div className="flex justify-between gap-2 text-xs">
-              <span className="text-ink-muted">Agendamento</span>
-              <span className="font-semibold text-ink">
-                {profile.requireConfirmation
-                  ? "Confirmação manual"
-                  : "Direto (automático)"}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 text-xs">
-              <span className="text-ink-muted">Cancelamento</span>
-              <span className="font-semibold text-ink">
-                {profile.cancellationPolicyHours > 0
-                  ? `${profile.cancellationPolicyHours}h de antecedência`
-                  : "Livre"}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 text-xs">
-              <span className="text-ink-muted">Serviços ativos</span>
-              <span className="font-semibold text-ink">
-                {profile.services.filter((s) => s.isActive).length}
-              </span>
+            <div className="divide-y divide-line px-5 text-xs">
+              <div className="flex justify-between gap-2 py-3">
+                <span className="text-ink-muted">Horário de hoje</span>
+                <span className="font-semibold text-ink">
+                  {formatDayRange(todayHours)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 py-3">
+                <span className="text-ink-muted">Agendamento</span>
+                <span className="font-semibold text-ink">
+                  {profile.requireConfirmation
+                    ? "Confirmação manual"
+                    : "Direto (automático)"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 py-3">
+                <span className="text-ink-muted">Cancelamento</span>
+                <span className="font-semibold text-ink">
+                  {profile.cancellationPolicyHours > 0
+                    ? `${profile.cancellationPolicyHours}h de antecedência`
+                    : "Livre"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 py-3">
+                <span className="text-ink-muted">Serviços ativos</span>
+                <span className="font-semibold text-ink">
+                  {profile.services.filter((s) => s.isActive).length}
+                </span>
+              </div>
             </div>
           </div>
         </div>

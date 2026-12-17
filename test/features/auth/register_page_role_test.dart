@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.text('Sou Barbeiro'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Conta de Barbeiro ✂️'), findsOneWidget);
+    expect(find.text('Conta de Barbeiro'), findsOneWidget);
 
     final textFields = find.byType(TextFormField);
     await tester.enterText(textFields.at(0), 'Carlos Silva');

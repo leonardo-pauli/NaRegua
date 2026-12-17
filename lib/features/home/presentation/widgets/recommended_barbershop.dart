@@ -1,8 +1,11 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:flutter/material.dart';
@@ -19,33 +22,31 @@ class RecommendedBarbershop extends StatelessWidget {
     final cover = shop.imageUrl.trim().isNotEmpty
         ? AppNetworkImage(
             imageUrl: shop.imageUrl,
-            height: 176,
+            height: 196,
             width: double.infinity,
             fit: BoxFit.cover,
             errorWidget: (_, _, _) => const ShopCoverPlaceholder(
-              height: 176,
+              height: 196,
               width: double.infinity,
-              iconSize: 48,
+              iconSize: 44,
             ),
           )
         : const ShopCoverPlaceholder(
-            height: 176,
+            height: 196,
             width: double.infinity,
-            iconSize: 48,
+            iconSize: 44,
           );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Mais Recomendadas',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: palette.textPrimary,
-          ),
+        const NaReguaSectionHeader(
+          eyebrow: 'Curadoria',
+          title: 'Mais Recomendadas',
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
+        const NaReguaPrecisionRule(),
+        const SizedBox(height: 16),
         BouncyTap(
           onTap: () {
             Navigator.pushNamed(
@@ -54,32 +55,14 @@ class RecommendedBarbershop extends StatelessWidget {
               arguments: BarberDetailArgs(barberShop: shop, heroTag: heroTag),
             );
           },
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: palette.border),
-              boxShadow: [
-                if (!context.isDarkMode)
-                  BoxShadow(
-                    color: palette.cardShadow,
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipRRect(
+                borderRadius: AppRadius.card,
+                child: Stack(
                   children: [
-                    ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(19),
-                      ),
-                      child: Hero(tag: heroTag, child: cover),
-                    ),
+                    Hero(tag: heroTag, child: cover),
                     Positioned(
                       top: 12,
                       left: 12,
@@ -89,16 +72,17 @@ class RecommendedBarbershop extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.star_rounded,
-                              color: Colors.amber,
-                              size: 14,
+                              color: AppColors.orangeLight,
+                              size: 13,
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${shop.rating.toStringAsFixed(1)} • Top avaliada',
+                              '${shop.rating.toStringAsFixed(1)} · TOP AVALIADA',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 11.5,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
                               ),
                             ),
                           ],
@@ -118,13 +102,13 @@ class RecommendedBarbershop extends StatelessWidget {
                       right: 0,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 12,
+                          horizontal: 16,
+                          vertical: 11,
                         ),
                         decoration: const BoxDecoration(
-                          gradient: AppColors.orangeAccentGradient,
+                          color: AppColors.primaryOrange,
                           borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(18),
+                            topLeft: Radius.circular(AppRadius.sm),
                           ),
                         ),
                         child: const Row(
@@ -133,14 +117,15 @@ class RecommendedBarbershop extends StatelessWidget {
                               'Agendar',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            SizedBox(width: 8),
+                            SizedBox(width: 6),
                             Icon(
-                              Icons.calendar_month_rounded,
+                              Icons.arrow_forward_rounded,
                               color: Colors.white,
-                              size: 16,
+                              size: 15,
                             ),
                           ],
                         ),
@@ -148,63 +133,61 @@ class RecommendedBarbershop extends StatelessWidget {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${shop.name} - ${shop.subtitle}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.displayStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          shop.address,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        color: AppColors.primaryOrange,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 3),
                       Text(
-                        '${shop.name} - ${shop.subtitle}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        shop.rating.toStringAsFixed(1),
+                        style: AppTheme.displayStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                           color: palette.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            size: 14,
-                            color: palette.brandOrange,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              shop.address,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.star_rounded,
-                            color: Colors.amber,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            shop.rating.toStringAsFixed(1),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                              color: palette.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ],

@@ -45,46 +45,73 @@ export function ReviewsView({ profile }: ReviewsViewProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink">
+      <div className="border-b border-line pb-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+          Reputação
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
           Avaliações dos Clientes
         </h1>
-        <p className="text-xs text-ink-muted">
-          Acompanhe sua reputação e responda diretamente aos comentários.
-        </p>
+        <div className="mt-2 flex items-center gap-2.5">
+          <span className="precision-rule" />
+          <p className="text-xs text-ink-muted">
+            Acompanhe sua reputação e responda diretamente aos comentários.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left summary */}
         <div className="space-y-4 xl:col-span-4">
-          <div className="rounded-2xl bg-gradient-to-br from-brand-purple to-brand-purple-deep p-6 text-white">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400/20 text-amber-400">
-                <Star size={28} weight="fill" />
-              </span>
-              <div>
-                <p className="font-display text-2xl font-extrabold">
-                  {avg > 0 ? `${avg.toFixed(1)} / 5,0` : "Sem nota ainda"}
+          <div className="overflow-hidden rounded-xl bg-brand-purple text-white">
+            <div className="h-[3px] w-full bg-brand-orange" />
+            <div className="p-6">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/60">
+                Nota geral
+              </p>
+              <div className="mt-2 flex items-baseline gap-2.5">
+                <p className="font-display text-4xl font-bold tracking-tight">
+                  {avg > 0 ? avg.toFixed(1) : "—"}
                 </p>
-                <p className="text-xs text-white/70">
-                  {reviews.length}{" "}
-                  {reviews.length === 1
-                    ? "avaliação recebida"
-                    : "avaliações recebidas"}
-                </p>
+                {avg > 0 && (
+                  <span className="text-sm font-medium text-white/60">
+                    / 5,0
+                  </span>
+                )}
               </div>
+              <div className="mt-3 flex items-center gap-1">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    size={16}
+                    weight={i < Math.round(avg) ? "fill" : "regular"}
+                    className="text-brand-orange-light"
+                  />
+                ))}
+              </div>
+              <p className="mt-3 border-t border-white/15 pt-3 text-xs text-white/75">
+                {reviews.length}{" "}
+                {reviews.length === 1
+                  ? "avaliação recebida"
+                  : "avaliações recebidas"}
+              </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-xs font-bold text-ink">Engajamento</p>
-            <div className="mt-2 flex items-center justify-between text-xs">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <div className="flex items-center gap-2.5">
+              <span className="precision-rule" />
+              <p className="font-display text-sm font-bold text-ink">
+                Engajamento
+              </p>
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">
               <span className="text-ink-muted">Respondidas</span>
-              <strong className="text-brand-orange">
+              <strong className="font-display text-sm font-bold text-brand-orange">
                 {repliedCount} de {reviews.length}
               </strong>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-ink-subtle">
+            <p className="mt-2.5 text-xs leading-relaxed text-ink-subtle">
               Responder às avaliações aumenta a confiança dos novos clientes no
               aplicativo Na Régua.
             </p>
@@ -92,9 +119,9 @@ export function ReviewsView({ profile }: ReviewsViewProps) {
         </div>
 
         {/* Right reviews list */}
-        <div className="space-y-3 xl:col-span-8">
+        <div className="xl:col-span-8">
           {reviews.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line bg-surface p-14 text-center">
+            <div className="rounded-xl border border-dashed border-line bg-surface p-14 text-center">
               <p className="font-display text-base font-bold text-ink">
                 Nenhuma avaliação recebida ainda
               </p>
@@ -104,86 +131,87 @@ export function ReviewsView({ profile }: ReviewsViewProps) {
               </p>
             </div>
           ) : (
-            reviews.map((review) => (
-              <article
-                key={review.id}
-                className="rounded-2xl border border-line bg-surface p-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-sm font-bold text-ink">
-                    {review.authorName}
-                  </p>
-                  <div className="flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        size={15}
-                        weight={
-                          i < Math.round(review.rating) ? "fill" : "regular"
-                        }
-                        className="text-amber-400"
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {review.comment && (
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {review.comment}
-                  </p>
-                )}
-
-                {review.barberReply && replyingId !== review.id && (
-                  <div className="mt-3 rounded-xl border-l-2 border-brand-orange bg-canvas px-4 py-2.5">
-                    <p className="text-xs font-bold text-ink">Sua resposta</p>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      {review.barberReply}
+            <div className="divide-y divide-line rounded-xl border border-line bg-surface">
+              {reviews.map((review) => (
+                <article key={review.id} className="p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-display text-sm font-bold text-ink">
+                      {review.authorName}
                     </p>
-                  </div>
-                )}
-
-                {replyingId === review.id ? (
-                  <div className="mt-3 space-y-2">
-                    <textarea
-                      rows={2}
-                      maxLength={280}
-                      value={replyDraft}
-                      onChange={(e) => setReplyDraft(e.target.value)}
-                      placeholder="Escreva sua resposta ao cliente..."
-                      className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink focus:border-brand-orange focus:outline-none"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setReplyingId(null)}
-                        className="h-8 rounded-lg border border-line px-3 text-xs font-semibold text-ink-muted"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => submitReply(review.id)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-orange px-3.5 text-xs font-bold text-white hover:bg-brand-orange-hover disabled:opacity-50"
-                      >
-                        <PaperPlaneRight size={13} weight="bold" />
-                        Publicar
-                      </button>
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          size={14}
+                          weight={
+                            i < Math.round(review.rating) ? "fill" : "regular"
+                          }
+                          className="text-brand-orange"
+                        />
+                      ))}
                     </div>
                   </div>
-                ) : (
-                  <div className="mt-3 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => startReply(review)}
-                      className="text-xs font-bold text-brand-orange hover:underline"
-                    >
-                      {review.barberReply ? "Editar resposta" : "Responder"}
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))
+
+                  {review.comment && (
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                      {review.comment}
+                    </p>
+                  )}
+
+                  {review.barberReply && replyingId !== review.id && (
+                    <div className="mt-3 rounded-lg border-l-2 border-brand-orange bg-canvas px-4 py-2.5">
+                      <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-brand-orange">
+                        Sua resposta
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                        {review.barberReply}
+                      </p>
+                    </div>
+                  )}
+
+                  {replyingId === review.id ? (
+                    <div className="mt-3 space-y-2.5">
+                      <textarea
+                        rows={2}
+                        maxLength={280}
+                        value={replyDraft}
+                        onChange={(e) => setReplyDraft(e.target.value)}
+                        placeholder="Escreva sua resposta ao cliente..."
+                        className="w-full resize-none rounded-lg border border-line bg-canvas p-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setReplyingId(null)}
+                          className="h-8 rounded-lg border border-line px-3 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => submitReply(review.id)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-orange px-3.5 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
+                        >
+                          <PaperPlaneRight size={13} weight="bold" />
+                          Publicar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => startReply(review)}
+                        className="text-xs font-bold text-brand-orange hover:underline"
+                      >
+                        {review.barberReply ? "Editar resposta" : "Responder"}
+                      </button>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
           )}
         </div>
       </div>

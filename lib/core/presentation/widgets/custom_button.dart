@@ -1,13 +1,17 @@
 import 'package:barber_flow/core/platform/app_haptics.dart';
+import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
-/// Botão reutilizável que herda o estilo do tema (Claro/Escuro),
-/// com micro-animação de toque e feedback háptico sutil.
+/// Botão arquitetônico do Na Régua — cantos precisos, cor sólida intencional
+/// e resposta tátil discreta.
 class CustomButton extends StatefulWidget {
   final String text;
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool isOutlined;
+  final bool isAccent;
+  final IconData? icon;
 
   const CustomButton({
     super.key,
@@ -15,6 +19,8 @@ class CustomButton extends StatefulWidget {
     this.onPressed,
     this.isLoading = false,
     this.isOutlined = false,
+    this.isAccent = false,
+    this.icon,
   });
 
   @override
@@ -31,36 +37,75 @@ class _CustomButtonState extends State<CustomButton> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final enabled = !widget.isLoading && widget.onPressed != null;
 
-    final child = widget.isLoading
-        ? const SizedBox(
-            height: 22,
-            width: 22,
+    final labelContent = widget.isLoading
+        ? SizedBox(
+            height: 20,
+            width: 20,
             child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              strokeWidth: 2.2,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                widget.isOutlined ? palette.textPrimary : AppColors.white,
+              ),
             ),
           )
-        : Text(widget.text);
-
-    final button = widget.isOutlined
-        ? OutlinedButton(
-            onPressed: enabled ? _handlePress : null,
-            child: child,
-          )
-        : ElevatedButton(
-            onPressed: enabled ? _handlePress : null,
-            child: child,
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[
+                Icon(widget.icon, size: 18),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  widget.text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           );
+
+    final Widget button;
+    if (widget.isOutlined) {
+      button = OutlinedButton(
+        onPressed: enabled ? _handlePress : null,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: palette.textPrimary,
+          side: BorderSide(color: palette.border, width: 1.3),
+          minimumSize: const Size(double.infinity, 52),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.control),
+        ),
+        child: labelContent,
+      );
+    } else {
+      final bgColor = widget.isAccent
+          ? AppColors.primaryOrange
+          : (context.isDarkMode ? AppColors.primaryOrange : AppColors.darkNavy);
+      button = ElevatedButton(
+        onPressed: enabled ? _handlePress : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bgColor,
+          foregroundColor: AppColors.white,
+          disabledBackgroundColor: bgColor.withValues(alpha: 0.4),
+          minimumSize: const Size(double.infinity, 52),
+          elevation: 0,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.control),
+        ),
+        child: labelContent,
+      );
+    }
 
     return Listener(
       onPointerDown: enabled ? (_) => setState(() => _pressed = true) : null,
       onPointerUp: enabled ? (_) => setState(() => _pressed = false) : null,
       onPointerCancel: enabled ? (_) => setState(() => _pressed = false) : null,
       child: AnimatedScale(
-        scale: _pressed ? 0.975 : 1.0,
-        duration: const Duration(milliseconds: 100),
+        scale: _pressed ? 0.985 : 1.0,
+        duration: const Duration(milliseconds: 90),
         curve: Curves.easeOutCubic,
         child: button,
       ),

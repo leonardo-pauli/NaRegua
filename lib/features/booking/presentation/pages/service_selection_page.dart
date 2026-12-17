@@ -7,6 +7,8 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_service.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -121,10 +123,10 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
           children: [
             Text(
               'Escolha os Serviços',
-              style: TextStyle(
+              style: AppTheme.displayStyle(
                 color: palette.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             Text(
@@ -166,14 +168,14 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                         curve: Curves.easeOutCubic,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? palette.brandPurple.withValues(alpha: 0.12)
+                              ? palette.brandOrange.withValues(alpha: 0.08)
                               : palette.surface,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.control,
                           border: Border.all(
                             color: isSelected
                                 ? palette.brandOrange
                                 : palette.border,
-                            width: isSelected ? 2 : 1,
+                            width: isSelected ? 1.6 : 1,
                           ),
                         ),
                         child: Material(
@@ -183,33 +185,40 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                               AppHaptics.selectionClick();
                               _toggleService(service);
                             },
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: AppRadius.control,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              CircleAvatar(
-                                radius: 28,
-                                backgroundColor: palette.surfaceElevated,
-                                backgroundImage: AppImageHelper.imageProvider(
-                                  service.imageUrl,
+                              Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  color: palette.surfaceElevated,
+                                  borderRadius: AppRadius.chip,
+                                  border: Border.all(color: palette.border),
                                 ),
-                                onBackgroundImageError:
-                                    AppImageHelper.imageProvider(
-                                              service.imageUrl,
-                                            ) !=
-                                            null
-                                        ? (_, _) {}
-                                        : null,
+                                clipBehavior: Clip.antiAlias,
                                 child: AppImageHelper.imageProvider(
                                           service.imageUrl,
-                                        ) ==
+                                        ) !=
                                         null
-                                    ? const Icon(
+                                    ? Image(
+                                        image: AppImageHelper.imageProvider(
+                                          service.imageUrl,
+                                        )!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.content_cut_rounded,
+                                          color: AppColors.primaryOrange,
+                                          size: 20,
+                                        ),
+                                      )
+                                    : const Icon(
                                         Icons.content_cut_rounded,
                                         color: AppColors.primaryOrange,
-                                      )
-                                    : null,
+                                        size: 20,
+                                      ),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
@@ -335,21 +344,21 @@ class _ServiceSelectionPageState extends State<ServiceSelectionPage> {
                 ],
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 52,
                   child: ElevatedButton(
                     onPressed: _selectedServices.isEmpty ? null : _onNext,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryOrange,
                       disabledBackgroundColor: palette.border,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.control,
                       ),
                     ),
                     child: const Text(
                       'Continuar',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),

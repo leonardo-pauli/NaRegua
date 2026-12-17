@@ -1,10 +1,12 @@
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
-import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Creative hero banner on Home — purple-to-orange brand gradient with
-/// an optional [illustrationAsset] slot ready for custom PNG artwork.
+/// Editorial Modern Barbershop hero block on Home.
+/// Solid deep plum with burnt-orange precision bar and crisp typography —
+/// zero decorative gradients or floating icon clutter.
 class PromoBanner extends StatelessWidget {
   final Color primaryColor;
   final String? illustrationAsset;
@@ -21,171 +23,140 @@ class PromoBanner extends StatelessWidget {
       onTap: () => Navigator.pushNamed(context, '/explore_barbers'),
       child: Container(
         width: double.infinity,
-        height: 184,
+        constraints: const BoxConstraints(minHeight: 176),
         decoration: BoxDecoration(
-          gradient: AppColors.brandHeroGradient,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.darkNavy.withValues(
-                alpha: context.isDarkMode ? 0.35 : 0.22,
-              ),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          color: AppColors.darkNavy,
+          borderRadius: AppRadius.card,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            children: [
-              // Decorative translucent geometric rings
-              Positioned(
-                right: -28,
-                top: -28,
-                child: Container(
-                  width: 148,
-                  height: 148,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 36,
-                bottom: -44,
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-              // Right-side visual slot (swappable for custom PNG later)
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // Subtle architectural precision lines on the right
+            Positioned.fill(
+              child: CustomPaint(painter: _EditorialPrecisionPainter()),
+            ),
+            // Left burnt-orange precision bar
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(width: 4, color: AppColors.primaryOrange),
+            ),
+            if (illustrationAsset != null)
               Positioned(
                 right: 16,
                 bottom: 16,
                 top: 16,
-                child: illustrationAsset != null
-                    ? Image.asset(illustrationAsset!, fit: BoxFit.contain)
-                    : Center(
-                        child: Container(
-                          width: 78,
-                          height: 78,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.28),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Center(
-                            child: AppIcons.scissorsComb(
-                              size: 40,
-                              color: Colors.white,
-                            ),
-                          ),
+                child: Image.asset(illustrationAsset!, fit: BoxFit.contain),
+              ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                24,
+                22,
+                illustrationAsset != null ? 108 : 24,
+                22,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 14,
+                        height: 2,
+                        color: AppColors.primaryOrange,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'NA RÉGUA',
+                        style: TextStyle(
+                          color: AppColors.orangeLight,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
                         ),
                       ),
-              ),
-              // Content & CTA
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 110, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Seu corte no\nhorário certo.',
+                    style: AppTheme.displayStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      height: 1.12,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryOrange,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Agendar Agora',
+                          style: TextStyle(
                             color: Colors.white,
-                            size: 13,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.1,
                           ),
-                          SizedBox(width: 5),
-                          Text(
-                            'Na Régua',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Seu corte no\nhorário certo',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Agendar Agora',
-                            style: TextStyle(
-                              color: AppColors.darkNavy,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          SizedBox(width: 6),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            color: AppColors.primaryOrange,
-                            size: 16,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _EditorialPrecisionPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+
+    // Minimal geometric vertical hairlines on right side
+    final x1 = size.width - 28;
+    final x2 = size.width - 56;
+    canvas.drawLine(Offset(x1, 16), Offset(x1, size.height - 16), linePaint);
+    canvas.drawLine(Offset(x2, 36), Offset(x2, size.height - 16), linePaint);
+
+    // Precision ruler ticks along top-right
+    final tickPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.14)
+      ..strokeWidth = 1;
+    for (int i = 0; i < 8; i++) {
+      final x = size.width - 20 - (i * 8.0);
+      final h = i % 2 == 0 ? 10.0 : 5.0;
+      canvas.drawLine(Offset(x, 0), Offset(x, h), tickPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

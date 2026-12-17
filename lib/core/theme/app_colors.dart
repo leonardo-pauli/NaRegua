@@ -1,71 +1,73 @@
 import 'package:flutter/material.dart';
 
-/// Paleta de cores centralizada do Na Régua (Roxo Profundo + Laranja Vibrante).
+/// Paleta "Modern Barbershop" do Na Régua.
+/// Roxo profundo dominante + Laranja queimado de destaque + Neutros editoriais.
 class AppColors {
   AppColors._();
 
-  // ─── Brand Orange ────────────────────────────────────────
-  static const Color primaryOrange = Color(0xFFF7941D);
-  static const Color orangeLight = Color(0xFFFFAA33);
-  static const Color orangeDark = Color(0xFFE07A0B);
+  // ─── Brand Burnt Orange (Destaque intencional) ───────────
+  static const Color primaryOrange = Color(0xFFD95F18);
+  static const Color orangeLight = Color(0xFFEB7B35);
+  static const Color orangeDark = Color(0xFFB34B0E);
 
-  // ─── Brand Purple / Deep Indigo ──────────────────────────
-  static const Color darkNavy = Color(0xFF2D2B55);
-  static const Color navyLight = Color(0xFF423E78);
-  static const Color purpleVivid = Color(0xFF5D54A4);
-  static const Color purpleSoftDark = Color(0xFFA79BFF);
+  // ─── Brand Deep Plum (Dominante) ─────────────────────────
+  static const Color darkNavy = Color(0xFF221A3B);
+  static const Color deepPlum = Color(0xFF161028);
+  static const Color navyLight = Color(0xFF332856);
+  static const Color purpleVivid = Color(0xFF473A73);
+  static const Color purpleSoftDark = Color(0xFFC2B7E8);
 
-  // ─── Light Mode Surfaces ─────────────────────────────────
+  // ─── Light Mode Editorial Neutrals ───────────────────────
   static const Color white = Color(0xFFFFFFFF);
-  static const Color scaffoldBg = Color(0xFFF8F7FC);
-  static const Color inputFill = Color(0xFFF3F2F8);
+  static const Color scaffoldBg = Color(0xFFF6F5F2);
+  static const Color inputFill = Color(0xFFEFEDE8);
 
-  // ─── Dark Mode Surfaces (OLED-friendly Deep Purple) ──────
-  static const Color darkScaffold = Color(0xFF0E0D1B);
-  static const Color darkSurface = Color(0xFF18162B);
-  static const Color darkSurfaceElevated = Color(0xFF23203E);
-  static const Color darkBorder = Color(0xFF2F2B52);
-  static const Color darkTextPrimary = Color(0xFFF2F1FA);
-  static const Color darkTextSecondary = Color(0xFFA5A2C2);
-  static const Color darkTextMuted = Color(0xFF726E91);
+  // ─── Dark Mode Deep Obsidian Neutrals ────────────────────
+  static const Color darkScaffold = Color(0xFF0F0E15);
+  static const Color darkSurface = Color(0xFF171520);
+  static const Color darkSurfaceElevated = Color(0xFF211E2E);
+  static const Color darkBorder = Color(0xFF2C283D);
+  static const Color darkTextPrimary = Color(0xFFF4F3F7);
+  static const Color darkTextSecondary = Color(0xFFA7A3B8);
+  static const Color darkTextMuted = Color(0xFF726E84);
 
-  // ─── Borders ─────────────────────────────────────────────
-  static const Color inputBorder = Color(0xFFE5E3F0);
-  static const Color divider = Color(0xFFE7E5F2);
+  // ─── Hairline Borders ────────────────────────────────────
+  static const Color inputBorder = Color(0xFFE2DFD9);
+  static const Color divider = Color(0xFFE7E4DE);
 
-  // ─── Text (Light) ────────────────────────────────────────
-  static const Color textDark = Color(0xFF18162E);
-  static const Color textGray = Color(0xFF716F87);
-  static const Color textHint = Color(0xFFACA9BE);
+  // ─── Typography (Light) ──────────────────────────────────
+  static const Color textDark = Color(0xFF14121D);
+  static const Color textGray = Color(0xFF5C596B);
+  static const Color textHint = Color(0xFF8C889C);
 
-  // ─── Functional ──────────────────────────────────────────
-  static const Color error = Color(0xFFFF3B30);
-  static const Color success = Color(0xFF22C55E);
-  static const Color successGreen = Color(0xFF22C55E);
-  static const Color textLightGray = Color(0xFFC4C2D4);
+  // ─── Semantic Status ─────────────────────────────────────
+  static const Color error = Color(0xFFC9352B);
+  static const Color success = Color(0xFF1B8A5A);
+  static const Color successGreen = Color(0xFF1B8A5A);
+  static const Color warning = Color(0xFFC77D12);
+  static const Color textLightGray = Color(0xFFC4C1D0);
 
-  // ─── Signature Gradients ─────────────────────────────────
+  // ─── Solid / Subtle Tonal Surfaces (zero gradientes decorativos) ──
   static const LinearGradient brandHeroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF2B2754), Color(0xFF4A3D8C), Color(0xFFF7941D)],
-    stops: [0.0, 0.58, 1.0],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF221A3B), Color(0xFF1A1330)],
   );
 
   static const LinearGradient purpleHeaderGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF242147), Color(0xFF393470)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF221A3B), Color(0xFF1B1430)],
   );
 
   static const LinearGradient orangeAccentGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFA726), Color(0xFFF7941D), Color(0xFFE67600)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFFD95F18), Color(0xFFC95512)],
   );
 }
 
-/// Theme-aware semantic colors accessible via `context.palette`.
+/// Cores semânticas sensíveis ao tema acessíveis via `context.palette`.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   final Color scaffold;
@@ -107,8 +109,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textMuted: AppColors.textHint,
     brandPurple: AppColors.darkNavy,
     brandOrange: AppColors.primaryOrange,
-    cardShadow: Color(0x122D2B55),
-    chipBg: Color(0xFFF1EFF8),
+    cardShadow: Color(0x0A14121D),
+    chipBg: Color(0xFFECEAE4),
   );
 
   static const AppPalette dark = AppPalette(
@@ -123,7 +125,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     brandPurple: AppColors.purpleSoftDark,
     brandOrange: AppColors.orangeLight,
     cardShadow: Color(0x00000000),
-    chipBg: Color(0xFF252245),
+    chipBg: Color(0xFF211E2E),
   );
 
   @override

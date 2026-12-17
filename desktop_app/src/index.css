@@ -3,14 +3,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: "Segoe UI Variable Display", "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI Variable Display", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-purple: #2d2b55;
-  --color-brand-purple-deep: #1b1936;
-  --color-brand-purple-soft: #434078;
-  --color-brand-orange: #ff8a00;
-  --color-brand-orange-hover: #e67c00;
+  /* Modern Barbershop Brand Palette — synced across Mobile, Web & Pro Desktop */
+  --color-brand-purple: #221a3b;
+  --color-brand-purple-deep: #161028;
+  --color-brand-purple-soft: #332856;
+  --color-brand-orange: #d95f18;
+  --color-brand-orange-hover: #b34b0e;
+  --color-brand-orange-light: #eb7b35;
 
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
@@ -22,24 +24,24 @@
 }
 
 :root {
-  --canvas: #f5f4fa;
+  --canvas: #f6f5f2;
   --surface: #ffffff;
-  --surface-elevated: #efedf6;
-  --ink: #18172e;
-  --ink-muted: #5b5978;
-  --ink-subtle: #8885a6;
-  --line: #e4e2f0;
+  --surface-elevated: #efede8;
+  --ink: #161324;
+  --ink-muted: #5a566b;
+  --ink-subtle: #8b879c;
+  --line: #e2dfd9;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0f0e1c;
-  --surface: #17162a;
-  --surface-elevated: #211f3a;
-  --ink: #f5f4fb;
-  --ink-muted: #b0add0;
-  --ink-subtle: #7c79a1;
-  --line: #2d2b4e;
+  --canvas: #0f0e15;
+  --surface: #171520;
+  --surface-elevated: #211e2e;
+  --ink: #f5f3ef;
+  --ink-muted: #a9a4bc;
+  --ink-subtle: #746f8a;
+  --line: #2c283d;
   color-scheme: dark;
 }
 
@@ -63,10 +65,27 @@ h4,
   font-family: var(--font-display);
 }
 
-/* Custom slim desktop scrollbars */
+.precision-rule {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background-color: var(--line);
+}
+
+.precision-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 2px;
+  width: 28px;
+  background-color: #d95f18;
+}
+
+/* Slim architectural desktop scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -74,10 +93,10 @@ h4,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(136, 133, 166, 0.32);
-  border-radius: 999px;
+  background: rgba(139, 135, 156, 0.28);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(136, 133, 166, 0.55);
+  background: rgba(139, 135, 156, 0.5);
 }

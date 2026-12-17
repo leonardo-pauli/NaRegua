@@ -1,9 +1,11 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 
@@ -42,14 +44,14 @@ class ProfileHeaderSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: 72,
-                    height: 72,
+                    width: 68,
+                    height: 68,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.white.withValues(alpha: 0.15),
+                      borderRadius: AppRadius.control,
+                      color: AppColors.white.withValues(alpha: 0.1),
                       border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.5),
-                        width: 3,
+                        color: AppColors.primaryOrange,
+                        width: 1.5,
                       ),
                       image: photoProvider != null
                           ? DecorationImage(
@@ -60,9 +62,9 @@ class ProfileHeaderSection extends StatelessWidget {
                     ),
                     child: photoProvider == null
                         ? const Icon(
-                            Icons.person,
+                            Icons.person_rounded,
                             color: AppColors.white,
-                            size: 38,
+                            size: 34,
                           )
                         : null,
                   ),
@@ -71,46 +73,18 @@ class ProfileHeaderSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryOrange,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.verified_user,
-                                color: AppColors.white,
-                                size: 14,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  role,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        NaReguaStatusTag(
+                          label: role,
+                          color: AppColors.primaryOrange,
+                          solid: true,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           userName,
-                          style: const TextStyle(
+                          style: AppTheme.displayStyle(
                             color: AppColors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -118,17 +92,17 @@ class ProfileHeaderSection extends StatelessWidget {
                   ),
                   if (!isGuest)
                     Material(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: AppRadius.control,
                       child: InkWell(
                         onTap: () => Navigator.pushNamed(context, '/account'),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.control,
                         child: const Padding(
-                          padding: EdgeInsets.all(8.0),
+                          padding: EdgeInsets.all(9),
                           child: Icon(
-                            Icons.edit,
-                            color: AppColors.darkNavy,
-                            size: 20,
+                            Icons.edit_outlined,
+                            color: AppColors.white,
+                            size: 18,
                           ),
                         ),
                       ),
@@ -195,45 +169,46 @@ class ProfileHeaderSection extends StatelessWidget {
 class BarberPatternOverlay extends StatelessWidget {
   const BarberPatternOverlay({super.key});
 
-  static const _icons = [
-    Icons.content_cut,
-    Icons.brush_outlined,
-    Icons.air_outlined,
-    Icons.auto_fix_high,
-    Icons.face_retouching_natural,
-    Icons.spa_outlined,
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final random = Random(42);
-
-        return Stack(
-          children: List.generate(24, (i) {
-            final icon = _icons[i % _icons.length];
-            final left = random.nextDouble() * (constraints.maxWidth - 40);
-            final top = random.nextDouble() * (constraints.maxHeight - 40);
-            final rotation = (random.nextDouble() - 0.5) * 1.6;
-            final size = 24.0 + random.nextDouble() * 24;
-            final opacity = 0.03 + random.nextDouble() * 0.05;
-
-            return Positioned(
-              left: left,
-              top: top,
-              child: Transform.rotate(
-                angle: rotation,
-                child: Icon(
-                  icon,
-                  size: size,
-                  color: Colors.white.withValues(alpha: opacity),
-                ),
-              ),
-            );
-          }),
-        );
-      },
+    return CustomPaint(
+      painter: _EditorialProfileGridPainter(),
+      child: const SizedBox.expand(),
     );
   }
+}
+
+class _EditorialProfileGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+
+    canvas.drawLine(
+      Offset(size.width - 32, 0),
+      Offset(size.width - 32, size.height),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(size.width - 64, 0),
+      Offset(size.width - 64, size.height),
+      linePaint,
+    );
+
+    final tickPaint = Paint()
+      ..color = AppColors.primaryOrange.withValues(alpha: 0.35)
+      ..strokeWidth = 1.5;
+    for (int i = 0; i < 6; i++) {
+      final y = 24.0 + i * 10;
+      canvas.drawLine(
+        Offset(size.width - 32, y),
+        Offset(size.width - 24, y),
+        tickPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

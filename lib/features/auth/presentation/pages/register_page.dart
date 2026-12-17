@@ -211,8 +211,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     ],
                     Text(
                       _selectedRole == 'barber'
-                          ? 'Conta de Barbeiro ✂️'
-                          : 'Crie sua conta ✂️',
+                          ? 'Conta de Barbeiro'
+                          : 'Crie sua conta',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 8),

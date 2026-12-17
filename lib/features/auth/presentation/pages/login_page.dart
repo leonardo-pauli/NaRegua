@@ -147,7 +147,7 @@ class _LoginPageState extends State<LoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Bem-vindo de volta! 👋',
+              'Bem-vindo de volta',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 8),

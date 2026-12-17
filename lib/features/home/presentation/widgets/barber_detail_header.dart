@@ -4,6 +4,8 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -93,11 +95,11 @@ class BarberDetailHeader extends StatelessWidget {
       children: [
         Text(
           '${barberShop.name} - ${barberShop.subtitle}',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+          style: AppTheme.displayStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
             color: palette.textPrimary,
-            height: 1.3,
+            height: 1.2,
           ),
         ),
         const SizedBox(height: 10),
@@ -112,13 +114,13 @@ class BarberDetailHeader extends StatelessWidget {
                 color: palette.brandOrange,
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 5),
             Expanded(
               child: Text(
                 '${barberShop.address} (${barberShop.distance})',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, color: palette.textSecondary),
+                style: TextStyle(fontSize: 13.5, color: palette.textSecondary),
               ),
             ),
           ],
@@ -126,20 +128,24 @@ class BarberDetailHeader extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Icon(Icons.star_rounded, color: Colors.amber, size: 17),
+            const Icon(
+              Icons.star_rounded,
+              color: AppColors.primaryOrange,
+              size: 17,
+            ),
             const SizedBox(width: 4),
             Text(
               barberShop.rating.toStringAsFixed(1),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+              style: AppTheme.displayStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
                 color: palette.textPrimary,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '(${barberShop.reviewsCount})',
-              style: TextStyle(fontSize: 14, color: palette.textSecondary),
+              style: TextStyle(fontSize: 13.5, color: palette.textSecondary),
             ),
           ],
         ),
@@ -155,7 +161,7 @@ class BarberDetailHeader extends StatelessWidget {
           context,
           Icons.location_on_rounded,
           'Mapa',
-          Colors.blue,
+          context.palette.brandOrange,
           onTap: () {
             ExternalLauncher.openMaps(
               context,
@@ -233,27 +239,30 @@ class BarberDetailHeader extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap ?? () {},
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.control,
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: palette.surfaceElevated,
+                  color: palette.surface,
                   border: Border.all(color: palette.border),
-                  shape: BoxShape.circle,
+                  borderRadius: AppRadius.control,
                 ),
-                child: iconWidget ?? Icon(icon, color: iconColor, size: 22),
+                child: Center(
+                  child: iconWidget ?? Icon(icon, color: iconColor, size: 20),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 7),
               Text(
                 label,
                 style: TextStyle(
                   color: palette.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

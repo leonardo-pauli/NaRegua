@@ -31,10 +31,11 @@ function DesktopWorkspace() {
   if (authLoading || (user && dataLoading)) {
     return (
       <div className="flex h-full flex-col items-center justify-center bg-canvas text-ink">
-        <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-brand-purple text-white shadow-lg">
-          <Scissors size={28} weight="bold" className="text-brand-orange" />
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand-orange/40 bg-brand-purple text-brand-orange-light">
+          <Scissors size={24} weight="bold" />
         </span>
-        <p className="mt-4 font-display text-sm font-semibold text-ink-muted">
+        <span className="mt-3 h-[2px] w-7 bg-brand-orange" />
+        <p className="mt-3 font-display text-sm font-semibold tracking-tight text-ink-muted">
           Conectando ao Na Régua Pro...
         </p>
       </div>
@@ -48,26 +49,29 @@ function DesktopWorkspace() {
   if (!profile) {
     return (
       <div className="flex h-full items-center justify-center bg-canvas p-8">
-        <div className="max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-lg">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-orange/15 text-brand-orange">
-            <Scissors size={28} weight="duotone" />
-          </span>
-          <h1 className="mt-4 font-display text-xl font-bold text-ink">
-            Finalize o cadastro da barbearia no app
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            Olá, {user.name}. Sua conta de barbeiro ainda não completou a
-            configuração inicial da barbearia. Conclua o cadastro inicial pelo
-            app mobile e o painel desktop abrirá automaticamente.
-          </p>
-          <button
-            type="button"
-            onClick={signOut}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-brand-purple px-5 text-xs font-bold text-white"
-          >
-            <SignOut size={16} weight="bold" />
-            Sair da conta
-          </button>
+        <div className="max-w-md overflow-hidden rounded-xl border border-line bg-surface">
+          <div className="h-[3px] w-full bg-brand-orange" />
+          <div className="p-8 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-brand-orange/30 bg-brand-purple text-brand-orange-light">
+              <Scissors size={22} weight="bold" />
+            </span>
+            <h1 className="mt-5 font-display text-xl font-bold tracking-[-0.02em] text-ink">
+              Finalize o cadastro da barbearia no app
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              Olá, {user.name}. Sua conta de barbeiro ainda não completou a
+              configuração inicial da barbearia. Conclua o cadastro inicial pelo
+              app mobile e o painel desktop abrirá automaticamente.
+            </p>
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-brand-purple px-5 text-xs font-bold text-white transition-colors hover:bg-brand-purple-soft"
+            >
+              <SignOut size={15} weight="bold" />
+              Sair da conta
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -137,7 +141,7 @@ function ThemedToaster() {
       position="top-right"
       richColors
       closeButton
-      toastOptions={{ style: { borderRadius: "14px" } }}
+      toastOptions={{ style: { borderRadius: "10px" } }}
     />
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 enum AppToastType { success, error, warning, info }
@@ -65,8 +66,8 @@ class AppToast {
           content: Text(message),
           backgroundColor: accent,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.control,
           ),
           margin: const EdgeInsets.all(16),
           duration: duration,
@@ -113,9 +114,9 @@ class AppToast {
   static Color _accentFor(AppToastType type) {
     switch (type) {
       case AppToastType.success:
-        return const Color(0xFF10B981);
+        return AppColors.success;
       case AppToastType.error:
-        return Colors.red.shade600;
+        return AppColors.error;
       case AppToastType.warning:
         return AppColors.primaryOrange;
       case AppToastType.info:
@@ -214,13 +215,13 @@ class _WebToastCardState extends State<_WebToastCard>
                 child: Container(
                   decoration: BoxDecoration(
                     color: palette.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: AppRadius.control,
                     border: Border.all(color: palette.border),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+                        color: Colors.black.withValues(alpha: 0.09),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -229,7 +230,7 @@ class _WebToastCardState extends State<_WebToastCard>
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(width: 4, color: widget.accent),
+                        Container(width: 3, color: widget.accent),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
@@ -237,15 +238,16 @@ class _WebToastCardState extends State<_WebToastCard>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.all(7),
+                                  padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: widget.accent.withValues(alpha: 0.14),
-                                    shape: BoxShape.circle,
+                                    color: widget.accent.withValues(alpha: 0.12),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.sm),
                                   ),
                                   child: Icon(
                                     widget.icon,
                                     color: widget.accent,
-                                    size: 18,
+                                    size: 16,
                                   ),
                                 ),
                                 const SizedBox(width: 12),

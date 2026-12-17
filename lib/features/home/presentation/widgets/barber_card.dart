@@ -3,11 +3,15 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:barber_flow/features/home/presentation/state/favorites_state.dart';
 import 'package:flutter/material.dart';
 
+/// Clean editorial barbershop row — crisp architectural photography thumbnail,
+/// Space Grotesk heading, flat hairline divider surface, zero heavy shadows.
 class BarberCard extends StatelessWidget {
   final BarberShop? barberShop;
   final String name;
@@ -34,23 +38,22 @@ class BarberCard extends StatelessWidget {
     final isOpen = barberShop?.isCurrentlyOpen() ?? true;
 
     final cover = SizedBox(
-      width: 82,
-      height: 82,
+      width: 84,
+      height: 84,
       child: imageUrl.isNotEmpty
           ? AppNetworkImage(
               imageUrl: imageUrl,
               fit: BoxFit.cover,
-              errorWidget: (context, url, error) =>
-                  const ShopCoverPlaceholder(
-                    width: 82,
-                    height: 82,
-                    iconSize: 32,
-                  ),
+              errorWidget: (_, _, _) => const ShopCoverPlaceholder(
+                width: 84,
+                height: 84,
+                iconSize: 28,
+              ),
             )
           : const ShopCoverPlaceholder(
-              width: 82,
-              height: 82,
-              iconSize: 32,
+              width: 84,
+              height: 84,
+              iconSize: 28,
             ),
     );
 
@@ -65,25 +68,17 @@ class BarberCard extends StatelessWidget {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: palette.border),
-          boxShadow: [
-            if (!context.isDarkMode)
-              BoxShadow(
-                color: palette.cardShadow,
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-          ],
+          border: Border(
+            bottom: BorderSide(color: palette.border),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: heroTag != null
                   ? Hero(tag: heroTag!, child: cover)
                   : cover,
@@ -95,43 +90,34 @@ class BarberCard extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
+                    style: AppTheme.displayStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                       color: palette.textPrimary,
+                      height: 1.2,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.location_on_rounded,
-                        size: 14,
-                        color: palette.brandOrange,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          '$address ($distance)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: palette.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 5),
+                  Text(
+                    distance.trim().isNotEmpty
+                        ? '$address · $distance'
+                        : address,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: palette.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       const Icon(
                         Icons.star_rounded,
-                        color: Colors.amber,
-                        size: 16,
+                        color: AppColors.primaryOrange,
+                        size: 15,
                       ),
                       const SizedBox(width: 3),
                       Text(

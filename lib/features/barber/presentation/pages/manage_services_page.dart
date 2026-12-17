@@ -3,6 +3,8 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_service_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
@@ -290,32 +292,41 @@ class _ServiceCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.control,
         border: Border.all(color: palette.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.primaryOrange.withValues(alpha: 0.14),
-            backgroundImage: AppImageHelper.imageProvider(service.imageUrl),
-            onBackgroundImageError:
-                AppImageHelper.imageProvider(service.imageUrl) != null
-                    ? (_, _) {}
-                    : null,
-            child: AppImageHelper.imageProvider(service.imageUrl) == null
-                ? const Icon(
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: palette.surfaceElevated,
+              borderRadius: AppRadius.chip,
+              border: Border.all(color: palette.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: AppImageHelper.imageProvider(service.imageUrl) != null
+                ? Image(
+                    image: AppImageHelper.imageProvider(service.imageUrl)!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.content_cut_rounded,
+                      color: AppColors.primaryOrange,
+                      size: 20,
+                    ),
+                  )
+                : const Icon(
                     Icons.content_cut_rounded,
                     color: AppColors.primaryOrange,
-                    size: 22,
-                  )
-                : null,
+                    size: 20,
+                  ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,9 +336,9 @@ class _ServiceCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         service.name,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.displayStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
                           color: palette.textPrimary,
                         ),
                       ),

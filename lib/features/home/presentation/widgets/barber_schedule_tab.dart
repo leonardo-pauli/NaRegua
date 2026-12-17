@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/booking/domain/utils/slot_availability.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 
@@ -73,15 +75,15 @@ class BarberScheduleTab extends StatelessWidget {
                 onDateChanged(picked);
               }
             },
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.control,
             child: Container(
               padding: const EdgeInsets.symmetric(
                 vertical: 10.0,
                 horizontal: 12.0,
               ),
               decoration: BoxDecoration(
-                color: palette.surfaceElevated,
-                borderRadius: BorderRadius.circular(12),
+                color: palette.surface,
+                borderRadius: AppRadius.control,
                 border: Border.all(color: palette.border),
               ),
               child: Row(
@@ -114,9 +116,9 @@ class BarberScheduleTab extends StatelessWidget {
         const SizedBox(height: 24),
         Text(
           'Horários Disponíveis',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+          style: AppTheme.displayStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
             color: palette.textPrimary,
           ),
         ),
@@ -146,16 +148,16 @@ class BarberScheduleTab extends StatelessWidget {
                     : isSelected
                     ? AppColors.primaryOrange
                     : palette.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.chip,
                 child: InkWell(
                   onTap: isUnavailable ? null : () => onTimeSlotChanged(time),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.chip,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    width: 85,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    width: 84,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.chip,
                       border: Border.all(
                         color: isUnavailable
                             ? palette.border.withValues(alpha: 0.6)

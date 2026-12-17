@@ -4,7 +4,9 @@ import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart'
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
@@ -143,22 +145,17 @@ class HomePage extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            'Suas Favoritas',
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                              color: palette.textPrimary,
-                                            ),
+                                          const NaReguaSectionHeader(
+                                            eyebrow: 'Salvas por você',
+                                            title: 'Suas Favoritas',
                                           ),
-                                          const SizedBox(height: 14),
-                                          ListView.separated(
+                                          const SizedBox(height: 10),
+                                          const NaReguaPrecisionRule(),
+                                          ListView.builder(
                                             shrinkWrap: true,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
                                             itemCount: favorites.length,
-                                            separatorBuilder: (_, _) =>
-                                                const SizedBox(height: 14),
                                             itemBuilder: (context, index) {
                                               final shop = favorites[index];
                                               return BarberCard(
@@ -173,7 +170,7 @@ class HomePage extends StatelessWidget {
                                               );
                                             },
                                           ),
-                                          const SizedBox(height: 28),
+                                          const SizedBox(height: 30),
                                         ],
                                       );
                                     },
@@ -211,7 +208,7 @@ class HomePage extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -245,7 +242,7 @@ class HomePage extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(

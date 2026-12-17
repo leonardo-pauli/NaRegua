@@ -5,6 +5,8 @@ import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/cubit/home_barbers_cubit.dart';
@@ -129,10 +131,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
         ),
         title: Text(
           'Explorar Barbearias',
-          style: TextStyle(
+          style: AppTheme.displayStyle(
             color: palette.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            fontSize: 19,
           ),
         ),
         centerTitle: false,
@@ -244,10 +246,10 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       children: [
         Expanded(
           child: Container(
-            height: 52,
+            height: 50,
             decoration: BoxDecoration(
               color: palette.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.control,
               border: Border.all(color: palette.border),
             ),
             child: TextField(
@@ -285,20 +287,15 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
             BouncyTap(
               onTap: _openFilterOverlay,
               child: Container(
-                height: 52,
-                width: 52,
+                height: 50,
+                width: 50,
                 decoration: BoxDecoration(
-                  gradient: AppColors.purpleHeaderGradient,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.darkNavy.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: context.isDarkMode
+                      ? AppColors.primaryOrange
+                      : AppColors.darkNavy,
+                  borderRadius: AppRadius.control,
                 ),
-                child: const Icon(Icons.tune, color: Colors.white),
+                child: const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
               ),
             ),
             if (_criteria.hasActiveFilters)
@@ -358,12 +355,14 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? palette.brandPurple.withValues(alpha: 0.14)
+                            ? (context.isDarkMode
+                                ? AppColors.primaryOrange
+                                : AppColors.darkNavy)
                             : palette.surface,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: AppRadius.chip,
                         border: Border.all(
                           color: selected
-                              ? palette.brandPurple
+                              ? Colors.transparent
                               : palette.border,
                         ),
                       ),
@@ -374,7 +373,7 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                           fontWeight:
                               selected ? FontWeight.w700 : FontWeight.w500,
                           color: selected
-                              ? palette.brandPurple
+                              ? Colors.white
                               : palette.textSecondary,
                         ),
                       ),
@@ -409,24 +408,26 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? palette.brandPurple.withValues(alpha: 0.14)
+                      ? AppColors.primaryOrange
                       : palette.surface,
                   border: Border.all(
-                    color: isSelected ? palette.brandPurple : palette.border,
-                    width: 1.4,
+                    color: isSelected
+                        ? AppColors.primaryOrange
+                        : palette.border,
+                    width: 1,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.chip,
                 ),
                 child: Text(
                   category,
                   style: TextStyle(
                     color: isSelected
-                        ? palette.brandPurple
+                        ? Colors.white
                         : palette.textSecondary,
                     fontWeight: isSelected
-                        ? FontWeight.bold
+                        ? FontWeight.w700
                         : FontWeight.w500,
-                    fontSize: 13.5,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -495,15 +496,14 @@ class _ExploreBarbersPageState extends State<ExploreBarbersPage> {
       );
     }
 
-    return ListView.separated(
+    return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: shops.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         final shop = shops[index];
         return FadeSlideIn(
-          delay: Duration(milliseconds: (index.clamp(0, 6)) * 45),
+          delay: Duration(milliseconds: (index.clamp(0, 6)) * 40),
           child: BarberCard(
             barberShop: shop,
             heroTag: 'explore-list-${shop.id}',

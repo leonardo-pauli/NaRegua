@@ -3,15 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-purple: #2d2b55;
-  --color-brand-purple-deep: #1e1c3a;
-  --color-brand-purple-soft: #434078;
-  --color-brand-orange: #ff8a00;
-  --color-brand-orange-hover: #e67c00;
-  --color-brand-orange-soft: #fff3e5;
+  /* Modern Barbershop Brand Palette — synced with Na Régua Flutter App */
+  --color-brand-purple: #221a3b;
+  --color-brand-purple-deep: #161028;
+  --color-brand-purple-soft: #332856;
+  --color-brand-orange: #d95f18;
+  --color-brand-orange-hover: #b34b0e;
+  --color-brand-orange-light: #eb7b35;
+  --color-brand-orange-soft: #fbf0e8;
 
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
@@ -23,24 +25,24 @@
 }
 
 :root {
-  --canvas: #f8f7fb;
+  --canvas: #f6f5f2;
   --surface: #ffffff;
-  --surface-elevated: #f1eff7;
-  --ink: #191830;
-  --ink-muted: #5b5978;
-  --ink-subtle: #8b88a8;
-  --line: #e5e3f0;
+  --surface-elevated: #efede8;
+  --ink: #161324;
+  --ink-muted: #5a566b;
+  --ink-subtle: #8b879c;
+  --line: #e2dfd9;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #100f1d;
-  --surface: #18172b;
-  --surface-elevated: #22203b;
-  --ink: #f5f4fb;
-  --ink-muted: #b0add0;
-  --ink-subtle: #7e7ba3;
-  --line: #2d2b4e;
+  --canvas: #0f0e15;
+  --surface: #171520;
+  --surface-elevated: #211e2e;
+  --ink: #f5f3ef;
+  --ink-muted: #a9a4bc;
+  --ink-subtle: #746f8a;
+  --line: #2c283d;
   color-scheme: dark;
 }
 
@@ -62,4 +64,22 @@ h3,
 h4,
 .font-display {
   font-family: var(--font-display);
+}
+
+/* Signature Na Régua hairline precision rule */
+.precision-rule {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background-color: var(--line);
+}
+
+.precision-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 2px;
+  width: 28px;
+  background-color: #d95f18;
 }

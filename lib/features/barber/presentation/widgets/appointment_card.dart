@@ -1,5 +1,8 @@
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
@@ -19,14 +22,15 @@ class AppointmentCard extends StatelessWidget {
     this.onReschedule,
   });
 
-  Color _statusColor(BookingStatus status) {
+  Color _statusColor(BookingStatus status, bool isDark) {
     return switch (status) {
-      BookingStatus.pending => Colors.orange.shade700,
-      BookingStatus.confirmed => Colors.blue.shade700,
-      BookingStatus.inProgress => Colors.purple.shade700,
-      BookingStatus.completed => Colors.green.shade700,
-      BookingStatus.cancelled => Colors.red.shade700,
-      BookingStatus.noShow => Colors.brown.shade700,
+      BookingStatus.pending => AppColors.primaryOrange,
+      BookingStatus.confirmed =>
+        isDark ? AppColors.orangeLight : AppColors.darkNavy,
+      BookingStatus.inProgress => AppColors.navyLight,
+      BookingStatus.completed => AppColors.success,
+      BookingStatus.cancelled => AppColors.error,
+      BookingStatus.noShow => AppColors.warning,
     };
   }
 
@@ -87,104 +91,80 @@ class AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final isDark = context.isDarkMode;
     final isOverduePending = appointment.isOverduePending();
     final statusColor = isOverduePending
-        ? Colors.redAccent
-        : _statusColor(appointment.status);
+        ? AppColors.error
+        : _statusColor(appointment.status, isDark);
     final nextStatus = appointment.nextStatus;
     final nextLabel = appointment.nextActionLabel;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(
           color: isOverduePending
-              ? Colors.redAccent.withValues(alpha: 0.55)
+              ? AppColors.error.withValues(alpha: 0.6)
               : palette.border,
           width: isOverduePending ? 1.4 : 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow,
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  gradient: AppColors.purpleHeaderGradient,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 4, color: statusColor),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.access_time_rounded,
-                      size: 14,
-                      color: AppColors.primaryOrange,
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkNavy,
+                            borderRadius: AppRadius.tag,
+                          ),
+                          child: Text(
+                            appointment.scheduledTime,
+                            style: AppTheme.displayStyle(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          appointment.formattedDate,
+                          style: TextStyle(
+                            color: palette.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: NaReguaStatusTag(
+                              label: appointment.statusLabel(),
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      appointment.scheduledTime,
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                appointment.formattedDate,
-                style: TextStyle(
-                  color: palette.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      appointment.statusLabel(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
           if (isOverduePending) ...[
             const SizedBox(height: 10),
             Container(
@@ -231,9 +211,9 @@ class AppointmentCard extends StatelessWidget {
                   children: [
                     Text(
                       appointment.clientName,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),
@@ -352,7 +332,7 @@ class AppointmentCard extends StatelessWidget {
                 if (nextStatus != null && nextLabel != null)
                   Expanded(
                     child: SizedBox(
-                      height: 48,
+                      height: 44,
                       child: ElevatedButton(
                         onPressed: isUpdating
                             ? null
@@ -360,8 +340,9 @@ class AppointmentCard extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryOrange,
                           foregroundColor: AppColors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                          minimumSize: const Size(0, 44),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppRadius.control,
                           ),
                         ),
                         child: isUpdating
@@ -422,20 +403,20 @@ class AppointmentCard extends StatelessWidget {
                       appointment.status == BookingStatus.confirmed)
                     const SizedBox(width: 10),
                   SizedBox(
-                    height: 48,
+                    height: 44,
                     child: OutlinedButton(
                       onPressed: isUpdating
                           ? null
                           : () => _confirmCancel(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red.shade400,
+                        foregroundColor: AppColors.error,
                         side: BorderSide(
-                          color: Colors.red.shade400.withValues(alpha: 0.6),
+                          color: AppColors.error.withValues(alpha: 0.5),
                         ),
-                        minimumSize: const Size(0, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppRadius.control,
                         ),
                       ),
                       child: const Text(
@@ -480,6 +461,11 @@ class AppointmentCard extends StatelessWidget {
             ],
           ],
         ],
+      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

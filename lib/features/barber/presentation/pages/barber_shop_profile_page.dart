@@ -3,9 +3,12 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/working_hours_entity.dart';
 import 'package:barber_flow/features/barber/domain/utils/shop_share_helper.dart';
@@ -405,7 +408,7 @@ class BarberShopProfilePage extends StatelessWidget {
   Widget _buildCoverHeader({double height = 160}) {
     final hasImage = profile.imageUrl.trim().isNotEmpty;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: AppRadius.card,
       child: Container(
         height: height,
         color: AppColors.darkNavy,
@@ -444,32 +447,20 @@ class BarberShopProfilePage extends StatelessWidget {
                       profile.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: AppTheme.displayStyle(
                         color: AppColors.white,
                         fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: profile.isCurrentlyOpen()
-                          ? Colors.green.shade600
-                          : Colors.red.shade600,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      profile.isCurrentlyOpen() ? 'Aberta' : 'Fechada',
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  NaReguaStatusTag(
+                    label: profile.isCurrentlyOpen() ? 'Aberta' : 'Fechada',
+                    color: profile.isCurrentlyOpen()
+                        ? AppColors.success
+                        : AppColors.error,
+                    solid: true,
+                    showDot: true,
                   ),
                 ],
               ),
@@ -598,7 +589,7 @@ class BarberShopProfilePage extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -606,12 +597,14 @@ class BarberShopProfilePage extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: AppTheme.displayStyle(
+              fontSize: 16.5,
+              fontWeight: FontWeight.w700,
               color: palette.textPrimary,
             ),
           ),
+          const SizedBox(height: 8),
+          const NaReguaPrecisionRule(),
           const SizedBox(height: 12),
           ...children,
         ],
@@ -640,18 +633,11 @@ class _QuickManageCard extends StatelessWidget {
     return BouncyTap(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
           color: palette.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.control,
           border: Border.all(color: palette.border),
-          boxShadow: [
-            BoxShadow(
-              color: palette.cardShadow,
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -662,23 +648,24 @@ class _QuickManageCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryOrange.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryOrange.withValues(alpha: 0.12),
+                    borderRadius: AppRadius.chip,
                   ),
-                  child: Icon(icon, size: 20, color: palette.brandOrange),
+                  child: Icon(icon, size: 18, color: palette.brandOrange),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
-                  color: palette.textSecondary,
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: palette.textMuted,
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
+              style: AppTheme.displayStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
                 color: palette.textPrimary,
               ),
             ),

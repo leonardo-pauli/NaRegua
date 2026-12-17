@@ -1,4 +1,6 @@
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class ShopStatusCard extends StatelessWidget {
@@ -22,24 +24,17 @@ class ShopStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final statusColor = isOpen ? AppColors.success : Colors.red.shade400;
+    final statusColor = isOpen ? AppColors.success : AppColors.error;
     final defaultSubtitle = isOpen
         ? 'Visível para novos agendamentos'
         : 'Fechada no momento • Ative para abrir fora do horário';
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,16 +42,16 @@ class ShopStatusCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.chip,
                 ),
                 child: Icon(
                   isOpen ? Icons.storefront_rounded : Icons.lock_clock_outlined,
                   color: statusColor,
-                  size: 24,
+                  size: 21,
                 ),
               ),
               const SizedBox(width: 14),
@@ -66,9 +61,9 @@ class ShopStatusCard extends StatelessWidget {
                   children: [
                     Text(
                       isOpen ? 'Barbearia Aberta' : 'Barbearia Fechada',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),

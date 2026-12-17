@@ -66,44 +66,56 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink">
+    <div className="space-y-6">
+      <div className="border-b border-line pb-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+          Relacionamento
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
           Clientes (CRM)
         </h1>
-        <p className="text-xs text-ink-muted">
-          Histórico de visitas, selo VIP automático e anotações internas de cada
-          cliente.
-        </p>
+        <div className="mt-2 flex items-center gap-2.5">
+          <span className="precision-rule" />
+          <p className="text-xs text-ink-muted">
+            Histórico de visitas, selo VIP automático e anotações internas de
+            cada cliente.
+          </p>
+        </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <p className="text-xs text-ink-muted">Total de clientes</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-ink">
+      {/* Unified Architectural KPI Strip */}
+      <div className="grid grid-cols-1 divide-y divide-line rounded-xl border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Total de clientes
+          </p>
+          <p className="mt-1.5 font-display text-2xl font-bold text-ink">
             {clients.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <p className="text-xs text-ink-muted">Clientes VIP (3+ visitas)</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-brand-orange">
+        <div className="p-4 sm:p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Clientes VIP (3+ visitas)
+          </p>
+          <p className="mt-1.5 font-display text-2xl font-bold text-brand-orange">
             {vipCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <p className="text-xs text-ink-muted">Total movimentado</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-emerald-500">
+        <div className="p-4 sm:p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+            Total movimentado
+          </p>
+          <p className="mt-1.5 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
             {formatCurrency(totalRevenue)}
           </p>
         </div>
       </div>
 
       {/* Search + Sort */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3.5">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3">
         <div className="relative min-w-[240px] flex-1">
           <MagnifyingGlass
-            size={16}
+            size={15}
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle"
           />
           <input
@@ -111,11 +123,11 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome, telefone, serviço ou anotação..."
-            className="h-10 w-full rounded-xl border border-line bg-canvas pl-10 pr-3 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
+            className="h-9 w-full rounded-lg border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl bg-canvas p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-canvas p-1">
           {(
             [
               ["recent", "Recentes"],
@@ -128,7 +140,7 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
               type="button"
               onClick={() => setSort(val)}
               className={cn(
-                "rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
+                "rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
                 sort === val
                   ? "bg-brand-orange text-white"
                   : "text-ink-muted hover:text-ink"
@@ -142,7 +154,7 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
 
       {/* Master-Detail Desktop Grid */}
       {clients.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-14 text-center">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-14 text-center">
           <p className="font-display text-base font-bold text-ink">
             Nenhum cliente encontrado
           </p>
@@ -153,8 +165,8 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {/* Left Client List */}
-          <div className="space-y-2.5 xl:col-span-7">
+          {/* Left Client List — Hairline Divided Container */}
+          <div className="overflow-hidden rounded-xl border border-line bg-surface divide-y divide-line xl:col-span-7">
             {clients.map((client) => {
               const active = selectedClient?.key === client.key;
               return (
@@ -163,13 +175,16 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
                   type="button"
                   onClick={() => setSelectedKey(client.key)}
                   className={cn(
-                    "flex w-full items-center gap-3.5 rounded-2xl border p-4 text-left transition-all",
+                    "relative flex w-full items-center gap-3.5 px-5 py-4 text-left transition-colors",
                     active
-                      ? "border-brand-orange bg-brand-orange/5 shadow-sm"
-                      : "border-line bg-surface hover:border-brand-purple/40"
+                      ? "bg-brand-orange/[0.06]"
+                      : "hover:bg-canvas/70"
                   )}
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-purple font-display text-sm font-bold text-white">
+                  {active && (
+                    <span className="absolute inset-y-0 left-0 w-[3px] bg-brand-orange" />
+                  )}
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-purple font-display text-xs font-bold tracking-tight text-white">
                     {client.initials}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -178,8 +193,8 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
                         {client.name}
                       </span>
                       {client.isVip && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-extrabold text-brand-orange">
-                          <Crown size={11} weight="fill" />
+                        <span className="inline-flex items-center gap-1 rounded border border-brand-orange/35 bg-brand-orange/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-orange">
+                          <Crown size={10} weight="fill" />
                           VIP
                         </span>
                       )}
@@ -187,7 +202,9 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
                     <p className="mt-0.5 text-xs text-ink-muted">
                       {client.totalVisits}{" "}
                       {client.totalVisits === 1 ? "visita" : "visitas"} ·{" "}
-                      <strong>{formatCurrency(client.totalSpent)}</strong>
+                      <strong className="font-semibold text-ink">
+                        {formatCurrency(client.totalSpent)}
+                      </strong>
                     </p>
                     <p className="mt-0.5 truncate text-[11px] text-ink-subtle">
                       Último: {client.lastServiceSummary}
@@ -204,88 +221,94 @@ export function ClientsView({ profile, appointments }: ClientsViewProps) {
           {/* Right Detail Panel */}
           {selectedClient && (
             <div className="xl:col-span-5">
-              <div className="rounded-2xl border border-line bg-surface p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-purple font-display text-base font-bold text-white">
-                      {selectedClient.initials}
-                    </span>
-                    <div>
-                      <h2 className="font-display text-lg font-bold text-ink">
-                        {selectedClient.name}
-                      </h2>
-                      <p className="text-xs text-ink-muted">
-                        {selectedClient.phone || "Sem telefone informado"}
-                      </p>
+              <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <div className="h-[3px] w-full bg-brand-purple" />
+                <div className="p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-purple font-display text-sm font-bold text-white">
+                        {selectedClient.initials}
+                      </span>
+                      <div>
+                        <h2 className="font-display text-lg font-bold tracking-tight text-ink">
+                          {selectedClient.name}
+                        </h2>
+                        <p className="text-xs text-ink-muted">
+                          {selectedClient.phone || "Sem telefone informado"}
+                        </p>
+                      </div>
                     </div>
+
+                    {selectedClient.phone && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const url = buildWhatsAppUrl(
+                            selectedClient.phone,
+                            `Olá ${selectedClient.name}! Aqui é da ${profile.name}.`
+                          );
+                          if (url) openExternalUrl(url);
+                        }}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700"
+                      >
+                        <WhatsappLogo size={15} weight="fill" />
+                        WhatsApp
+                      </button>
+                    )}
                   </div>
 
-                  {selectedClient.phone && (
+                  {/* Private Note Editor */}
+                  <div className="mt-5 border-t border-line pt-5">
+                    <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                      Anotação privada do barbeiro
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={noteDraft}
+                      onChange={(e) => setNoteDraft(e.target.value)}
+                      placeholder="Ex.: Prefere degradê navalhado na zero, barba baixa..."
+                      className="mt-2 w-full resize-none rounded-lg border border-line bg-canvas p-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
+                    />
                     <button
                       type="button"
-                      onClick={() => {
-                        const url = buildWhatsAppUrl(
-                          selectedClient.phone,
-                          `Olá ${selectedClient.name}! Aqui é da ${profile.name}.`
-                        );
-                        if (url) openExternalUrl(url);
-                      }}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
+                      disabled={savingNote}
+                      onClick={handleSaveNote}
+                      className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-orange px-4 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
                     >
-                      <WhatsappLogo size={16} weight="fill" />
-                      WhatsApp
+                      <FloppyDisk size={14} weight="bold" />
+                      {savingNote ? "Salvando..." : "Salvar anotação"}
                     </button>
-                  )}
-                </div>
+                  </div>
 
-                {/* Private Note Editor */}
-                <div className="mt-5">
-                  <label className="block text-xs font-bold text-ink">
-                    Anotação privada do barbeiro
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={noteDraft}
-                    onChange={(e) => setNoteDraft(e.target.value)}
-                    placeholder="Ex.: Prefere degradê navalhado na zero, barba baixa..."
-                    className="mt-1.5 w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={savingNote}
-                    onClick={handleSaveNote}
-                    className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-orange px-4 text-xs font-bold text-white hover:bg-brand-orange-hover disabled:opacity-50"
-                  >
-                    <FloppyDisk size={15} weight="bold" />
-                    {savingNote ? "Salvando..." : "Salvar anotação"}
-                  </button>
-                </div>
-
-                {/* Visit History */}
-                <div className="mt-6 border-t border-line pt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-                    Histórico ({selectedClient.appointments.length})
-                  </h3>
-                  <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
-                    {selectedClient.appointments.map((appt) => (
-                      <div
-                        key={appt.id}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2.5 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-bold text-ink">
-                            {appt.servicesSummary}
-                          </p>
-                          <p className="text-[11px] text-ink-muted">
-                            {formatDateBR(appt.scheduledDate)} às{" "}
-                            {appt.scheduledTime} · {STATUS_LABELS[appt.status]}
-                          </p>
+                  {/* Visit History */}
+                  <div className="mt-6 border-t border-line pt-5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="precision-rule" />
+                      <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                        Histórico ({selectedClient.appointments.length})
+                      </h3>
+                    </div>
+                    <div className="mt-3 max-h-72 divide-y divide-line overflow-y-auto pr-1">
+                      {selectedClient.appointments.map((appt) => (
+                        <div
+                          key={appt.id}
+                          className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-ink">
+                              {appt.servicesSummary}
+                            </p>
+                            <p className="text-[11px] text-ink-muted">
+                              {formatDateBR(appt.scheduledDate)} às{" "}
+                              {appt.scheduledTime} · {STATUS_LABELS[appt.status]}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-display font-bold text-brand-orange">
+                            {formatCurrency(appt.totalPrice)}
+                          </span>
                         </div>
-                        <span className="shrink-0 font-bold text-brand-orange">
-                          {formatCurrency(appt.totalPrice)}
-                        </span>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

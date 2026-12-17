@@ -1,9 +1,9 @@
+import 'package:barber_flow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:barber_flow/core/theme/app_colors.dart';
 
-/// Campo de texto reutilizável com label, ícone de prefixo,
-/// validação e toggle de visibilidade para senhas.
+/// Campo de formulário editorial do Na Régua: micro-label nítido acima do campo,
+/// borda fina e destaque em laranja queimado ao receber foco.
 class CustomTextField extends StatefulWidget {
   final String label;
   final String? hintText;
@@ -43,14 +43,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.label,
+          widget.label.toUpperCase(),
           style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: palette.textPrimary,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.7,
+            color: palette.textSecondary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 7),
         TextFormField(
           controller: widget.controller,
           obscureText: widget.isPassword && _obscureText,
@@ -71,7 +72,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                   )
                 : null,
             prefixIconConstraints: widget.prefixIcon != null
-                ? const BoxConstraints(minWidth: 48, minHeight: 48)
+                ? const BoxConstraints(minWidth: 44, minHeight: 44)
                 : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
@@ -80,7 +81,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
                       color: palette.textSecondary,
-                      size: 22,
+                      size: 20,
                     ),
                     onPressed: () =>
                         setState(() => _obscureText = !_obscureText),

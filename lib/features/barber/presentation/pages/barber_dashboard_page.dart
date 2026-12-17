@@ -3,8 +3,11 @@ import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart'
 import 'package:barber_flow/core/presentation/widgets/app_animations.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
@@ -121,11 +124,11 @@ class BarberDashboardPage extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 currentProfile.name,
-                                style: TextStyle(
+                                style: AppTheme.displayStyle(
                                   fontSize: 28,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: palette.textPrimary,
-                                  letterSpacing: -0.5,
+                                  letterSpacing: -0.6,
                                 ),
                               ),
                             ],
@@ -256,31 +259,38 @@ class BarberDashboardPage extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Container(
                   padding: EdgeInsets.fromLTRB(
-                    24,
-                    MediaQuery.of(context).padding.top + 20,
-                    24,
-                    28,
+                    20,
+                    MediaQuery.of(context).padding.top + 18,
+                    16,
+                    22,
                   ),
                   decoration: const BoxDecoration(
-                    gradient: AppColors.purpleHeaderGradient,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(28),
-                      bottomRight: Radius.circular(28),
+                    color: AppColors.darkNavy,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: AppColors.primaryOrange,
+                        width: 2.5,
+                      ),
                     ),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryOrange.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(14),
+                          color: Colors.white.withValues(alpha: 0.08),
+                          borderRadius: AppRadius.control,
+                          border: Border.all(
+                            color: AppColors.primaryOrange.withValues(
+                              alpha: 0.5,
+                            ),
+                          ),
                         ),
                         child: Center(
                           child: AppIcons.scissorsComb(
-                            size: 24,
-                            color: AppColors.primaryOrange,
+                            size: 20,
+                            color: AppColors.orangeLight,
                           ),
                         ),
                       ),
@@ -290,11 +300,12 @@ class BarberDashboardPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Painel do Barbeiro',
+                              'PAINEL DO BARBEIRO',
                               style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                                color: AppColors.orangeLight,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -302,10 +313,10 @@ class BarberDashboardPage extends StatelessWidget {
                               currentProfile.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: AppTheme.displayStyle(
                                 color: AppColors.white,
                                 fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -522,87 +533,90 @@ class BarberDashboardPage extends StatelessWidget {
                 appointments: agendaState.allAppointments,
               ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Resumo de hoje',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: palette.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Pendentes',
-                    count: agendaState.pendingTodayCount,
-                    color: Colors.orange.shade600,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Confirmados',
-                    count: agendaState.confirmedTodayCount,
-                    color: Colors.blue.shade500,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 24),
+            const NaReguaSectionHeader(
+              eyebrow: 'Operação diária',
+              title: 'Resumo de hoje',
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Em atendimento',
-                    count: agendaState.inProgressTodayCount,
-                    color: Colors.purple.shade400,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _MetricTile(
-                    label: 'Concluídos',
-                    count: agendaState.completedTodayCount,
-                    color: AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Próximos clientes de hoje',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: palette.textPrimary,
+            const NaReguaPrecisionRule(),
+            const SizedBox(height: 14),
+            Container(
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: AppRadius.card,
+                border: Border.all(color: palette.border),
+              ),
+              child: Column(
+                children: [
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: NaReguaMetricCell(
+                              label: 'Pendentes',
+                              value: '${agendaState.pendingTodayCount}',
+                              valueColor: AppColors.primaryOrange,
+                            ),
+                          ),
+                        ),
+                        VerticalDivider(width: 1, color: palette.divider),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: NaReguaMetricCell(
+                              label: 'Confirmados',
+                              value: '${agendaState.confirmedTodayCount}',
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                TextButton(
-                  onPressed: () {
-                    context.read<NavigationCubit>().updateIndex(1);
-                  },
-                  child: Text(
-                    'Ver agenda',
-                    style: TextStyle(
-                      color: palette.brandOrange,
-                      fontWeight: FontWeight.bold,
+                  Divider(height: 1, color: palette.divider),
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: NaReguaMetricCell(
+                              label: 'Em atendimento',
+                              value: '${agendaState.inProgressTodayCount}',
+                            ),
+                          ),
+                        ),
+                        VerticalDivider(width: 1, color: palette.divider),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: NaReguaMetricCell(
+                              label: 'Concluídos',
+                              value: '${agendaState.completedTodayCount}',
+                              valueColor: AppColors.success,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 24),
+            NaReguaSectionHeader(
+              eyebrow: 'Fila do dia',
+              title: 'Próximos clientes de hoje',
+              actionLabel: 'Ver agenda',
+              onActionTap: () {
+                context.read<NavigationCubit>().updateIndex(1);
+              },
+            ),
+            const SizedBox(height: 10),
+            const NaReguaPrecisionRule(),
+            const SizedBox(height: 12),
             if (nextToday.isEmpty)
               Container(
                 width: double.infinity,
@@ -692,64 +706,73 @@ class BarberDashboardPage extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          gradient: AppColors.purpleHeaderGradient,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.darkNavy.withValues(alpha: 0.25),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          color: AppColors.darkNavy,
+          borderRadius: AppRadius.card,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
         ),
-        padding: const EdgeInsets.all(18),
-        child: Row(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.primaryOrange.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                Icons.bar_chart_rounded,
-                color: AppColors.primaryOrange,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Container(height: 3, color: AppColors.primaryOrange),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
                 children: [
-                  const Text(
-                    'Faturamento de hoje',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    FinancialSummaryEntity.formatCurrency(
-                      todayFinance.completedRevenue,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'FATURAMENTO DE HOJE',
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          FinancialSummaryEntity.formatCurrency(
+                            todayFinance.completedRevenue,
+                          ),
+                          style: AppTheme.displayStyle(
+                            color: AppColors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Previsto: ${FinancialSummaryEntity.formatCurrency(todayFinance.projectedRevenue)}',
+                          style: const TextStyle(
+                            color: AppColors.orangeLight,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                    style: const TextStyle(
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: AppRadius.control,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_rounded,
                       color: AppColors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'Previsto: ${FinancialSummaryEntity.formatCurrency(todayFinance.projectedRevenue)}',
-                    style: const TextStyle(
-                      color: AppColors.orangeLight,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      size: 18,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.white),
           ],
         ),
       ),
@@ -797,67 +820,6 @@ class _SummaryInfoCard extends StatelessWidget {
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: palette.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  final String label;
-  final int count;
-  final Color color;
-
-  const _MetricTile({
-    required this.label,
-    required this.count,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Center(
-              child: Text(
-                '$count',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 12.5,
-              ),
             ),
           ),
         ],
@@ -959,43 +921,25 @@ class _NextInChairCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: AppColors.orangeAccentGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primaryOrange.withValues(alpha: 0.28),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+        decoration: const BoxDecoration(
+          color: AppColors.primaryOrange,
+          borderRadius: AppRadius.card,
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(14),
+              decoration: const BoxDecoration(
+                color: AppColors.darkNavy,
+                borderRadius: AppRadius.chip,
               ),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    appointment.scheduledTime,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+              child: Text(
+                appointment.scheduledTime,
+                style: AppTheme.displayStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(width: 14),
@@ -1003,34 +947,24 @@ class _NextInChairCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text(
-                      'PRÓXIMO DA CADEIRA',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
+                  const Text(
+                    'PRÓXIMO DA CADEIRA',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 3),
                   Text(
                     appointment.clientName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: AppTheme.displayStyle(
                       color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1049,9 +983,9 @@ class _NextInChairCard extends StatelessWidget {
               ),
             ),
             const Icon(
-              Icons.chevron_right_rounded,
+              Icons.arrow_forward_rounded,
               color: Colors.white,
-              size: 24,
+              size: 20,
             ),
           ],
         ),
@@ -1095,10 +1029,10 @@ class _WeeklyRevenueBarChart extends StatelessWidget {
     final weekSum = totals.fold<double>(0, (s, v) => s + v);
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -1109,19 +1043,18 @@ class _WeeklyRevenueBarChart extends StatelessWidget {
             children: [
               Text(
                 'Últimos 7 dias',
-                style: TextStyle(
-                  fontSize: 14.5,
+                style: AppTheme.displayStyle(
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   color: palette.textPrimary,
                 ),
               ),
               Text(
                 'R\$ ${weekSum.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                style: AppTheme.displayStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                   color: palette.brandOrange,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -1145,13 +1078,15 @@ class _WeeklyRevenueBarChart extends StatelessWidget {
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 360),
                         curve: Curves.easeOutCubic,
-                        width: 22,
+                        width: 20,
                         height: barHeight,
                         decoration: BoxDecoration(
-                          gradient: isToday
-                              ? AppColors.orangeAccentGradient
-                              : AppColors.purpleHeaderGradient,
-                          borderRadius: BorderRadius.circular(7),
+                          color: isToday
+                              ? AppColors.primaryOrange
+                              : (context.isDarkMode
+                                  ? AppColors.navyLight
+                                  : AppColors.darkNavy),
+                          borderRadius: AppRadius.tag,
                         ),
                       ),
                       const SizedBox(height: 8),

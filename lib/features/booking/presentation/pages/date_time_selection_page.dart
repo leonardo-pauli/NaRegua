@@ -8,8 +8,11 @@ import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart'
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/repositories/appointment_repository.dart';
 import 'package:barber_flow/features/barber/domain/usecases/reschedule_appointment.dart';
@@ -247,10 +250,10 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
               widget.isRescheduling
                   ? 'Remarcar Horário'
                   : 'Escolha Data e Hora',
-              style: TextStyle(
+              style: AppTheme.displayStyle(
                 color: palette.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (!widget.isRescheduling)
@@ -283,17 +286,19 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                   children: [
                     Text(
                       'Data',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
+                    const NaReguaPrecisionRule(),
+                    const SizedBox(height: 14),
                     Container(
                       decoration: BoxDecoration(
                         color: palette.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.card,
                         border: Border.all(color: palette.border),
                       ),
                       child: CalendarDatePicker(
@@ -315,12 +320,14 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                     const SizedBox(height: 32),
                     Text(
                       'Horários Disponíveis',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    const NaReguaPrecisionRule(),
                     const SizedBox(height: 16),
                     if (!hasAnyAvailable)
                       Padding(
@@ -367,7 +374,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                                 : isSelected
                                 ? AppColors.primaryOrange
                                 : palette.surface,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.chip,
                             border: Border.all(
                               color: isUnavailable
                                   ? palette.border.withValues(alpha: 0.6)
@@ -375,16 +382,6 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                                   ? AppColors.primaryOrange
                                   : palette.border,
                             ),
-                            boxShadow: [
-                              if (isSelected)
-                                BoxShadow(
-                                  color: AppColors.primaryOrange.withValues(
-                                    alpha: 0.28,
-                                  ),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                            ],
                           ),
                           child: Material(
                             color: Colors.transparent,
@@ -397,7 +394,7 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                                         _selectedTime = time;
                                       });
                                     },
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.chip,
                               child: Container(
                                 width: 80,
                                 padding: const EdgeInsets.symmetric(
@@ -440,14 +437,14 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
             ),
             child: SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 52,
               child: ElevatedButton(
                 onPressed: effectiveSelectedTime == null ? null : _onNext,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryOrange,
                   disabledBackgroundColor: palette.border,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.control,
                   ),
                 ),
                 child: Text(
@@ -455,8 +452,8 @@ class _DateTimeSelectionPageState extends State<DateTimeSelectionPage> {
                       ? 'Confirmar Novo Horário'
                       : 'Continuar',
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),

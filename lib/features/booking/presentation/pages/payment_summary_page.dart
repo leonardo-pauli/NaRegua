@@ -4,9 +4,12 @@ import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
@@ -285,10 +288,10 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
           children: [
             Text(
               'Resumo do Agendamento',
-              style: TextStyle(
+              style: AppTheme.displayStyle(
                 color: palette.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             Text(
@@ -317,10 +320,10 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     _buildSectionTitle(palette, 'Detalhes do Agendamento'),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: palette.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.card,
                         border: Border.all(color: palette.border),
                       ),
                       child: Column(
@@ -409,12 +412,12 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: palette.brandPurple.withValues(alpha: 0.1),
+                        color: palette.surface,
                         border: Border.all(
                           color: palette.brandOrange,
                           width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.control,
                       ),
                       child: Row(
                         children: [
@@ -498,20 +501,20 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
               ),
               child: SizedBox(
                 width: double.infinity,
-                height: 56,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: _onConfirm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryOrange,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.control,
                     ),
                   ),
                   child: Text(
                     'Confirmar R\$ ${total.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
@@ -525,13 +528,20 @@ class _PaymentSummaryPageState extends State<PaymentSummaryPage> {
   }
 
   Widget _buildSectionTitle(AppPalette palette, String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: palette.textPrimary,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTheme.displayStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: palette.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const NaReguaPrecisionRule(),
+      ],
     );
   }
 

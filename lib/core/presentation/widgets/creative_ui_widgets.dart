@@ -1,10 +1,9 @@
-import 'dart:ui';
-
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
-/// Signature "Na Régua" progress bar with subtle ruler tick marks and animated
-/// orange gradient fill across booking steps.
+/// Barra de progresso assinada "Na Régua": traço reto de precisão com marcações
+/// milimétricas e preenchimento sólido em laranja queimado.
 class RulerProgressBar extends StatelessWidget {
   final int currentStep;
   final int totalSteps;
@@ -22,51 +21,40 @@ class RulerProgressBar extends StatelessWidget {
     final progress = (currentStep / safeTotal).clamp(0.0, 1.0);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 6, 24, 10),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: SizedBox(
-              height: 8,
-              width: double.infinity,
-              child: Stack(
-                children: [
-                  Container(color: palette.surfaceElevated),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: progress),
-                    duration: const Duration(milliseconds: 340),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) {
-                      return FractionallySizedBox(
-                        widthFactor: value,
-                        heightFactor: 1,
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            gradient: AppColors.orangeAccentGradient,
-                            borderRadius: BorderRadius.horizontal(
-                              right: Radius.circular(999),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _RulerTicksPainter(
-                        tickColor: context.isDarkMode
-                            ? Colors.white.withValues(alpha: 0.22)
-                            : AppColors.darkNavy.withValues(alpha: 0.16),
-                      ),
-                    ),
-                  ),
-                ],
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: SizedBox(
+          height: 6,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Container(color: palette.surfaceElevated),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) {
+                  return FractionallySizedBox(
+                    widthFactor: value,
+                    heightFactor: 1,
+                    alignment: Alignment.centerLeft,
+                    child: Container(color: palette.brandOrange),
+                  );
+                },
               ),
-            ),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _RulerTicksPainter(
+                    tickColor: context.isDarkMode
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : AppColors.darkNavy.withValues(alpha: 0.16),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -88,7 +76,7 @@ class _RulerTicksPainter extends CustomPainter {
     for (int i = 1; i < tickCount; i++) {
       final x = i * step;
       final isMajor = i % 4 == 0;
-      final tickHeight = isMajor ? size.height * 0.72 : size.height * 0.42;
+      final tickHeight = isMajor ? size.height * 0.78 : size.height * 0.44;
       canvas.drawLine(
         Offset(x, size.height - tickHeight),
         Offset(x, size.height),
@@ -103,7 +91,7 @@ class _RulerTicksPainter extends CustomPainter {
   }
 }
 
-/// Ticket-style perforated divider with semicircular side notches.
+/// Divisor pontilhado estilo comprovante físico de barbearia.
 class TicketDivider extends StatelessWidget {
   final Color notchColor;
   final Color dashColor;
@@ -113,7 +101,7 @@ class TicketDivider extends StatelessWidget {
     super.key,
     required this.notchColor,
     required this.dashColor,
-    this.notchRadius = 9,
+    this.notchRadius = 8,
   });
 
   @override
@@ -126,7 +114,7 @@ class TicketDivider extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: notchRadius + 4),
             child: CustomPaint(
-              size: const Size(double.infinity, 1.5),
+              size: const Size(double.infinity, 1.2),
               painter: _DashedLinePainter(color: dashColor),
             ),
           ),
@@ -167,10 +155,10 @@ class _DashedLinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.3
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.square;
 
-    const dashWidth = 6.0;
+    const dashWidth = 5.0;
     const dashSpace = 5.0;
     double x = 0;
     final y = size.height / 2;
@@ -190,9 +178,7 @@ class _DashedLinePainter extends CustomPainter {
   }
 }
 
-/// Compact "Aberto" / "Fechado" status badge with a gentle live pulsing green
-/// indicator when open (automatically static in widget tests so pumpAndSettle
-/// never stalls).
+/// Selo de status "Aberto" / "Fechado" com geometria arquitetônica nítida.
 class PulsingOpenBadge extends StatefulWidget {
   final bool isOpen;
   final bool solid;
@@ -238,7 +224,7 @@ class _PulsingOpenBadgeState extends State<PulsingOpenBadge>
     if (_shouldAnimate) {
       _controller ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1400),
+        duration: const Duration(milliseconds: 1600),
       )..repeat(reverse: true);
     } else {
       _controller?.stop();
@@ -254,42 +240,49 @@ class _PulsingOpenBadgeState extends State<PulsingOpenBadge>
   @override
   Widget build(BuildContext context) {
     final isOpen = widget.isOpen;
-    const green = Color(0xFF10B981);
+    const green = AppColors.success;
     final label = isOpen
         ? (widget.openLabel ?? 'Aberto')
         : (widget.closedLabel ?? 'Fechado');
 
     final bgColor = widget.solid
-        ? (isOpen ? green : Colors.red.shade600)
+        ? (isOpen ? green : AppColors.deepPlum)
         : (isOpen
-              ? green.withValues(alpha: 0.14)
-              : Colors.red.withValues(alpha: 0.13));
+              ? green.withValues(alpha: 0.12)
+              : AppColors.error.withValues(alpha: 0.11));
 
     final fgColor = widget.solid
-        ? Colors.white
-        : (isOpen ? green : Colors.redAccent);
+        ? AppColors.white
+        : (isOpen ? green : AppColors.error);
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: widget.solid ? 11 : 8,
-        vertical: widget.solid ? 5 : 3,
+        horizontal: widget.solid ? 9 : 7,
+        vertical: widget.solid ? 4 : 3,
       ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(widget.solid ? 999 : 8),
+        borderRadius: AppRadius.tag,
+        border: widget.solid
+            ? null
+            : Border.all(
+                color: fgColor.withValues(alpha: 0.25),
+                width: 1,
+              ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (isOpen) ...[
-            _buildPulseDot(widget.solid ? Colors.white : green),
+            _buildPulseDot(widget.solid ? AppColors.white : green),
             const SizedBox(width: 5),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: widget.solid ? 12 : 11,
+              fontSize: widget.solid ? 11 : 10.5,
               fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
               color: fgColor,
             ),
           ),
@@ -302,8 +295,8 @@ class _PulsingOpenBadgeState extends State<PulsingOpenBadge>
     final controller = _controller;
     if (controller == null || !_shouldAnimate) {
       return Container(
-        width: 7,
-        height: 7,
+        width: 6,
+        height: 6,
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       );
     }
@@ -311,26 +304,12 @@ class _PulsingOpenBadgeState extends State<PulsingOpenBadge>
       animation: controller,
       builder: (context, _) {
         final v = controller.value;
-        return SizedBox(
-          width: 10,
-          height: 10,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 6 + (v * 4),
-                height: 6 + (v * 4),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.35 * (1.0 - v * 0.6)),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            ],
+        return Opacity(
+          opacity: 0.55 + (0.45 * v),
+          child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
         );
       },
@@ -338,7 +317,8 @@ class _PulsingOpenBadgeState extends State<PulsingOpenBadge>
   }
 }
 
-/// Frosted glass pill badge meant to sit cleanly over barbershop cover photos.
+/// Etiqueta sólida de alto contraste sobre fotografias de barbearia
+/// (substitui o glassmorphism genérico por sinalização urbana sólida).
 class GlassBadge extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -346,33 +326,27 @@ class GlassBadge extends StatelessWidget {
   const GlassBadge({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    this.padding = const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
   });
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: AppColors.darkNavy.withValues(alpha: 0.62),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.22),
-              width: 1,
-            ),
-          ),
-          child: child,
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.deepPlum.withValues(alpha: 0.90),
+        borderRadius: AppRadius.tag,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
+          width: 1,
         ),
       ),
+      child: child,
     );
   }
 }
 
-/// Layered concentric medallion for empty states.
+/// Emblema geométrico discreto para estados vazios (sem círculos excessivos).
 class LayeredEmptyMedallion extends StatelessWidget {
   final IconData icon;
   final Color? accentColor;
@@ -382,7 +356,7 @@ class LayeredEmptyMedallion extends StatelessWidget {
     super.key,
     required this.icon,
     this.accentColor,
-    this.size = 84,
+    this.size = 64,
   });
 
   @override
@@ -390,69 +364,25 @@ class LayeredEmptyMedallion extends StatelessWidget {
     final palette = context.palette;
     final accent = accentColor ?? palette.brandOrange;
 
-    return SizedBox(
+    return Container(
       width: size,
       height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: palette.brandPurple.withValues(
-                alpha: context.isDarkMode ? 0.14 : 0.08,
-              ),
-            ),
-          ),
-          Container(
-            width: size * 0.74,
-            height: size * 0.74,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent.withValues(alpha: context.isDarkMode ? 0.18 : 0.13),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.28),
-                width: 1.5,
-              ),
-            ),
-          ),
-          Icon(icon, size: size * 0.38, color: accent),
-        ],
+      decoration: BoxDecoration(
+        color: palette.surfaceElevated,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: palette.border),
       ),
+      child: Icon(icon, size: size * 0.42, color: accent),
     );
   }
 }
 
-/// Subtle ambient radial glow at the top of Dark Mode screens for depth.
+/// Mantido como no-op compatível: elimina brilhos radiais decorativos de IA.
 class DarkAmbientGlow extends StatelessWidget {
   final double height;
 
   const DarkAmbientGlow({super.key, this.height = 220});
 
   @override
-  Widget build(BuildContext context) {
-    if (!context.isDarkMode) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0.65, -0.85),
-              radius: 1.15,
-              colors: [
-                AppColors.purpleVivid.withValues(alpha: 0.22),
-                AppColors.primaryOrange.withValues(alpha: 0.08),
-                Colors.transparent,
-              ],
-              stops: const [0.0, 0.48, 1.0],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

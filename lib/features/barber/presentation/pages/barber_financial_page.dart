@@ -1,6 +1,9 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/financial_summary_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/shop_team_member_entity.dart';
@@ -555,59 +558,72 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
 
   Widget _buildHeroRevenueCard(FinancialSummaryEntity summary) {
     return Container(
-      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: AppColors.purpleHeaderGradient,
-        borderRadius: BorderRadius.circular(22),
+        color: AppColors.darkNavy,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Faturamento Realizado (${summary.period.label})',
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            FinancialSummaryEntity.formatCurrency(summary.completedRevenue),
-            style: const TextStyle(
-              color: AppColors.white,
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _HeroSubMetric(
-                  label: 'Previsto (ativos)',
-                  value: FinancialSummaryEntity.formatCurrency(
-                    summary.projectedRevenue,
+          Container(height: 3, color: AppColors.primaryOrange),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'FATURAMENTO REALIZADO (${summary.period.label.toUpperCase()})',
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
                   ),
-                  valueColor: AppColors.orangeLight,
                 ),
-              ),
-              Container(
-                width: 1,
-                height: 32,
-                color: Colors.white24,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _HeroSubMetric(
-                  label: 'Ticket Médio',
-                  value: FinancialSummaryEntity.formatCurrency(
-                    summary.averageTicket,
+                const SizedBox(height: 6),
+                Text(
+                  FinancialSummaryEntity.formatCurrency(
+                    summary.completedRevenue,
                   ),
-                  valueColor: AppColors.white,
+                  style: AppTheme.displayStyle(
+                    color: AppColors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _HeroSubMetric(
+                        label: 'Previsto (ativos)',
+                        value: FinancialSummaryEntity.formatCurrency(
+                          summary.projectedRevenue,
+                        ),
+                        valueColor: AppColors.orangeLight,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 32,
+                      color: Colors.white24,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _HeroSubMetric(
+                        label: 'Ticket Médio',
+                        value: FinancialSummaryEntity.formatCurrency(
+                          summary.averageTicket,
+                        ),
+                        valueColor: AppColors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -615,32 +631,42 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
   }
 
   Widget _buildKpiRow(AppPalette palette, FinancialSummaryEntity summary) {
-    return Row(
-      children: [
-        Expanded(
-          child: _SmallKpiCard(
-            label: 'Concluídos',
-            value: '${summary.completedCount}',
-            color: AppColors.success,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: palette.border),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: NaReguaMetricCell(
+                label: 'Concluídos',
+                value: '${summary.completedCount}',
+                valueColor: AppColors.success,
+              ),
+            ),
+            VerticalDivider(width: 20, color: palette.divider),
+            Expanded(
+              child: NaReguaMetricCell(
+                label: 'Cancelados',
+                value: '${summary.cancelledCount}',
+                valueColor: AppColors.error,
+              ),
+            ),
+            VerticalDivider(width: 20, color: palette.divider),
+            Expanded(
+              child: NaReguaMetricCell(
+                label: 'Conclusão',
+                value: '${summary.completionRate.toStringAsFixed(0)}%',
+                valueColor: palette.brandOrange,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _SmallKpiCard(
-            label: 'Cancelados',
-            value: '${summary.cancelledCount}',
-            color: Colors.red.shade400,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _SmallKpiCard(
-            label: 'Conclusão',
-            value: '${summary.completionRate.toStringAsFixed(0)}%',
-            color: palette.brandPurple,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -699,13 +725,10 @@ class _BarberFinancialPageState extends State<BarberFinancialPage> {
                         width: 20,
                         height: barHeight,
                         decoration: BoxDecoration(
-                          gradient: point.amount > 0
-                              ? AppColors.orangeAccentGradient
-                              : null,
                           color: point.amount > 0
-                              ? null
+                              ? AppColors.primaryOrange
                               : palette.surfaceElevated,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: AppRadius.tag,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -788,52 +811,6 @@ class _HeroSubMetric extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SmallKpiCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _SmallKpiCard({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: palette.textSecondary),
-          ),
-        ],
-      ),
     );
   }
 }

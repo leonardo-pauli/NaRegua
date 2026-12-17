@@ -3,6 +3,8 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/presentation/widgets/shop_cover_placeholder.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/pages/barber_detail_page.dart';
 import 'package:flutter/material.dart';
@@ -84,7 +86,7 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                     Stack(
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.card,
                           child: Hero(tag: heroTag, child: cover),
                         ),
                         Positioned(
@@ -96,15 +98,15 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                               children: [
                                 const Icon(
                                   Icons.star_rounded,
-                                  color: Colors.amber,
-                                  size: 14,
+                                  color: AppColors.orangeLight,
+                                  size: 13,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   shop.rating.toStringAsFixed(1),
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11.5,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -126,13 +128,13 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
-                              vertical: 12,
+                              vertical: 11,
                             ),
                             decoration: const BoxDecoration(
-                              gradient: AppColors.orangeAccentGradient,
+                              color: AppColors.primaryOrange,
                               borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                bottomRight: Radius.circular(16),
+                                topLeft: Radius.circular(AppRadius.sm),
+                                bottomRight: Radius.circular(AppRadius.lg),
                               ),
                             ),
                             child: const Row(
@@ -141,14 +143,15 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                                   'Agendar',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                SizedBox(width: 8),
+                                SizedBox(width: 6),
                                 Icon(
-                                  Icons.calendar_month,
+                                  Icons.arrow_forward_rounded,
                                   color: Colors.white,
-                                  size: 16,
+                                  size: 15,
                                 ),
                               ],
                             ),
@@ -156,16 +159,16 @@ class _ExploreFeaturedCarouselState extends State<ExploreFeaturedCarousel> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     Text(
                       shop.subtitle.trim().isNotEmpty
                           ? '${shop.name} - ${shop.subtitle}'
                           : shop.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                     ),

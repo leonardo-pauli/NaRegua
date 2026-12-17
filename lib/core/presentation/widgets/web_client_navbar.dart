@@ -5,6 +5,8 @@ import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -34,13 +36,6 @@ class WebClientNavbar extends StatelessWidget implements PreferredSizeWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border(bottom: BorderSide(color: palette.border)),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Center(
         child: ConstrainedBox(
@@ -60,27 +55,27 @@ class WebClientNavbar extends StatelessWidget implements PreferredSizeWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.purpleHeaderGradient,
-                            borderRadius: BorderRadius.circular(11),
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: AppColors.darkNavy,
+                            borderRadius: AppRadius.chip,
                           ),
                           child: Center(
                             child: AppIcons.scissorsComb(
-                              size: 20,
-                              color: AppColors.primaryOrange,
+                              size: 18,
+                              color: AppColors.orangeLight,
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'Na Régua',
-                          style: TextStyle(
+                          style: AppTheme.displayStyle(
                             fontSize: 20,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: palette.textPrimary,
-                            letterSpacing: -0.4,
+                            letterSpacing: -0.5,
                           ),
                         ),
                       ],
@@ -345,11 +340,11 @@ class _NavLinkState extends State<_NavLink> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             color: widget.isActive
-                ? palette.brandOrange.withValues(alpha: 0.14)
+                ? palette.brandOrange.withValues(alpha: 0.12)
                 : _hovered
                 ? palette.surfaceElevated
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.chip,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

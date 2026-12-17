@@ -1,6 +1,8 @@
 import 'package:barber_flow/core/platform/platform_capabilities.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/profile/presentation/widgets/profile_header_section.dart';
 import 'package:flutter/material.dart';
 
@@ -99,22 +101,17 @@ class WebSplitAuthScaffold extends StatelessWidget {
           Expanded(
             flex: 5,
             child: Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.purpleHeaderGradient,
-              ),
+              color: AppColors.darkNavy,
               child: Stack(
                 children: [
                   const Positioned.fill(child: BarberPatternOverlay()),
                   Positioned(
-                    top: -80,
-                    right: -80,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
                     child: Container(
-                      width: 280,
-                      height: 280,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primaryOrange.withValues(alpha: 0.14),
-                      ),
+                      width: 3,
+                      color: AppColors.primaryOrange,
                     ),
                   ),
                   Padding(
@@ -169,40 +166,35 @@ class WebSplitAuthScaffold extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryOrange.withValues(
-                              alpha: 0.18,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 18,
+                              height: 2,
+                              color: AppColors.primaryOrange,
                             ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.primaryOrange.withValues(
-                                alpha: 0.4,
+                            const SizedBox(width: 10),
+                            const Text(
+                              'AGENDAMENTO DIRETO · PAGAMENTO NO LOCAL',
+                              style: TextStyle(
+                                color: AppColors.orangeLight,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
                               ),
                             ),
-                          ),
-                          child: const Text(
-                            'Agendamento direto • Pagamento no local',
-                            style: TextStyle(
-                              color: Color(0xFFFFC085),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 18),
                         Text(
                           headline,
-                          style: const TextStyle(
+                          style: AppTheme.displayStyle(
                             color: Colors.white,
                             fontSize: 38,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                            letterSpacing: -0.6,
+                            fontWeight: FontWeight.w700,
+                            height: 1.12,
+                            letterSpacing: -0.8,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -221,18 +213,18 @@ class WebSplitAuthScaffold extends StatelessWidget {
                             child: Row(
                               children: [
                                 Container(
-                                  width: 26,
-                                  height: 26,
+                                  width: 22,
+                                  height: 22,
                                   decoration: BoxDecoration(
                                     color: AppColors.primaryOrange.withValues(
-                                      alpha: 0.22,
+                                      alpha: 0.2,
                                     ),
-                                    shape: BoxShape.circle,
+                                    borderRadius: AppRadius.tag,
                                   ),
                                   child: const Icon(
                                     Icons.check_rounded,
-                                    color: AppColors.primaryOrange,
-                                    size: 16,
+                                    color: AppColors.orangeLight,
+                                    size: 14,
                                   ),
                                 ),
                                 const SizedBox(width: 12),

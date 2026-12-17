@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CheckCircle, Receipt, UsersThree } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react";
 import {
   Bar,
   BarChart,
@@ -44,19 +44,24 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
   return (
     <div className="space-y-6">
       {/* Header + Period Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+            Caixa & Comissões
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Painel Financeiro
           </h1>
-          <p className="text-xs text-ink-muted">
-            Receita realizada, previsto em agenda, ticket médio e repasses de
-            comissão.
-          </p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="precision-rule" />
+            <p className="text-xs text-ink-muted">
+              Receita realizada, previsto em agenda, ticket médio e repasses.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-line bg-surface p-1">
             {(["today", "week", "month", "all"] as FinancialPeriod[]).map(
               (p) => (
                 <button
@@ -64,7 +69,7 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
                   type="button"
                   onClick={() => setPeriod(p)}
                   className={cn(
-                    "rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors",
+                    "rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
                     period === p
                       ? "bg-brand-orange text-white"
                       : "text-ink-muted hover:text-ink"
@@ -80,7 +85,7 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
             <select
               value={profFilter ?? ""}
               onChange={(e) => setProfFilter(e.target.value || null)}
-              className="h-10 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-orange focus:outline-none"
+              className="h-9 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink focus:border-brand-orange focus:outline-none"
             >
               <option value="">Todos os profissionais</option>
               {teamNames.map((name) => (
@@ -97,63 +102,81 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left 7 cols */}
         <div className="space-y-6 xl:col-span-7">
-          {/* Hero Revenue Card */}
-          <div className="rounded-2xl bg-gradient-to-br from-brand-purple to-brand-purple-deep p-6 text-white shadow-lg">
-            <p className="text-xs font-medium text-white/70">
-              Faturamento Realizado ({FINANCIAL_PERIOD_LABELS[period]})
-            </p>
-            <p className="mt-1.5 font-display text-4xl font-extrabold">
-              {formatCurrency(summary.completedRevenue)}
-            </p>
-            <div className="mt-6 grid grid-cols-3 gap-4 border-t border-white/15 pt-4">
-              <div>
-                <p className="text-[11px] text-white/60">Previsto (ativos)</p>
-                <p className="mt-0.5 font-display text-base font-bold text-brand-orange">
-                  {formatCurrency(summary.projectedRevenue)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] text-white/60">Ticket Médio</p>
-                <p className="mt-0.5 font-display text-base font-bold">
-                  {formatCurrency(summary.averageTicket)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] text-white/60">Taxa de conclusão</p>
-                <p className="mt-0.5 font-display text-base font-bold text-emerald-300">
-                  {summary.completionRate.toFixed(0)}%
-                </p>
+          {/* Hero Revenue Card — Solid Deep Plum + 3px Burnt Orange Precision Bar */}
+          <div className="overflow-hidden rounded-xl bg-brand-purple text-white">
+            <div className="h-[3px] w-full bg-brand-orange" />
+            <div className="p-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">
+                Faturamento Realizado · {FINANCIAL_PERIOD_LABELS[period]}
+              </p>
+              <p className="mt-2 font-display text-4xl font-bold tracking-tight">
+                {formatCurrency(summary.completedRevenue)}
+              </p>
+              <div className="mt-6 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4">
+                <div className="pr-3">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/60">
+                    Previsto
+                  </p>
+                  <p className="mt-1 font-display text-base font-bold text-brand-orange-light">
+                    {formatCurrency(summary.projectedRevenue)}
+                  </p>
+                </div>
+                <div className="px-4">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/60">
+                    Ticket Médio
+                  </p>
+                  <p className="mt-1 font-display text-base font-bold">
+                    {formatCurrency(summary.averageTicket)}
+                  </p>
+                </div>
+                <div className="pl-4">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/60">
+                    Conclusão
+                  </p>
+                  <p className="mt-1 font-display text-base font-bold text-emerald-300">
+                    {summary.completionRate.toFixed(0)}%
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* KPI Strip */}
-          <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="text-xs text-ink-muted">Concluídos</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-emerald-500">
+          {/* Unified Hairline KPI Strip */}
+          <div className="grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface">
+            <div className="p-4">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                Concluídos
+              </p>
+              <p className="mt-1.5 font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {summary.completedCount}
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="text-xs text-ink-muted">Ativos</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-sky-500">
+            <div className="p-4">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                Ativos
+              </p>
+              <p className="mt-1.5 font-display text-2xl font-bold text-ink">
                 {summary.activeCount}
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="text-xs text-ink-muted">Cancelados / No-show</p>
-              <p className="mt-1 font-display text-2xl font-extrabold text-red-500">
+            <div className="p-4">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                Cancel. / No-show
+              </p>
+              <p className="mt-1.5 font-display text-2xl font-bold text-red-600 dark:text-red-400">
                 {summary.cancelledCount}
               </p>
             </div>
           </div>
 
           {/* 7-day chart */}
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="font-display text-base font-bold text-ink">
-              Últimos 7 dias
-            </h2>
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="precision-rule" />
+              <h2 className="font-display text-base font-bold text-ink">
+                Últimos 7 dias
+              </h2>
+            </div>
             <div className="mt-4 h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={summary.lastSevenDays}>
@@ -161,34 +184,34 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#8885a6", fontSize: 12 }}
+                    tick={{ fill: "#8B879C", fontSize: 12 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#8885a6", fontSize: 11 }}
+                    tick={{ fill: "#8B879C", fontSize: 11 }}
                     tickFormatter={(v) => `R$${v}`}
                     width={54}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(255, 138, 0, 0.08)" }}
+                    cursor={{ fill: "rgba(217, 95, 24, 0.08)" }}
                     formatter={(val) => [
                       formatCurrency(Number(val ?? 0)),
                       "Receita",
                     ]}
                     contentStyle={{
-                      backgroundColor: "#1b1936",
-                      border: "1px solid #2d2b4e",
-                      borderRadius: "12px",
-                      color: "#fff",
+                      backgroundColor: "#161028",
+                      border: "1px solid #2C283D",
+                      borderRadius: "8px",
+                      color: "#F5F3EF",
                       fontSize: "12px",
                     }}
                   />
                   <Bar
                     dataKey="amount"
-                    fill="#FF8A00"
-                    radius={[8, 8, 2, 2]}
-                    maxBarSize={42}
+                    fill="#D95F18"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={38}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -197,51 +220,49 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
 
           {/* Team Commissions */}
           {showCommissions && (
-            <div className="rounded-2xl border border-line bg-surface p-6">
-              <div className="flex items-center gap-2">
-                <UsersThree
-                  size={20}
-                  weight="duotone"
-                  className="text-brand-orange"
-                />
+            <div className="rounded-xl border border-line bg-surface">
+              <div className="flex items-center gap-2.5 border-b border-line px-6 py-4">
+                <span className="precision-rule" />
                 <h2 className="font-display text-base font-bold text-ink">
                   Comissões por Profissional
                 </h2>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-brand-orange/10 p-3.5">
-                  <p className="text-[11px] text-ink-muted">Total repasses</p>
-                  <p className="mt-0.5 font-display text-lg font-extrabold text-brand-orange">
+              <div className="grid grid-cols-2 divide-x divide-line border-b border-line bg-canvas/60">
+                <div className="px-6 py-4">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Total repasses
+                  </p>
+                  <p className="mt-1 font-display text-xl font-bold text-brand-orange">
                     {formatCurrency(summary.totalCommissionPayout)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-emerald-500/10 p-3.5">
-                  <p className="text-[11px] text-ink-muted">
+                <div className="px-6 py-4">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                     Líquido da barbearia
                   </p>
-                  <p className="mt-0.5 font-display text-lg font-extrabold text-emerald-500">
+                  <p className="mt-1 font-display text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {formatCurrency(summary.shopNetRevenue)}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="divide-y divide-line px-6">
                 {summary.professionalCommissions.map((item) => (
                   <div
                     key={item.professionalName}
-                    className="flex items-center justify-between rounded-xl bg-canvas px-4 py-3"
+                    className="flex items-center justify-between py-3.5"
                   >
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-ink">
                           {item.professionalName}
                         </span>
-                        <span className="rounded-md bg-brand-purple/15 px-2 py-0.5 text-[11px] font-bold text-brand-purple dark:bg-brand-purple-soft/30 dark:text-white">
+                        <span className="rounded border border-line bg-canvas px-1.5 py-0.5 text-[10.5px] font-bold text-ink-muted">
                           {item.commissionPercent}%
                         </span>
                       </div>
-                      <p className="text-xs text-ink-muted">
+                      <p className="mt-0.5 text-xs text-ink-muted">
                         {item.completedCount}{" "}
                         {item.completedCount === 1
                           ? "atendimento"
@@ -250,7 +271,7 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-display text-sm font-extrabold text-brand-orange">
+                      <p className="font-display text-sm font-bold text-brand-orange">
                         {formatCurrency(item.commissionAmount)}
                       </p>
                       <p className="text-[11px] text-ink-subtle">
@@ -266,38 +287,38 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
 
         {/* Right 5 cols: Completed Statement */}
         <div className="xl:col-span-5">
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Receipt
-                  size={20}
-                  weight="duotone"
-                  className="text-brand-orange"
-                />
+          <div className="rounded-xl border border-line bg-surface">
+            <div className="flex items-center justify-between border-b border-line px-6 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="precision-rule" />
                 <h2 className="font-display text-base font-bold text-ink">
                   Extrato de Concluídos
                 </h2>
               </div>
-              <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs font-bold text-ink-muted">
+              <span className="rounded border border-line bg-canvas px-2 py-0.5 font-display text-xs font-bold text-ink-muted">
                 {summary.completedAppointments.length}
               </span>
             </div>
 
             {summary.completedAppointments.length === 0 ? (
-              <p className="mt-6 rounded-xl border border-dashed border-line bg-canvas p-8 text-center text-xs text-ink-muted">
-                Nenhum atendimento concluído neste período.
-              </p>
+              <div className="p-6">
+                <p className="rounded-lg border border-dashed border-line bg-canvas p-8 text-center text-xs text-ink-muted">
+                  Nenhum atendimento concluído neste período.
+                </p>
+              </div>
             ) : (
-              <div className="mt-4 max-h-[600px] space-y-2.5 overflow-y-auto pr-1">
+              <div className="max-h-[600px] divide-y divide-line overflow-y-auto px-6">
                 {summary.completedAppointments.map((appt) => (
                   <div
                     key={appt.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas px-3.5 py-3"
+                    className="flex items-center justify-between gap-3 py-3.5"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
-                        <CheckCircle size={18} weight="fill" />
-                      </span>
+                      <CheckCircle
+                        size={16}
+                        weight="fill"
+                        className="shrink-0 text-emerald-600 dark:text-emerald-400"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-ink">
                           {appt.clientName}
@@ -308,7 +329,7 @@ export function FinancialView({ profile, appointments }: FinancialViewProps) {
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 font-display text-sm font-bold text-emerald-500">
+                    <span className="shrink-0 font-display text-sm font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(appt.totalPrice)}
                     </span>
                   </div>

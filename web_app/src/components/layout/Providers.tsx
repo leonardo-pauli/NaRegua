@@ -16,7 +16,7 @@ function ThemedToaster() {
       closeButton
       toastOptions={{
         style: {
-          borderRadius: "14px",
+          borderRadius: "10px",
         },
       }}
     />

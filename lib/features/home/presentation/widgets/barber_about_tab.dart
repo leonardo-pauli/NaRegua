@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_shop.dart';
 import 'package:barber_flow/features/home/presentation/widgets/barber_review_tab.dart';
 
@@ -74,12 +77,14 @@ class _BarberAboutTabState extends State<BarberAboutTab> {
         const SizedBox(height: 24),
         Text(
           'Horário de Funcionamento',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+          style: AppTheme.displayStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
             color: palette.textPrimary,
           ),
         ),
+        const SizedBox(height: 8),
+        const NaReguaPrecisionRule(),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -113,9 +118,9 @@ class _BarberAboutTabState extends State<BarberAboutTab> {
         if (barberShop.isSoloBarber) ...[
           Text(
             'Atendimento Exclusivo',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: AppTheme.displayStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
               color: palette.textPrimary,
             ),
           ),
@@ -123,44 +128,44 @@ class _BarberAboutTabState extends State<BarberAboutTab> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: palette.brandOrange.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: palette.brandOrange.withValues(alpha: 0.3),
-              ),
+              color: palette.surface,
+              borderRadius: AppRadius.control,
+              border: Border.all(color: palette.border),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: palette.brandOrange.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
+                    color: palette.brandOrange.withValues(alpha: 0.12),
+                    borderRadius: AppRadius.chip,
                   ),
                   child: Icon(
-                    Icons.person,
+                    Icons.person_rounded,
                     color: palette.brandOrange,
+                    size: 20,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Barbeiro Solo',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.displayStyle(
+                          fontWeight: FontWeight.w700,
                           color: palette.textPrimary,
-                          fontSize: 16,
+                          fontSize: 15.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         'Este estabelecimento é operado por um único profissional dedicado.',
                         style: TextStyle(
                           color: palette.textSecondary,
-                          fontSize: 12,
+                          fontSize: 12.5,
                         ),
                       ),
                     ],
@@ -172,9 +177,9 @@ class _BarberAboutTabState extends State<BarberAboutTab> {
         ] else ...[
           Text(
             'Nossa Equipe',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: AppTheme.displayStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
               color: palette.textPrimary,
             ),
           ),
@@ -217,7 +222,7 @@ class _BarberAboutTabState extends State<BarberAboutTab> {
               return GestureDetector(
                 onTap: () => _openPortfolioPreview(context, imgUrl),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.chip,
                   child: AppNetworkImage(
                     imageUrl: imgUrl,
                     fit: BoxFit.cover,

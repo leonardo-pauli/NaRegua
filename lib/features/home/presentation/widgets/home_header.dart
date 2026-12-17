@@ -8,6 +8,8 @@ import 'package:barber_flow/core/presentation/widgets/app_toast.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/theme/theme_controller.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:barber_flow/features/auth/presentation/bloc/auth_state.dart';
@@ -178,11 +180,12 @@ class _HomeHeaderState extends State<HomeHeader> {
                     userName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                    style: AppTheme.displayStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w700,
                       color: palette.textPrimary,
-                      letterSpacing: -0.4,
+                      letterSpacing: -0.6,
+                      height: 1.12,
                     ),
                   ),
                 ],
@@ -193,19 +196,22 @@ class _HomeHeaderState extends State<HomeHeader> {
               message: isDark ? 'Modo claro' : 'Modo escuro',
               child: Material(
                 color: palette.surface,
-                shape: CircleBorder(side: BorderSide(color: palette.border)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppRadius.control,
+                  side: BorderSide(color: palette.border),
+                ),
                 child: InkWell(
                   onTap: () {
                     AppHaptics.selectionClick();
                     ThemeController.instance.toggleLightDark(context);
                   },
-                  customBorder: const CircleBorder(),
+                  borderRadius: AppRadius.control,
                   child: SizedBox(
-                    width: 44,
-                    height: 44,
+                    width: 42,
+                    height: 42,
                     child: AnimatedThemeIcon(
                       isDark: isDark,
-                      size: 20,
+                      size: 19,
                       color: isDark
                           ? AppColors.orangeLight
                           : AppColors.darkNavy,
@@ -227,30 +233,34 @@ class _HomeHeaderState extends State<HomeHeader> {
                     Navigator.pushNamed(context, AppRouter.profile);
                   }
                 },
-                customBorder: const CircleBorder(),
+                borderRadius: AppRadius.control,
                 child: Container(
-                  padding: const EdgeInsets.all(2),
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    color: palette.surfaceElevated,
+                    borderRadius: AppRadius.control,
                     border: Border.all(
-                      color: palette.brandOrange.withValues(alpha: 0.7),
-                      width: 2,
+                      color: palette.brandOrange,
+                      width: 1.5,
                     ),
                   ),
-                  child: CircleAvatar(
-                    radius: 21,
-                    backgroundColor: palette.surfaceElevated,
-                    backgroundImage: photoProvider,
-                    onBackgroundImageError:
-                        photoProvider != null ? (_, _) {} : null,
-                    child: photoProvider == null
-                        ? Icon(
+                  clipBehavior: Clip.antiAlias,
+                  child: photoProvider != null
+                      ? Image(
+                          image: photoProvider,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Icon(
                             Icons.person_rounded,
                             color: palette.brandPurple,
-                            size: 24,
-                          )
-                        : null,
-                  ),
+                            size: 22,
+                          ),
+                        )
+                      : Icon(
+                          Icons.person_rounded,
+                          color: palette.brandPurple,
+                          size: 22,
+                        ),
                 ),
               ),
             ),

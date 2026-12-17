@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:barber_flow/core/di/injection_container.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/services/notification_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/usecases/update_appointment_status.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
@@ -168,39 +171,31 @@ class _MyBookingsPageState extends State<MyBookingsPage>
     final hideShellAppBar = isDesktopWeb && !canPop;
 
     final tabSwitcher = Container(
-      height: 46,
-      width: isDesktopWeb ? 300 : null,
+      width: isDesktopWeb ? 260 : null,
       decoration: BoxDecoration(
-        color: palette.surfaceElevated,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: palette.border),
+        border: Border(bottom: BorderSide(color: palette.border)),
       ),
       child: TabBar(
         controller: _tabController,
-        indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: palette.surface,
-          boxShadow: [
-            BoxShadow(
-              color: palette.cardShadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: AppColors.primaryOrange, width: 2.5),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: palette.textPrimary,
-        unselectedLabelColor: palette.textSecondary,
-        labelStyle: const TextStyle(
+        unselectedLabelColor: palette.textMuted,
+        labelStyle: AppTheme.displayStyle(
+          color: palette.textPrimary,
           fontWeight: FontWeight.w700,
-          fontSize: 14,
+          fontSize: 14.5,
+          letterSpacing: -0.2,
         ),
-        unselectedLabelStyle: const TextStyle(
+        unselectedLabelStyle: AppTheme.displayStyle(
+          color: palette.textMuted,
           fontWeight: FontWeight.w500,
-          fontSize: 14,
+          fontSize: 14.5,
+          letterSpacing: -0.2,
         ),
         dividerColor: Colors.transparent,
-        padding: const EdgeInsets.all(4),
         tabs: const [
           Tab(text: 'Ativos'),
           Tab(text: 'Histórico'),
@@ -357,18 +352,10 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                                             padding: const EdgeInsets.all(20),
                                             decoration: BoxDecoration(
                                               color: palette.surface,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
+                                              borderRadius: AppRadius.card,
                                               border: Border.all(
                                                 color: palette.border,
                                               ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: palette.cardShadow,
-                                                  blurRadius: 12,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
                                             ),
                                             child: ActiveBookingTabContent(
                                               booking: booking,
@@ -499,7 +486,7 @@ class _MyBookingsPageState extends State<MyBookingsPage>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -511,9 +498,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
               Expanded(
                 child: Text(
                   booking.barberShop.name,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                  style: AppTheme.displayStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
                     color: palette.textPrimary,
                   ),
                   maxLines: 1,
@@ -521,25 +508,9 @@ class _MyBookingsPageState extends State<MyBookingsPage>
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: isCancelled
-                      ? Colors.red.withValues(alpha: 0.14)
-                      : AppColors.success.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  booking.status.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isCancelled ? Colors.red.shade400 : AppColors.success,
-                  ),
-                ),
+              NaReguaStatusTag(
+                label: booking.status.label,
+                color: isCancelled ? AppColors.error : AppColors.success,
               ),
             ],
           ),

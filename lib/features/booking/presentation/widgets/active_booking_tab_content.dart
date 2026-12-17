@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_network_image.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 
@@ -146,14 +148,7 @@ class ActiveBookingTabContent extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
       ),
       child: Column(
@@ -162,7 +157,7 @@ class ActiveBookingTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.chip,
                 child: booking.barberShop.imageUrl.isNotEmpty
                     ? AppNetworkImage(
                         imageUrl: booking.barberShop.imageUrl,
@@ -193,9 +188,9 @@ class ActiveBookingTabContent extends StatelessWidget {
                   children: [
                     Text(
                       booking.barberShop.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.displayStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
                         color: palette.textPrimary,
                       ),
                       maxLines: 1,
@@ -258,7 +253,7 @@ class ActiveBookingTabContent extends StatelessWidget {
                     longitude: booking.barberShop.longitude,
                   );
                 },
-                Colors.green,
+                palette.brandOrange,
                 palette.textSecondary,
               ),
               const SizedBox(width: 20),
@@ -389,9 +384,9 @@ class ActiveBookingTabContent extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+              style: AppTheme.displayStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
                 color: palette.textPrimary,
               ),
             ),

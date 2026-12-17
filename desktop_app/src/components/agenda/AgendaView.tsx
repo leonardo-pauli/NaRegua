@@ -119,23 +119,29 @@ export function AgendaView({
   const teamNames = profile.team.filter((m) => m.isActive).map((m) => m.name);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+            Recepção & Horários
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Agenda de Clientes
           </h1>
-          <p className="text-xs text-ink-muted">
-            Sincronizada em tempo real com todos os agendamentos do aplicativo.
-          </p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="precision-rule" />
+            <p className="text-xs text-ink-muted">
+              Sincronizada em tempo real com os agendamentos do aplicativo.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onGoToTimeBlocks}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-ink transition-colors hover:border-brand-orange/50"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-4 text-xs font-bold text-ink transition-colors hover:border-brand-orange/50 hover:text-brand-orange"
           >
             <CalendarX size={16} weight="bold" className="text-brand-orange" />
             Folgas
@@ -143,7 +149,7 @@ export function AgendaView({
           <button
             type="button"
             onClick={onOpenManualModal}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-orange px-4 text-xs font-bold text-white shadow-sm hover:bg-brand-orange-hover"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-orange px-4 text-xs font-bold tracking-wide text-white transition-colors hover:bg-brand-orange-hover"
           >
             <Plus size={16} weight="bold" />
             Novo encaixe
@@ -152,9 +158,9 @@ export function AgendaView({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3.5">
-        {/* Date filter pills */}
-        <div className="flex items-center gap-1 rounded-xl bg-canvas p-1">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3">
+        {/* Date filter segment */}
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-canvas p-1">
           {(
             [
               ["today", "Hoje"],
@@ -167,7 +173,7 @@ export function AgendaView({
               type="button"
               onClick={() => setDateFilter(val)}
               className={cn(
-                "rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors",
+                "rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
                 dateFilter === val
                   ? "bg-brand-orange text-white"
                   : "text-ink-muted hover:text-ink"
@@ -179,12 +185,12 @@ export function AgendaView({
         </div>
 
         {/* Active / History tabs */}
-        <div className="flex items-center gap-1 rounded-xl bg-canvas p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-canvas p-1">
           <button
             type="button"
             onClick={() => setStatusTab("active")}
             className={cn(
-              "rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors",
+              "rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
               statusTab === "active"
                 ? "bg-brand-purple text-white"
                 : "text-ink-muted hover:text-ink"
@@ -196,7 +202,7 @@ export function AgendaView({
             type="button"
             onClick={() => setStatusTab("history")}
             className={cn(
-              "rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors",
+              "rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
               statusTab === "history"
                 ? "bg-brand-purple text-white"
                 : "text-ink-muted hover:text-ink"
@@ -210,7 +216,7 @@ export function AgendaView({
           <select
             value={profFilter}
             onChange={(e) => setProfFilter(e.target.value)}
-            className="h-9 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink focus:border-brand-orange focus:outline-none"
+            className="h-9 rounded-lg border border-line bg-canvas px-3 text-xs font-semibold text-ink focus:border-brand-orange focus:outline-none"
           >
             <option value="all">Todos profissionais</option>
             {teamNames.map((n) => (
@@ -231,14 +237,14 @@ export function AgendaView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar cliente ou serviço..."
-            className="h-9 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
+            className="h-9 w-full rounded-lg border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
           />
         </div>
       </div>
 
       {/* Appointments Grid (2 columns on desktop) */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-14 text-center">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-14 text-center">
           <p className="font-display text-base font-bold text-ink">
             Nenhum agendamento neste filtro
           </p>
@@ -259,12 +265,20 @@ export function AgendaView({
             return (
               <article
                 key={appt.id}
-                className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-sm"
+                className={cn(
+                  "flex flex-col justify-between overflow-hidden rounded-xl border border-line border-l-4 bg-surface p-5",
+                  appt.status === "pending" && "border-l-brand-orange",
+                  appt.status === "confirmed" && "border-l-brand-purple",
+                  appt.status === "inProgress" && "border-l-brand-purple-soft",
+                  appt.status === "completed" && "border-l-emerald-600",
+                  (appt.status === "cancelled" || appt.status === "noShow") &&
+                    "border-l-red-500"
+                )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="rounded-xl bg-brand-purple px-3 py-1 font-display text-xs font-extrabold text-white">
+                      <span className="rounded bg-brand-purple px-2.5 py-1 font-display text-xs font-bold tracking-tight text-white">
                         {appt.scheduledTime}
                       </span>
                       <span className="text-xs font-semibold text-ink-muted">
@@ -274,34 +288,34 @@ export function AgendaView({
 
                     <span
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-[11px] font-bold",
+                        "rounded border px-2 py-0.5 text-[11px] font-bold",
                         appt.status === "pending" &&
-                          "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                          "border-brand-orange/35 bg-brand-orange/10 text-brand-orange",
                         appt.status === "confirmed" &&
-                          "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+                          "border-line bg-canvas text-ink",
                         appt.status === "inProgress" &&
-                          "bg-purple-500/15 text-purple-600 dark:text-purple-300",
+                          "border-brand-purple/30 bg-brand-purple/10 text-brand-purple dark:border-brand-purple-soft dark:bg-brand-purple-soft/40 dark:text-white",
                         appt.status === "completed" &&
-                          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                          "border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400",
                         (appt.status === "cancelled" ||
                           appt.status === "noShow") &&
-                          "bg-red-500/15 text-red-600 dark:text-red-400"
+                          "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
                       )}
                     >
                       {STATUS_LABELS[appt.status]}
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-start justify-between gap-3">
+                  <div className="mt-3.5 flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-ink">
+                      <h3 className="font-display text-lg font-bold tracking-tight text-ink">
                         {appt.clientName}
                       </h3>
                       <p className="mt-0.5 text-sm font-medium text-ink-muted">
                         {appt.servicesSummary}
                       </p>
-                      <p className="mt-1 text-xs text-ink-subtle">
-                        <strong className="text-brand-orange">
+                      <p className="mt-1.5 text-xs text-ink-subtle">
+                        <strong className="font-semibold text-brand-orange">
                           {formatCurrency(appt.totalPrice)}
                         </strong>{" "}
                         · {formatDuration(appt.totalDurationMinutes)}
@@ -316,15 +330,15 @@ export function AgendaView({
                         type="button"
                         onClick={() => openExternalUrl(waUrl)}
                         title="Chamar no WhatsApp"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-600 transition-colors hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-600/30 bg-emerald-600/10 text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
                       >
-                        <WhatsappLogo size={18} weight="fill" />
+                        <WhatsappLogo size={17} weight="fill" />
                       </button>
                     )}
                   </div>
 
                   {appt.notes && (
-                    <p className="mt-3 rounded-xl bg-canvas px-3 py-2 text-xs text-ink-muted">
+                    <p className="mt-3 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink-muted">
                       Obs.: {appt.notes}
                     </p>
                   )}
@@ -337,7 +351,7 @@ export function AgendaView({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatus(appt, "confirmed")}
-                        className="h-9 flex-1 rounded-xl bg-brand-orange px-3 text-xs font-bold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+                        className="h-9 flex-1 rounded-lg bg-brand-orange px-3 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
                       >
                         Confirmar
                       </button>
@@ -347,7 +361,7 @@ export function AgendaView({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatus(appt, "inProgress")}
-                        className="h-9 flex-1 rounded-xl bg-brand-purple px-3 text-xs font-bold text-white hover:bg-brand-purple-soft disabled:opacity-50"
+                        className="h-9 flex-1 rounded-lg bg-brand-purple px-3 text-xs font-bold text-white transition-colors hover:bg-brand-purple-soft disabled:opacity-50"
                       >
                         Iniciar
                       </button>
@@ -358,7 +372,7 @@ export function AgendaView({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatus(appt, "completed")}
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                       >
                         <CheckCircle size={15} weight="fill" />
                         Concluir
@@ -369,7 +383,7 @@ export function AgendaView({
                       disabled={isBusy}
                       onClick={() => handleStatus(appt, "noShow")}
                       title="Marcar Não compareceu (No-show)"
-                      className="inline-flex h-9 items-center gap-1 rounded-xl border border-amber-500/35 px-3 text-xs font-semibold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-line px-3 text-xs font-semibold text-ink-muted transition-colors hover:border-brand-orange/50 hover:text-brand-orange"
                     >
                       <UserMinus size={14} weight="bold" />
                       No-show
@@ -379,7 +393,7 @@ export function AgendaView({
                       disabled={isBusy}
                       onClick={() => handleStatus(appt, "cancelled")}
                       title="Cancelar agendamento"
-                      className="inline-flex h-9 items-center gap-1 rounded-xl border border-red-500/35 px-3 text-xs font-semibold text-red-500 hover:bg-red-500/10"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-500/35 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
                     >
                       <Prohibit size={14} weight="bold" />
                       Cancelar

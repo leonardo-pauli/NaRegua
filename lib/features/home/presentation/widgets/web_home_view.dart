@@ -5,6 +5,8 @@ import 'package:barber_flow/core/presentation/widgets/creative_ui_widgets.dart';
 import 'package:barber_flow/core/routes/app_router.dart';
 import 'package:barber_flow/core/services/location_service.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/booking/domain/entities/booking_entity.dart';
 import 'package:barber_flow/features/booking/presentation/state/booking_state.dart';
 import 'package:barber_flow/features/home/domain/entities/barber_filter.dart';
@@ -137,22 +139,15 @@ class _WebHomeViewState extends State<WebHomeView> {
     final palette = context.palette;
 
     return Container(
-      decoration: const BoxDecoration(gradient: AppColors.purpleHeaderGradient),
+      decoration: const BoxDecoration(
+        color: AppColors.darkNavy,
+        border: Border(
+          bottom: BorderSide(color: AppColors.primaryOrange, width: 2.5),
+        ),
+      ),
       child: Stack(
         children: [
           const Positioned.fill(child: BarberPatternOverlay()),
-          Positioned(
-            right: -60,
-            top: -80,
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primaryOrange.withValues(alpha: 0.14),
-              ),
-            ),
-          ),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -213,14 +208,14 @@ class _WebHomeViewState extends State<WebHomeView> {
                             },
                           ),
                           const SizedBox(height: 20),
-                          const Text(
+                          Text(
                             'Seu próximo corte,\nsem fila e no horário certo.',
-                            style: TextStyle(
+                            style: AppTheme.displayStyle(
                               color: Colors.white,
                               fontSize: 40,
-                              fontWeight: FontWeight.w800,
-                              height: 1.12,
-                              letterSpacing: -0.8,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                              letterSpacing: -0.9,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -238,14 +233,8 @@ class _WebHomeViewState extends State<WebHomeView> {
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: palette.surface,
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
+                              borderRadius: AppRadius.control,
+                              border: Border.all(color: palette.border),
                             ),
                             child: Row(
                               children: [
@@ -651,15 +640,8 @@ class _WebHomeViewState extends State<WebHomeView> {
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.card,
         border: Border.all(color: palette.border),
-        boxShadow: [
-          BoxShadow(
-            color: palette.cardShadow,
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -747,9 +729,9 @@ class _WebHomeViewState extends State<WebHomeView> {
             flex: 4,
             child: Container(
               height: 190,
-              decoration: BoxDecoration(
-                gradient: AppColors.purpleHeaderGradient,
-                borderRadius: BorderRadius.circular(18),
+              decoration: const BoxDecoration(
+                color: AppColors.darkNavy,
+                borderRadius: AppRadius.card,
               ),
               child: Stack(
                 alignment: Alignment.center,
@@ -759,23 +741,15 @@ class _WebHomeViewState extends State<WebHomeView> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
+                        padding: const EdgeInsets.all(14),
+                        decoration: const BoxDecoration(
                           color: AppColors.primaryOrange,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryOrange.withValues(
-                                alpha: 0.4,
-                              ),
-                              blurRadius: 18,
-                            ),
-                          ],
+                          borderRadius: AppRadius.control,
                         ),
                         child: const Icon(
                           Icons.location_on_rounded,
                           color: Colors.white,
-                          size: 32,
+                          size: 28,
                         ),
                       ),
                       const SizedBox(height: 12),

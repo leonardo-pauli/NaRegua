@@ -1,6 +1,8 @@
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_profile_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/time_block_entity.dart';
 import 'package:barber_flow/features/barber/presentation/bloc/barber_shop_bloc.dart';
@@ -134,10 +136,14 @@ class ManageTimeBlocksPage extends StatelessWidget {
                       : () => _addBlock(context, profile),
                   backgroundColor: AppColors.primaryOrange,
                   foregroundColor: AppColors.white,
+                  elevation: 0,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.control,
+                  ),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text(
                     'Novo bloqueio',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
           body: profile == null
@@ -209,85 +215,78 @@ class ManageTimeBlocksPage extends StatelessWidget {
 
     Widget buildBlockCard(TimeBlockEntity block) {
       final isUpcoming = block.isUpcomingFrom(now);
+      final accentColor = isUpcoming ? AppColors.primaryOrange : palette.border;
       return Container(
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: palette.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isUpcoming
-                ? palette.brandOrange.withValues(alpha: 0.35)
-                : palette.border,
-          ),
+          borderRadius: AppRadius.control,
+          border: Border.all(color: palette.border),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: (isUpcoming
-                        ? AppColors.primaryOrange
-                        : palette.textMuted)
-                    .withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                block.isFullDay
-                    ? Icons.event_busy_rounded
-                    : Icons.schedule_rounded,
-                color: isUpcoming ? palette.brandOrange : palette.textMuted,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${block.formattedDate} • ${block.formattedPeriod}',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: isUpcoming
-                          ? palette.textPrimary
-                          : palette.textSecondary,
-                    ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 4, color: accentColor),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${block.formattedDate} · ${block.formattedPeriod}',
+                              style: AppTheme.displayStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: isUpcoming
+                                    ? palette.textPrimary
+                                    : palette.textSecondary,
+                              ),
+                            ),
+                            if (block.professionalName.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                'Profissional: ${block.professionalName}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                            ],
+                            if (block.reason.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                block.reason,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: isSaving
+                            ? null
+                            : () => _removeBlock(context, profile, block),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.error,
+                          size: 20,
+                        ),
+                        tooltip: 'Remover bloqueio',
+                      ),
+                    ],
                   ),
-                  if (block.professionalName.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Profissional: ${block.professionalName}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                  ],
-                  if (block.reason.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      block.reason,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-            IconButton(
-              onPressed: isSaving
-                  ? null
-                  : () => _removeBlock(context, profile, block),
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                color: Colors.red.shade400,
-              ),
-              tooltip: 'Remover bloqueio',
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }

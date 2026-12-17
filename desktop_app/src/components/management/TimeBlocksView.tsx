@@ -68,21 +68,28 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+            Disponibilidade
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Folgas e Bloqueios
           </h1>
-          <p className="text-xs text-ink-muted">
-            Bloqueie feriados ou horários pontuais sem alterar sua grade semanal.
-          </p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="precision-rule" />
+            <p className="text-xs text-ink-muted">
+              Bloqueie feriados ou horários pontuais sem alterar sua grade
+              semanal.
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-orange px-4 text-xs font-bold text-white shadow-sm hover:bg-brand-orange-hover"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-orange px-4 text-xs font-bold tracking-wide text-white transition-colors hover:bg-brand-orange-hover"
         >
           <Plus size={16} weight="bold" />
           Nova Folga
@@ -90,12 +97,13 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
       </div>
 
       {sortedBlocks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-14 text-center">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-14 text-center">
           <p className="font-display text-base font-bold text-ink">
             Nenhuma folga cadastrada
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Adicione folgas ou compromissos para travar horários automaticamente.
+            Adicione folgas ou compromissos para travar horários
+            automaticamente.
           </p>
         </div>
       ) : (
@@ -103,14 +111,14 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
           {sortedBlocks.map((block) => (
             <div
               key={block.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4"
+              className="flex items-center justify-between gap-3 rounded-xl border border-line border-l-4 border-l-brand-orange bg-surface p-4"
             >
               <div className="flex items-center gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-orange/15 text-brand-orange">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-brand-orange">
                   {block.isFullDay ? (
-                    <CalendarX size={21} weight="duotone" />
+                    <CalendarX size={19} weight="duotone" />
                   ) : (
-                    <Clock size={21} weight="duotone" />
+                    <Clock size={19} weight="duotone" />
                   )}
                 </span>
                 <div>
@@ -121,12 +129,14 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
                       : `${block.startTime} - ${block.endTime}`}
                   </p>
                   {block.professionalName && (
-                    <p className="text-xs text-ink-muted">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Profissional: {block.professionalName}
                     </p>
                   )}
                   {block.reason && (
-                    <p className="text-xs text-ink-subtle">{block.reason}</p>
+                    <p className="mt-0.5 text-xs text-ink-subtle">
+                      {block.reason}
+                    </p>
                   )}
                 </div>
               </div>
@@ -136,9 +146,9 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
                 disabled={saving}
                 onClick={() => handleRemove(block.id)}
                 title="Remover folga"
-                className="rounded-lg p-2 text-red-500 hover:bg-red-500/10"
+                className="rounded-lg border border-transparent p-2 text-red-600 transition-colors hover:border-red-500/30 hover:bg-red-500/10 dark:text-red-400"
               >
-                <Trash size={17} weight="bold" />
+                <Trash size={16} weight="bold" />
               </button>
             </div>
           ))}
@@ -149,119 +159,129 @@ export function TimeBlocksView({ profile }: TimeBlocksViewProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-purple-deep/75 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-ink-muted hover:text-ink"
-            >
-              <X size={18} weight="bold" />
-            </button>
-            <h2 className="font-display text-lg font-bold text-ink">
-              Cadastrar Folga
-            </h2>
-            <form onSubmit={handleAdd} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-ink">
-                  Data
-                </label>
-                <input
-                  type="date"
-                  value={dateKey}
-                  onChange={(e) => setDateKey(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
-                />
-              </div>
-
-              <label className="flex items-center gap-2.5 text-xs font-semibold text-ink">
-                <input
-                  type="checkbox"
-                  checked={isFullDay}
-                  onChange={(e) => setIsFullDay(e.target.checked)}
-                  className="h-4 w-4 accent-brand-orange"
-                />
-                Dia inteiro fechado
-              </label>
-
-              {!isFullDay && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink">
-                      Início
-                    </label>
-                    <input
-                      type="time"
-                      value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink">
-                      Fim
-                    </label>
-                    <input
-                      type="time"
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {!profile.isSoloBarber && profile.team.length > 0 && (
+          <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="h-[3px] w-full bg-brand-orange" />
+            <div className="p-6">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Fechar"
+                className="absolute right-4 top-5 rounded-lg border border-transparent p-1.5 text-ink-muted transition-colors hover:border-line hover:bg-canvas hover:text-ink"
+              >
+                <X size={17} weight="bold" />
+              </button>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+                Bloqueio de agenda
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold tracking-tight text-ink">
+                Cadastrar Folga
+              </h2>
+              <form onSubmit={handleAdd} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink">
-                    Profissional (deixe em branco para barbearia inteira)
+                  <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Data
                   </label>
-                  <select
-                    value={professionalName}
-                    onChange={(e) => setProfessionalName(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink"
-                  >
-                    <option value="">Toda a barbearia</option>
-                    {profile.team.map((m) => (
-                      <option key={m.id} value={m.name}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    type="date"
+                    value={dateKey}
+                    onChange={(e) => setDateKey(e.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                  />
                 </div>
-              )}
 
-              <div>
-                <label className="block text-xs font-semibold text-ink">
-                  Motivo (opcional)
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-xs font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={isFullDay}
+                    onChange={(e) => setIsFullDay(e.target.checked)}
+                    className="h-4 w-4 accent-brand-orange"
+                  />
+                  Dia inteiro fechado
                 </label>
-                <input
-                  type="text"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Ex.: Feriado, compromisso pessoal..."
-                  className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink"
-                />
-              </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="h-10 rounded-xl border border-line px-4 text-xs font-semibold text-ink-muted"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="h-10 rounded-xl bg-brand-orange px-5 text-xs font-bold text-white hover:bg-brand-orange-hover disabled:opacity-50"
-                >
-                  {saving ? "Salvando..." : "Salvar folga"}
-                </button>
-              </div>
-            </form>
+                {!isFullDay && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                        Início
+                      </label>
+                      <input
+                        type="time"
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
+                        className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                        Fim
+                      </label>
+                      <input
+                        type="time"
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                        className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {!profile.isSoloBarber && profile.team.length > 0 && (
+                  <div>
+                    <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                      Profissional (vazio = barbearia inteira)
+                    </label>
+                    <select
+                      value={professionalName}
+                      onChange={(e) => setProfessionalName(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                    >
+                      <option value="">Toda a barbearia</option>
+                      {profile.team.map((m) => (
+                        <option key={m.id} value={m.name}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Motivo (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Ex.: Feriado, compromisso pessoal..."
+                    className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-line pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="h-10 rounded-lg border border-line px-4 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="h-10 rounded-lg bg-brand-orange px-5 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
+                  >
+                    {saving ? "Salvando..." : "Salvar folga"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

@@ -2,7 +2,10 @@ import 'package:barber_flow/core/presentation/responsive/responsive_layout.dart'
 import 'package:barber_flow/core/presentation/widgets/app_icons.dart';
 import 'package:barber_flow/core/presentation/widgets/app_refresh_indicator.dart';
 import 'package:barber_flow/core/presentation/widgets/custom_button.dart';
+import 'package:barber_flow/core/presentation/widgets/na_regua_ui.dart';
 import 'package:barber_flow/core/theme/app_colors.dart';
+import 'package:barber_flow/core/theme/app_spacing.dart';
+import 'package:barber_flow/core/theme/app_theme.dart';
 import 'package:barber_flow/core/utils/external_launcher.dart';
 import 'package:barber_flow/features/barber/domain/entities/appointment_entity.dart';
 import 'package:barber_flow/features/barber/domain/entities/barber_client_summary.dart';
@@ -189,33 +192,50 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                       child: Column(
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _HeaderMetricCard(
-                                  label: 'Clientes',
-                                  value: '${allClients.length}',
-                                  icon: Icons.people_outline_rounded,
-                                ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: palette.surface,
+                              borderRadius: AppRadius.card,
+                              border: Border.all(color: palette.border),
+                            ),
+                            child: IntrinsicHeight(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: NaReguaMetricCell(
+                                      label: 'Clientes',
+                                      value: '${allClients.length}',
+                                    ),
+                                  ),
+                                  VerticalDivider(
+                                    color: palette.divider,
+                                    width: 24,
+                                  ),
+                                  Expanded(
+                                    child: NaReguaMetricCell(
+                                      label: 'Recorrentes',
+                                      value: '$recurringCount',
+                                    ),
+                                  ),
+                                  VerticalDivider(
+                                    color: palette.divider,
+                                    width: 24,
+                                  ),
+                                  Expanded(
+                                    child: NaReguaMetricCell(
+                                      label: 'Total',
+                                      value:
+                                          'R\$ ${totalRevenue.toStringAsFixed(0)}',
+                                      valueColor: palette.brandOrange,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _HeaderMetricCard(
-                                  label: 'Recorrentes',
-                                  value: '$recurringCount',
-                                  icon: Icons.repeat_rounded,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _HeaderMetricCard(
-                                  label: 'Total',
-                                  value:
-                                      'R\$ ${totalRevenue.toStringAsFixed(0)}',
-                                  icon: Icons.payments_outlined,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                           const SizedBox(height: 14),
                           if (isDesktop)
@@ -481,53 +501,6 @@ class _BarberClientsPageState extends State<BarberClientsPage> {
   }
 }
 
-class _HeaderMetricCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-
-  const _HeaderMetricCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: palette.brandOrange),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: palette.textPrimary,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: palette.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ClientCard extends StatelessWidget {
   final BarberClientSummary client;
   final VoidCallback onTap;
@@ -545,14 +518,14 @@ class _ClientCard extends StatelessWidget {
 
     return Material(
       color: palette.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadius.control,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.control,
             border: Border.all(color: palette.border),
           ),
           child: Column(
@@ -560,14 +533,20 @@ class _ClientCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: palette.brandPurple.withValues(alpha: 0.16),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.darkNavy,
+                      borderRadius: AppRadius.chip,
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       client.initials,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: palette.brandPurple,
+                      style: AppTheme.displayStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.white,
                       ),
                     ),
                   ),
@@ -583,33 +562,18 @@ class _ClientCard extends StatelessWidget {
                                 client.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.displayStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
                                   color: palette.textPrimary,
                                 ),
                               ),
                             ),
                             if (client.isVip) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryOrange
-                                      .withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  'VIP',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: palette.brandOrange,
-                                  ),
-                                ),
+                              const SizedBox(width: 8),
+                              const NaReguaStatusTag(
+                                label: 'VIP',
+                                color: AppColors.primaryOrange,
                               ),
                             ],
                           ],

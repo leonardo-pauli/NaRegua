@@ -7,15 +7,21 @@ export function BarberPreviewSection() {
   return (
     <section
       id="para-barbeiros-previa"
-      className="border-t border-line bg-surface py-16"
+      className="border-t border-line bg-surface py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-xl">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <div className="flex items-center gap-2.5">
+              <span className="h-[2px] w-4 bg-brand-orange" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-orange">
+                Gestão profissional
+              </p>
+            </div>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-ink sm:text-4xl">
               O que o Na Régua entrega para o barbeiro
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
               Clique em qualquer função abaixo para ver em detalhes como o app
               organiza sua barbearia no dia a dia.
             </p>
@@ -23,41 +29,50 @@ export function BarberPreviewSection() {
 
           <Link
             href="/para-barbeiros"
-            className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-brand-purple px-5 text-sm font-bold text-white transition-all hover:bg-brand-purple-soft active:scale-[0.98]"
+            className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-brand-purple px-5 text-sm font-bold text-white transition-colors hover:bg-brand-purple-soft active:scale-[0.98]"
           >
             Ver todos os detalhes
-            <ArrowRight size={16} weight="bold" />
+            <ArrowRight size={15} weight="bold" />
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {BARBER_FEATURES.map((feature) => (
+        <div className="precision-rule mt-8" />
+
+        <div className="mt-10 grid grid-cols-1 border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+          {BARBER_FEATURES.map((feature, index) => (
             <Link
               key={feature.slug}
               href={`/para-barbeiros#${feature.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-orange/60 hover:bg-surface hover:shadow-md"
+              className="group relative flex flex-col justify-between border-b border-r border-line bg-canvas p-6 transition-colors duration-200 hover:bg-surface sm:p-7"
             >
+              <span className="absolute bottom-0 left-0 top-0 w-[3px] bg-brand-orange opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-purple/10 text-brand-purple transition-colors group-hover:bg-brand-orange/15 group-hover:text-brand-orange dark:bg-brand-purple-soft/30 dark:text-white">
-                    <BarberFeatureIcon name={feature.icon} size={21} />
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-display text-xs font-bold tracking-[0.14em] text-ink-subtle">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-brand-orange">
+                      <BarberFeatureIcon name={feature.icon} size={18} />
+                    </span>
+                  </div>
                   <ArrowUpRight
-                    size={18}
+                    size={17}
                     weight="bold"
-                    className="text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange"
+                    className="text-ink-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange"
                   />
                 </div>
 
-                <h3 className="mt-4 font-display text-lg font-bold text-ink transition-colors group-hover:text-brand-orange">
+                <h3 className="mt-5 font-display text-lg font-bold tracking-[-0.02em] text-ink transition-colors group-hover:text-brand-orange">
                   {feature.shortTitle}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {feature.previewLine}
                 </p>
               </div>
 
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-purple dark:text-brand-orange">
+              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-ink transition-colors group-hover:text-brand-orange">
                 Ver detalhes da função
                 <ArrowRight
                   size={13}

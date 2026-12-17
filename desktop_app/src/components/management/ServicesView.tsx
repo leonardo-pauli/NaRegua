@@ -103,21 +103,27 @@ export function ServicesView({ profile }: ServicesViewProps) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-ink">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+            Catálogo
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Gestão de Serviços
           </h1>
-          <p className="text-xs text-ink-muted">
-            Catálogo exibido para seus clientes no aplicativo Na Régua.
-          </p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="precision-rule" />
+            <p className="text-xs text-ink-muted">
+              Catálogo exibido para seus clientes no aplicativo Na Régua.
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-orange px-4 text-xs font-bold text-white shadow-sm hover:bg-brand-orange-hover"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-orange px-4 text-xs font-bold tracking-wide text-white transition-colors hover:bg-brand-orange-hover"
         >
           <Plus size={16} weight="bold" />
           Novo Serviço
@@ -125,7 +131,7 @@ export function ServicesView({ profile }: ServicesViewProps) {
       </div>
 
       {profile.services.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-14 text-center">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-14 text-center">
           <p className="font-display text-base font-bold text-ink">
             Nenhum serviço cadastrado
           </p>
@@ -135,9 +141,9 @@ export function ServicesView({ profile }: ServicesViewProps) {
           {profile.services.map((srv) => (
             <div
               key={srv.id}
-              className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+              className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand-orange/40"
             >
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-orange/12 text-brand-orange">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-brand-orange">
                 {srv.imageUrl ? (
                   <img
                     src={srv.imageUrl}
@@ -145,12 +151,12 @@ export function ServicesView({ profile }: ServicesViewProps) {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <Scissors size={24} weight="duotone" />
+                  <Scissors size={22} weight="duotone" />
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="truncate font-display text-base font-bold text-ink">
+                <h3 className="truncate font-display text-base font-bold tracking-tight text-ink">
                   {srv.name}
                 </h3>
                 {srv.description && (
@@ -158,8 +164,8 @@ export function ServicesView({ profile }: ServicesViewProps) {
                     {srv.description}
                   </p>
                 )}
-                <p className="mt-1 text-xs">
-                  <strong className="font-bold text-brand-orange">
+                <p className="mt-1.5 text-xs">
+                  <strong className="font-display font-bold text-brand-orange">
                     {formatCurrency(srv.price)}
                   </strong>{" "}
                   <span className="text-ink-subtle">
@@ -174,18 +180,18 @@ export function ServicesView({ profile }: ServicesViewProps) {
                   disabled={saving}
                   onClick={() => openEdit(srv)}
                   title="Editar"
-                  className="rounded-lg p-2 text-ink-muted hover:bg-surface-elevated hover:text-ink"
+                  className="rounded-lg border border-transparent p-2 text-ink-muted transition-colors hover:border-line hover:bg-canvas hover:text-ink"
                 >
-                  <PencilSimple size={17} weight="bold" />
+                  <PencilSimple size={16} weight="bold" />
                 </button>
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => handleDelete(srv)}
                   title="Excluir"
-                  className="rounded-lg p-2 text-red-500 hover:bg-red-500/10"
+                  className="rounded-lg border border-transparent p-2 text-red-600 transition-colors hover:border-red-500/30 hover:bg-red-500/10 dark:text-red-400"
                 >
-                  <Trash size={17} weight="bold" />
+                  <Trash size={16} weight="bold" />
                 </button>
               </div>
             </div>
@@ -197,87 +203,97 @@ export function ServicesView({ profile }: ServicesViewProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-purple-deep/75 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-ink-muted hover:text-ink"
-            >
-              <X size={18} weight="bold" />
-            </button>
-            <h2 className="font-display text-lg font-bold text-ink">
-              {editing ? "Editar Serviço" : "Novo Serviço"}
-            </h2>
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-ink">
-                  Nome do serviço *
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ex.: Corte Degradê"
-                  className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink">
-                  Descrição
-                </label>
-                <input
-                  type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Ex.: Acabamento na navalha"
-                  className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+          <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="h-[3px] w-full bg-brand-orange" />
+            <div className="p-6">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Fechar"
+                className="absolute right-4 top-5 rounded-lg border border-transparent p-1.5 text-ink-muted transition-colors hover:border-line hover:bg-canvas hover:text-ink"
+              >
+                <X size={17} weight="bold" />
+              </button>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-orange">
+                Catálogo
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold tracking-tight text-ink">
+                {editing ? "Editar Serviço" : "Novo Serviço"}
+              </h2>
+              <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink">
-                    Valor (R$)
+                  <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Nome do serviço *
                   </label>
                   <input
                     type="text"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ex.: Corte Degradê"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-ink">
-                    Duração (min)
+                  <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                    Descrição
                   </label>
                   <input
-                    type="number"
-                    min={10}
-                    step={5}
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Ex.: Acabamento na navalha"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-orange focus:outline-none"
                   />
                 </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="h-10 rounded-xl border border-line px-4 text-xs font-semibold text-ink-muted"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="h-10 rounded-xl bg-brand-orange px-5 text-xs font-bold text-white hover:bg-brand-orange-hover disabled:opacity-50"
-                >
-                  {saving ? "Salvando..." : "Salvar"}
-                </button>
-              </div>
-            </form>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                      Valor (R$)
+                    </label>
+                    <input
+                      type="text"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                      Duração (min)
+                    </label>
+                    <input
+                      type="number"
+                      min={10}
+                      step={5}
+                      value={duration}
+                      onChange={(e) => setDuration(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-brand-orange focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 border-t border-line pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="h-10 rounded-lg border border-line px-4 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="h-10 rounded-lg bg-brand-orange px-5 text-xs font-bold text-white transition-colors hover:bg-brand-orange-hover disabled:opacity-50"
+                  >
+                    {saving ? "Salvando..." : "Salvar"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
